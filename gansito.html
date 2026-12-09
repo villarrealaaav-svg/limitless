@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#d94f70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gansito">
+<title>Organizador de Gansito</title>
+<link rel="manifest" href="gansito.webmanifest">
+<link rel="icon" href="gansito-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme:light only;
+  --bg:#fff7e8;--card:#ffffff;--ink:#24324a;--muted:#6b7280;--line:#f0ddc8;
+  --pink:#d94f70;--pink-dark:#b83a5c;--pink-soft:#ffe3ec;--orange:#e4572e;
+  --green:#2f7d5b;--green-soft:#dff3e7;--blue:#2f6f9f;--blue-soft:#e1f0fa;
+  --yellow:#f4b942;--yellow-soft:#fff0c9;--lav:#7c6bb3;--lav-soft:#ece7fb;
+  --mint:#2a9d8f;--mint-soft:#dcf4f1;--shadow:0 8px 24px rgba(36,50,74,.10);
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:
+  radial-gradient(circle at 15% -5%,#ffe3ec 0,transparent 34%),
+  radial-gradient(circle at 95% 8%,#dff3e7 0,transparent 30%),var(--bg);
+  color:var(--ink);min-height:100dvh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 112px}
+.hero{margin:0 -16px;padding:26px 22px 30px;background:linear-gradient(135deg,#d94f70,#e4572e);color:#fff;border-radius:0 0 34px 34px;box-shadow:var(--shadow)}
+.hero-top{display:flex;align-items:center;gap:14px}
+.avatar{width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.avatar img{width:54px;height:54px}
+.hero h1{font-size:clamp(1.65rem,6vw,2.35rem);line-height:1.05;margin:0}
+.hero p{margin:5px 0 0;opacity:.94;font-weight:600}
+.hero-actions{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sync{font-size:.72rem;font-weight:800;background:rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.exit{background:#fff;color:var(--pink-dark);border:0;border-radius:999px;padding:9px 13px;font-weight:800}
+main{padding-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 16px;box-shadow:0 4px 16px rgba(36,50,74,.06)}
+.card h2{margin:0 0 8px;font-size:1.28rem;line-height:1.2}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr 1fr}}
+.btn{border:0;border-radius:16px;padding:13px 16px;font-weight:850;background:var(--pink);color:#fff;box-shadow:0 5px 14px rgba(217,79,112,.22)}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.green{background:var(--green)}
+.btn.orange{background:var(--orange)}
+.btn.blue{background:var(--blue)}
+.btn.smallbtn{padding:9px 12px;border-radius:12px;font-size:.88rem}
+.btn.danger{background:#fff;color:#b42318;border:2px solid #f3b8b3;box-shadow:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.big-choice{width:100%;min-height:104px;border:0;border-radius:24px;color:#fff;font-size:1.45rem;font-weight:900;box-shadow:var(--shadow)}
+.profile-card{width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:26px;padding:20px;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow)}
+.profile-card strong{font-size:1.45rem;display:block}
+.profile-icon{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:2rem;flex:0 0 auto}
+.progress-wrap{display:flex;align-items:center;gap:16px}
+.ring{--pct:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--pct)*1%),#f3e7d3 0);flex:0 0 auto}
+.ring>div{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:950;font-size:1.15rem}
+.bar{height:12px;background:#f3e7d3;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--mint));border-radius:999px}
+.task,.routine{display:flex;gap:13px;align-items:center;border:2px solid #f5e6d2;border-radius:20px;padding:14px;margin:10px 0;background:#fffdf8}
+.task.done,.routine.done{background:var(--green-soft);border-color:#bfe6cf}
+.iconbox{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:1.55rem;flex:0 0 auto}
+.c-sky{background:var(--blue-soft)}.c-mint{background:var(--mint-soft)}.c-lav{background:var(--lav-soft)}
+.c-sun{background:var(--yellow-soft)}.c-pink{background:var(--pink-soft)}.c-green{background:var(--green-soft)}
+.check{width:46px;height:46px;border-radius:50%;border:3px solid #e8d7bd;background:#fff;color:#fff;font-size:1.35rem;font-weight:950;flex:0 0 auto}
+.check.on{background:var(--green);border-color:var(--green)}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:.76rem;font-weight:850;background:var(--blue-soft);color:var(--blue);margin:3px 4px 0 0}
+.chip.pink{background:var(--pink-soft);color:var(--pink-dark)}.chip.green{background:var(--green-soft);color:var(--green)}
+.chip.yellow{background:var(--yellow-soft);color:#8a5a00}.chip.lav{background:var(--lav-soft);color:var(--lav)}
+.statusrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.statusbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 10px;font-weight:800;font-size:.82rem}
+.statusbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.iconbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-weight:850}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:24px 14px;color:var(--muted);border:2px dashed var(--line);border-radius:20px;background:#fffdf8}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -8px 24px rgba(36,50,74,.08)}
+.tab{border:0;background:transparent;border-radius:16px;padding:8px 2px;color:var(--muted);font-weight:850;font-size:.78rem}
+.tab span{display:block;font-size:1.25rem;line-height:1.1}
+.tab.active{background:var(--pink-soft);color:var(--pink-dark)}
+.modal-back{position:fixed;inset:0;background:rgba(36,50,74,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:min(760px,100%);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:22px;box-shadow:var(--shadow)}
+.sheet h2{margin:0 0 16px}
+.field{margin:0 0 14px}
+.field label{display:block;font-weight:850;margin:0 0 6px}
+.field input,.field select,.field textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fffdf8;color:var(--ink)}
+.field textarea{min-height:78px;resize:vertical}
+.weekdays{display:flex;gap:7px;flex-wrap:wrap}
+.weekdays label{margin:0}
+.weekdays input{position:absolute;opacity:0}
+.weekdays span{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:14px;font-weight:900;background:#fff}
+.weekdays input:checked+span{background:var(--pink);border-color:var(--pink);color:#fff}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.calday{min-height:58px;border-radius:15px;background:#fff7e8;border:1px solid var(--line);padding:7px;text-align:center;font-weight:800}
+.calday.done{background:var(--green-soft);border-color:#bfe6cf;color:var(--green)}
+.calday.today{outline:3px solid var(--yellow)}
+.weekday-card{border:1px solid var(--line);border-radius:18px;padding:13px;margin:9px 0;background:#fffdf8}
+.weekday-card.today{border-color:var(--yellow);background:#fff8df}
+.stat{border-radius:18px;padding:14px;background:#fff7e8;border:1px solid var(--line)}
+.stat strong{font-size:1.45rem;display:block}
+.alert{border-radius:18px;padding:14px;background:var(--yellow-soft);border:1px solid #f2d38a;margin:0 0 12px;font-weight:750}
+.alert.good{background:var(--green-soft);border-color:#bfe6cf}
+.activity{padding:11px 0;border-bottom:1px solid #f3e7d3}
+.activity:last-child{border-bottom:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:999px;font-weight:800;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.hidden{display:none!important}
+.install{background:linear-gradient(135deg,#fff0c9,#ffe3ec);border-color:#f2cf9f}
+@media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{display:none}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="avatar"><img src="gansito-icon.svg" alt=""></div>
+      <div class="grow">
+        <h1 id="heroTitle">Organizador de Gansito</h1>
+        <p id="heroSub">Tarea, rutina y Duolingo</p>
+      </div>
+      <div class="hero-actions">
+        <span class="sync" id="syncStatus">Guardado en este equipo</span>
+        <button class="exit hidden" id="exitBtn" type="button">Salir</button>
+      </div>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+<nav class="tabs hidden" id="tabs" aria-label="Secciones"></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<script>
+'use strict';
+const DB_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/gansito/state.json';
+const PIN_HASH='5852113af7730ed198c7d19406a4f4f0778eaa6ba2cac034648d9b65322d521f';
+const START_DATE='2026-12-08';
+const DAY_NAMES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DAY_SHORT=['dom','lun','mar','mié','jue','vie','sáb'];
+const MONTHS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+function pad(n){return String(n).padStart(2,'0')}
+function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseDate(s){const p=String(s||'').split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1,12,0,0,0)}
+function todayStr(){return fmtDate(new Date())}
+function addDays(s,n){const d=parseDate(s);d.setDate(d.getDate()+n);return fmtDate(d)}
+function diffDays(a,b){return Math.round((parseDate(b)-parseDate(a))/86400000)}
+function weekday(s){return parseDate(s).getDay()}
+function prettyDate(s){const d=parseDate(s);return DAY_SHORT[d.getDay()]+' '+d.getDate()+' de '+MONTHS[d.getMonth()]}
+function prettyDateLong(s){const d=parseDate(s);return DAY_NAMES[d.getDay()]+', '+d.getDate()+' de '+MONTHS[d.getMonth()]}
+function uid(prefix){return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function seedState(){
+  return {
+    version:1,startDate:START_DATE,_ts:0,
+    checkins:{},tasks:[],duolingo:{},routineMarks:{},activity:[],
+    routine:[
+      {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
+      {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
+      {id:'r_dredge',label:'Dredge: avanzar 12 días en el juego',short:'Dredge',icon:'🎮',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:2,inactivePeriods:[]},
+      {id:'r_leer',label:'Leer un rato',short:'leer',icon:'📚',color:'sun',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:3,inactivePeriods:[]},
+      {id:'r_plantas',label:'Regar las plantas',short:'regar las plantas',icon:'🌱',color:'green',freq:'interval',weekdays:[],intervalDays:3,anchor:START_DATE,status:'active',sort:4,inactivePeriods:[]},
+      {id:'r_patio',label:'Barrer el patio trasero',short:'el patio trasero',icon:'🧹',color:'pink',freq:'weekly',weekdays:[6],intervalDays:null,anchor:START_DATE,status:'active',sort:5,inactivePeriods:[]}
+    ]
+  };
+}
+function normalizeState(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const s=Object.assign(seedState(),raw);
+  s.checkins=raw.checkins&&typeof raw.checkins==='object'?raw.checkins:{};
+  s.tasks=Array.isArray(raw.tasks)?raw.tasks:[];
+  s.duolingo=raw.duolingo&&typeof raw.duolingo==='object'?raw.duolingo:{};
+  s.routineMarks=raw.routineMarks&&typeof raw.routineMarks==='object'?raw.routineMarks:{};
+  s.activity=Array.isArray(raw.activity)?raw.activity:[];
+  s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
+  s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE});
+  s._ts=Number(raw._ts)||0;
+  return s;
+}
+function isDue(task,date){
+  if(!task||date<task.anchor)return false;
+  if(task.removedFrom&&date>=task.removedFrom)return false;
+  if(task.pausedFrom&&date>=task.pausedFrom)return false;
+  for(const p of (task.inactivePeriods||[])){if(date>=p.from&&date<=p.to)return false}
+  if(task.freq==='daily')return true;
+  if(task.freq==='weekly')return (task.weekdays||[]).includes(weekday(date));
+  if(task.freq==='interval'){
+    const n=Math.max(1,Number(task.intervalDays)||1);
+    const d=diffDays(task.anchor,date);
+    return d>=0&&d%n===0;
+  }
+  return false;
+}
+function nextDue(task,fromDate,inclusive){
+  if(!task||task.status!=='active')return null;
+  let d=inclusive?fromDate:addDays(fromDate,1);
+  for(let i=0;i<730;i++){if(isDue(task,d))return d;d=addDays(d,1)}
+  return null;
+}
+function nextDates(task,fromDate,count){
+  const out=[];let cursor=fromDate;
+  for(let i=0;i<count;i++){const n=nextDue(task,cursor,i===0);if(!n)break;out.push(n);cursor=addDays(n,1)}
+  return out;
+}
+function freqLabel(task){
+  if(task.freq==='daily')return 'Todos los días';
+  if(task.freq==='interval')return 'Cada '+(Number(task.intervalDays)||1)+' días';
+  const days=(task.weekdays||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
+  if(days.length===1)return 'Cada '+DAY_NAMES[days[0]];
+  return days.map(d=>DAY_SHORT[d]).join(', ');
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,isDue,nextDue,nextDates,freqLabel,addDays,diffDays}}
+
+let state=seedState();
+let profile=null;
+let tab='hoy';
+let deferredInstall=null;
+let syncTimer=null;
+let pulling=false;
+
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem('gansito_state_v1');
+    const parsed=raw?normalizeState(JSON.parse(raw)):null;
+    if(parsed)state=parsed;
+  }catch(e){}
+}
+function saveLocal(){
+  try{localStorage.setItem('gansito_state_v1',JSON.stringify(state))}catch(e){}
+}
+function setSync(text){const el=document.getElementById('syncStatus');if(el)el.textContent=text}
+function commit(actor,text){
+  state._ts=Date.now();
+  if(text){state.activity.unshift({ts:state._ts,actor:actor||profile||'Gansito',text});state.activity=state.activity.slice(0,120)}
+  saveLocal();schedulePush();render();
+}
+function schedulePush(){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(pushRemote,350);
+}
+async function pushRemote(){
+  try{
+    setSync('Sincronizando…');
+    const res=await fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    setSync('Sincronizado');
+  }catch(e){setSync('Guardado en este equipo')}
+}
+async function pullRemote(first){
+  if(pulling)return;pulling=true;
+  try{
+    const res=await fetch(DB_URL,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const remote=normalizeState(await res.json());
+    if(remote&&remote._ts>state._ts){
+      state=remote;saveLocal();setSync('Sincronizado');render();
+    }else if(!remote){
+      await pushRemote();
+    }else{
+      setSync('Sincronizado');
+      if(first&&state._ts>remote._ts)schedulePush();
+    }
+  }catch(e){setSync('Guardado en este equipo')}
+  pulling=false;
+}
+function toast(text){
+  const root=document.getElementById('toastRoot');
+  root.innerHTML='<div class="toast">'+esc(text)+'</div>';
+  setTimeout(()=>{root.innerHTML=''},2600);
+}
+function sortedRoutine(){return state.routine.slice().sort((a,b)=>(a.sort-b.sort)||a.label.localeCompare(b.label))}
+function activeRoutine(){return sortedRoutine().filter(r=>r.status==='active')}
+function routineDue(date){return activeRoutine().filter(r=>isDue(r,date))}
+function routineDone(date,id){return (state.routineMarks[date]||[]).includes(id)}
+function schoolTasks(){return state.tasks.slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.createdAt||0)-(b.createdAt||0))}
+function duolingoDone(date){return !!(state.duolingo[date]&&state.duolingo[date].done)}
+function duolingoStreak(){
+  let d=todayStr();let streak=0;
+  if(!duolingoDone(d))d=addDays(d,-1);
+  while(duolingoDone(d)){streak++;d=addDays(d,-1)}
+  return streak;
+}
+function upcomingRoutine(days){
+  const out=[];const today=todayStr();
+  for(let i=1;i<=days;i++){
+    const date=addDays(today,i);
+    routineDue(date).forEach(r=>out.push({date,task:r}));
+  }
+  return out;
+}
+function installCard(){
+  return '<section class="card install"><h2>Agregar a mi tablet</h2>'+
+    '<p class="muted">Deja Gansito como acceso directo en la pantalla principal. Abre solo esta página.</p>'+
+    '<button class="btn" data-action="install">Agregar a mi tablet</button>'+
+    '<p class="small muted">Si no aparece la instalación: en Chrome toca <strong>⋮</strong> → <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</p></section>';
+}
+function routineCard(r,date,canMark){
+  const done=routineDone(date,r.id);
+  const next=nextDue(r,todayStr(),false);
+  return '<div class="routine '+(done?'done':'')+'">'+
+    '<div class="iconbox c-'+esc(r.color||'pink')+'">'+esc(r.icon||'✓')+'</div>'+
+    '<div class="grow"><strong>'+esc(r.label)+'</strong><br>'+
+    '<span class="chip '+(done?'green':'pink')+'">'+(done?'Hecha hoy':'Toca hoy')+'</span>'+
+    '<span class="chip">'+esc(freqLabel(r))+'</span>'+
+    (next?'<span class="chip yellow">Sigue: '+esc(prettyDate(next))+'</span>':'')+
+    '</div>'+
+    (canMark?'<button class="check '+(done?'on':'')+'" data-action="toggle-routine" data-id="'+esc(r.id)+'" aria-label="Marcar '+esc(r.label)+'">'+(done?'✓':'')+'</button>':'')+
+  '</div>';
+}
+function taskCard(t,canEdit){
+  const today=todayStr();
+  const dueLabel=t.due===today?'Entrega hoy':t.due===addDays(today,1)?'Entrega mañana':'Entrega: '+prettyDate(t.due);
+  const statuses=[['por_hacer','Por hacer'],['haciendo','Haciendo'],['hechas','Hechas']];
+  return '<article class="task '+(t.status==='hechas'?'done':'')+'">'+
+    '<div class="iconbox c-lav">📘</div><div class="grow">'+
+    '<strong>'+esc(t.subject||'Tarea')+'</strong><div>'+esc(t.text)+'</div>'+
+    '<span class="chip '+(t.due<=today&&t.status!=='hechas'?'yellow':'')+'">'+esc(dueLabel)+'</span>'+
+    (t.priority?'<span class="chip pink">'+esc(t.priority)+'</span>':'')+
+    (t.notes?'<div class="small muted" style="margin-top:6px">'+esc(t.notes)+'</div>':'')+
+    (canEdit?'<div class="statusrow">'+statuses.map(s=>'<button class="statusbtn '+(t.status===s[0]?'active':'')+'" data-action="task-status" data-id="'+esc(t.id)+'" data-status="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>'+
+    '<div class="actions"><button class="iconbtn" data-action="edit-task" data-id="'+esc(t.id)+'">Editar</button><button class="iconbtn" data-action="delete-task" data-id="'+esc(t.id)+'">Borrar</button></div>'
+    :'<div style="margin-top:6px"><span class="chip lav">'+esc(statuses.find(s=>s[0]===t.status)?.[1]||t.status)+'</span></div>')+
+    '</div></article>';
+}
+function renderLogin(){
+  document.getElementById('heroTitle').textContent='Organizador de Gansito';
+  document.getElementById('heroSub').textContent=prettyDateLong(todayStr());
+  document.getElementById('exitBtn').classList.add('hidden');
+  document.getElementById('tabs').classList.add('hidden');
+  document.getElementById('app').innerHTML=
+    '<section class="card"><h2>¿Quién va a entrar?</h2><p class="muted">Gansito entra directo. Pollito usa su PIN.</p>'+
+    '<button class="profile-card" data-action="enter-gansito"><span class="profile-icon" style="background:var(--pink-soft)">🐣</span><span><strong>Gansito</strong><span class="muted">Mi tarea, mi rutina y Duolingo</span></span></button>'+
+    '<div style="height:12px"></div>'+
+    '<button class="profile-card" data-action="enter-pollito"><span class="profile-icon" style="background:var(--blue-soft)">🐥</span><span><strong>Pollito</strong><span class="muted">Monitoreo y programación de la rutina</span></span></button></section>'+
+    installCard();
+}
+function renderTabs(){
+  const tabs=profile==='gansito'
+    ?[['hoy','🏠','Hoy'],['tareas','📘','Tareas'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
+    :[['monitoreo','👀','Monitoreo'],['rutina','💗','Rutina'],['semana','🗓️','Semana'],['actividad','🕘','Actividad']];
+  const nav=document.getElementById('tabs');
+  nav.classList.remove('hidden');
+  nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
+}
+function checkinCard(){
+  const today=todayStr();const c=state.checkins[today];
+  if(!c){
+    return '<section class="card"><h2>¿Hay tarea hoy?</h2><div class="grid2">'+
+      '<button class="big-choice" style="background:var(--orange)" data-action="checkin" data-value="yes">Sí hay</button>'+
+      '<button class="big-choice" style="background:var(--green)" data-action="checkin" data-value="no">No hay</button></div></section>';
+  }
+  return '<section class="card"><div class="row"><div class="grow"><h2>'+(c.has?'Sí hay tarea hoy':'No hay tarea hoy')+'</h2>'+
+    '<p class="muted" style="margin:0">Respuesta guardada.</p></div>'+
+    '<button class="btn secondary smallbtn" data-action="change-checkin">Me equivoqué / Cambiar respuesta</button></div>'+
+    (c.has?'<div class="actions"><button class="btn orange" data-action="add-task">+ Agregar tarea</button></div>':'')+'</section>';
+}
+function renderGansitoHoy(){
+  const today=todayStr();
+  const routine=routineDue(today);
+  const routineDoneCount=routine.filter(r=>routineDone(today,r.id)).length;
+  const schoolToday=state.tasks.filter(t=>t.due===today);
+  const schoolDone=schoolToday.filter(t=>t.status==='hechas').length;
+  const total=routine.length+1+schoolToday.length;
+  const done=routineDoneCount+(duolingoDone(today)?1:0)+schoolDone;
+  const pct=total?Math.round(done/total*100):100;
+  const pendingSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
+  const tomorrowSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due===addDays(today,1));
+  const upcoming=upcomingRoutine(7).slice(0,8);
+  let html='<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
+    '<div class="grow"><h2>Hoy: '+done+' de '+total+'</h2><p class="muted" style="margin:0">Rutina '+routineDoneCount+'/'+routine.length+' · Duolingo '+(duolingoDone(today)?'hecho':'pendiente')+' · Tareas de hoy '+schoolDone+'/'+schoolToday.length+'</p>'+
+    '<div class="bar" style="margin-top:12px"><i style="width:'+pct+'%"></i></div></div></div></section>';
+  html+=checkinCard();
+  html+='<section class="card"><h2>Rutina de hoy · '+routineDoneCount+'/'+routine.length+'</h2>'+
+    '<p class="muted">Solo aparece lo que toca hoy.</p>'+
+    (routine.length?routine.map(r=>routineCard(r,today,true)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
+  html+='<section class="card"><div class="row"><div class="iconbox c-green">🦉</div><div class="grow"><h2 style="margin:0">Duolingo</h2><p class="muted" style="margin:3px 0">Racha: '+duolingoStreak()+' día(s)</p></div>'+
+    '<button class="btn '+(duolingoDone(today)?'secondary':'green')+'" data-action="toggle-duolingo">'+(duolingoDone(today)?'Desmarcar':'Listo')+'</button></div></section>';
+  if(pendingSchool.length||tomorrowSchool.length){
+    html+='<section class="card"><h2>Entregas</h2>'+
+      pendingSchool.map(t=>taskCard(t,true)).join('')+
+      tomorrowSchool.map(t=>taskCard(t,true)).join('')+'</section>';
+  }
+  html+='<section class="card"><h2>Próximas de la rutina</h2>'+
+    (upcoming.length?upcoming.map(x=>'<div class="row" style="padding:9px 0;border-bottom:1px solid #f3e7d3"><span class="iconbox c-'+esc(x.task.color||'pink')+'" style="width:44px;height:44px">'+esc(x.task.icon||'✓')+'</span><div class="grow"><strong>'+esc(x.task.label)+'</strong><br><span class="muted small">'+esc(freqLabel(x.task))+'</span></div><span class="chip yellow">'+esc(prettyDate(x.date))+'</span></div>').join('')
+    :'<div class="empty">Sin próximas en 7 días.</div>')+'</section>';
+  html+=installCard();
+  return html;
+}
+function renderTareas(){
+  const groups=[['por_hacer','Por hacer'],['haciendo','Haciendo'],['hechas','Hechas']];
+  let html='<section class="card"><div class="row"><div class="grow"><h2>Mis tareas</h2><p class="muted" style="margin:0">Agrega cada tarea con su fecha de entrega.</p></div>'+
+    '<button class="btn orange" data-action="add-task">+ Agregar</button></div></section>';
+  for(const g of groups){
+    const list=schoolTasks().filter(t=>t.status===g[0]);
+    html+='<section class="card"><h2>'+g[1]+' · '+list.length+'</h2>'+
+      (list.length?list.map(t=>taskCard(t,true)).join(''):'<div class="empty">Nada aquí.</div>')+'</section>';
+  }
+  return html;
+}
+function renderRutinaGansito(){
+  const today=todayStr();const due=routineDue(today);
+  let html='<section class="card"><h2>Rutina de hoy</h2><p class="muted">Marca solo lo de hoy. Lo que no toca, no aparece como pendiente.</p>'+
+    (due.length?due.map(r=>routineCard(r,today,true)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
+  html+='<section class="card"><h2>Todas mis rutinas</h2>';
+  const list=activeRoutine();
+  html+=list.length?list.map(r=>{
+    const next=nextDue(r,today,true);
+    return '<div class="routine"><div class="iconbox c-'+esc(r.color||'pink')+'">'+esc(r.icon||'✓')+'</div><div class="grow"><strong>'+esc(r.label)+'</strong><br><span class="chip">'+esc(freqLabel(r))+'</span>'+
+      (next?'<span class="chip yellow">'+(next===today?'Toca hoy':'Sigue: '+prettyDate(next))+'</span>':'')+'</div></div>';
+  }).join(''):'<div class="empty">Pollito todavía no programa rutinas.</div>';
+  return html+'</section>';
+}
+function renderDuolingo(){
+  const today=todayStr();const done=duolingoDone(today);
+  let cells='';
+  for(let i=27;i>=0;i--){
+    const d=addDays(today,-i);const isDone=duolingoDone(d);
+    cells+='<div class="calday '+(isDone?'done':'')+(d===today?' today':'')+'"><div class="small muted">'+DAY_SHORT[weekday(d)]+'</div>'+parseDate(d).getDate()+'<div>'+(isDone?'✓':'·')+'</div></div>';
+  }
+  return '<section class="card"><div class="row"><div class="iconbox c-green" style="width:64px;height:64px;font-size:2rem">🦉</div>'+
+    '<div class="grow"><h2>Duolingo de hoy</h2><p class="muted" style="margin:0">Racha actual: <strong>'+duolingoStreak()+' día(s)</strong></p></div></div>'+
+    '<div class="actions"><button class="btn '+(done?'secondary':'green')+'" data-action="toggle-duolingo">'+(done?'Desmarcar hoy':'Marcar listo')+'</button></div></section>'+
+    '<section class="card"><h2>Últimos 28 días</h2><div class="calendar">'+cells+'</div></section>';
+}
+function weekStart(date){
+  const d=parseDate(date);const offset=(d.getDay()+6)%7;d.setDate(d.getDate()-offset);return fmtDate(d);
+}
+function renderSemana(){
+  const start=weekStart(todayStr());let html='<section class="card"><h2>Semana</h2><p class="muted">Del '+prettyDate(start)+' al '+prettyDate(addDays(start,6))+'.</p>';
+  for(let i=0;i<7;i++){
+    const date=addDays(start,i);const routine=routineDue(date);
+    const school=state.tasks.filter(t=>t.due===date);
+    const check=state.checkins[date];
+    html+='<div class="weekday-card '+(date===todayStr()?'today':'')+'"><div class="row"><strong class="grow">'+esc(prettyDateLong(date))+'</strong>'+
+      (date===todayStr()?'<span class="chip yellow">Hoy</span>':'')+'</div>'+
+      '<div style="margin-top:7px">'+
+      (check?'<span class="chip '+(check.has?'pink':'green')+'">'+(check.has?'Con tarea':'Sin tarea')+'</span>':'')+
+      (duolingoDone(date)?'<span class="chip green">Duolingo ✓</span>':'')+
+      routine.map(r=>'<span class="chip '+(routineDone(date,r.id)?'green':'')+'">'+esc(r.icon||'')+' '+esc(r.short||r.label)+(routineDone(date,r.id)?' ✓':'')+'</span>').join('')+
+      school.map(t=>'<span class="chip lav">📘 '+esc(t.subject||'Tarea')+(t.status==='hechas'?' ✓':'')+'</span>').join('')+
+      (!check&&!duolingoDone(date)&&!routine.length&&!school.length?'<span class="muted small">Nada programado</span>':'')+
+      '</div></div>';
+  }
+  return html+'</section>';
+}
+function routineStats(start,end){
+  let total=0,done=0;const last=end<todayStr()?end:todayStr();
+  for(let d=start;d<=last;d=addDays(d,1)){
+    for(const r of state.routine){if(isDue(r,d)){total++;if(routineDone(d,r.id))done++}}
+  }
+  return {done,total,pct:total?Math.round(done/total*100):null};
+}
+function duolingoStats(start,end){
+  const first=start<state.startDate?state.startDate:start;
+  const last=end<todayStr()?end:todayStr();
+  if(last<first)return {done:0,total:0,pct:null};
+  let done=0,total=0;
+  for(let d=first;d<=last;d=addDays(d,1)){total++;if(duolingoDone(d))done++}
+  return {done,total,pct:total?Math.round(done/total*100):null};
+}
+function schoolStats(start,end){
+  const last=end<todayStr()?end:todayStr();
+  const list=state.tasks.filter(t=>t.due>=start&&t.due<=last);
+  const done=list.filter(t=>t.status==='hechas').length;
+  return {done,total:list.length,pct:list.length?Math.round(done/list.length*100):null};
+}
+function statCard(title,s){
+  return '<div class="stat"><span class="muted small">'+esc(title)+'</span><strong>'+(s.pct===null?'—':s.pct+'%')+'</strong>'+
+    '<span class="small muted">'+s.done+' de '+s.total+'</span><div class="bar" style="margin-top:8px"><i style="width:'+(s.pct||0)+'%"></i></div></div>';
+}
+function pollitoAlerts(){
+  const today=todayStr();const hour=new Date().getHours();
+  const check=state.checkins[today];
+  const routine=routineDue(today);const routinePending=routine.filter(r=>!routineDone(today,r.id));
+  const schoolPending=state.tasks.filter(t=>t.status!=='hechas'&&t.due<=today);
+  const pending=[];
+  if(!check)pending.push('falta el check-in de tarea');
+  if(!duolingoDone(today))pending.push('falta Duolingo');
+  if(routinePending.length)pending.push('rutina pendiente: '+routinePending.map(r=>r.short||r.label).join(', '));
+  if(schoolPending.length)pending.push(schoolPending.length+' tarea(s) escolar(es) por entregar');
+  if(!pending.length)return '<div class="alert good">Todo marcado por hoy. Sin pendientes.</div>';
+  let when='Aviso interno de las 3:00 p. m.';
+  if(hour<15)when='Check-in programado a las 3:00 p. m.';
+  else if(hour>=18&&hour<20)when='Segundo aviso interno de las 6:00 p. m.';
+  else if(hour>=20)when='Resumen interno de las 8:00 p. m.';
+  return '<div class="alert"><strong>'+esc(when)+'</strong><br>Estado exacto: '+esc(pending.join('; '))+'.</div>';
+}
+function summaryText(){
+  const today=todayStr();const routine=routineDue(today);
+  const rd=routine.filter(r=>routineDone(today,r.id)).length;
+  const check=state.checkins[today];
+  const schoolPending=state.tasks.filter(t=>t.status!=='hechas'&&t.due<=today);
+  const ws=weekStart(today);
+  const rs=routineStats(ws,addDays(ws,6));const ds=duolingoStats(ws,addDays(ws,6));const ss=schoolStats(ws,addDays(ws,6));
+  return 'Gansito · '+prettyDateLong(today)+'\n'+
+    'Check-in: '+(check?(check.has?'sí hay tarea':'no hay tarea'):'sin responder')+'\n'+
+    'Rutina hoy: '+rd+'/'+routine.length+'\n'+
+    'Duolingo hoy: '+(duolingoDone(today)?'hecho':'pendiente')+' · racha '+duolingoStreak()+'\n'+
+    'Tareas escolares por entregar: '+schoolPending.length+'\n'+
+    'Semana: rutina '+(rs.pct===null?'—':rs.pct+'%')+', Duolingo '+(ds.pct===null?'—':ds.pct+'%')+', escuela '+(ss.pct===null?'—':ss.pct+'%');
+}
+function renderMonitoreo(){
+  const today=todayStr();const routine=routineDue(today);
+  const rd=routine.filter(r=>routineDone(today,r.id)).length;
+  const check=state.checkins[today];
+  const schoolPending=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
+  const ws=weekStart(today);const we=addDays(ws,6);
+  const ms=today.slice(0,8)+'01';const me=fmtDate(new Date(parseDate(today).getFullYear(),parseDate(today).getMonth()+1,0));
+  let html='<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
+    '<div class="grid3">'+
+    '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
+    '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
+    '<div class="stat"><span class="muted small">Duolingo</span><strong>'+(duolingoDone(today)?'Hecho':'Pendiente')+'</strong><span class="small muted">Racha '+duolingoStreak()+' día(s)</span></div>'+
+    '</div><div class="actions"><button class="btn blue" data-action="copy-summary">Copiar resumen</button></div></section>';
+  html+='<section class="card"><h2>Rutina de hoy</h2>'+(routine.length?routine.map(r=>routineCard(r,today,false)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
+  html+='<section class="card"><h2>Tareas escolares por entregar</h2>'+(schoolPending.length?schoolPending.map(t=>taskCard(t,false)).join(''):'<div class="empty">Nada por entregar.</div>')+'</section>';
+  const upcoming=upcomingRoutine(7);
+  html+='<section class="card"><h2>Próximos 7 días</h2>'+(upcoming.length?upcoming.map(x=>'<div class="row" style="padding:9px 0;border-bottom:1px solid #f3e7d3"><span class="iconbox c-'+esc(x.task.color||'pink')+'" style="width:44px;height:44px">'+esc(x.task.icon||'✓')+'</span><div class="grow"><strong>'+esc(x.task.label)+'</strong><br><span class="muted small">'+esc(freqLabel(x.task))+'</span></div><span class="chip yellow">'+esc(prettyDate(x.date))+'</span></div>').join(''):'<div class="empty">Sin rutina en los próximos 7 días.</div>')+'</section>';
+  html+='<section class="card"><h2>Cumplimiento semanal</h2><div class="grid3">'+statCard('Rutina',routineStats(ws,we))+statCard('Duolingo',duolingoStats(ws,we))+statCard('Escuela',schoolStats(ws,we))+'</div></section>';
+  html+='<section class="card"><h2>Cumplimiento mensual</h2><div class="grid3">'+statCard('Rutina',routineStats(ms,me))+statCard('Duolingo',duolingoStats(ms,me))+statCard('Escuela',schoolStats(ms,me))+'</div>'+
+    '<p class="small muted">El historial cuenta hecho/no hecho por fecha, sin convertir la rutina pasada en pendientes acumulados.</p></section>';
+  html+=installCard();
+  return html;
+}
+function routineManageCard(r){
+  const next=r.status==='active'?nextDue(r,todayStr(),true):null;
+  const statusLabel=r.status==='active'?'Activa':r.status==='paused'?'Pausada':'Quitada';
+  return '<div class="routine"><div class="iconbox c-'+esc(r.color||'pink')+'">'+esc(r.icon||'✓')+'</div><div class="grow">'+
+    '<strong>'+esc(r.label)+'</strong><br><span class="chip">'+esc(freqLabel(r))+'</span>'+
+    '<span class="chip '+(r.status==='active'?'green':'yellow')+'">'+statusLabel+'</span>'+
+    (next?'<span class="chip yellow">'+(next===todayStr()?'Toca hoy':'Sigue: '+prettyDate(next))+'</span>':'')+
+    '<div class="actions">'+
+    (r.status==='active'?'<button class="iconbtn" data-action="routine-up" data-id="'+esc(r.id)+'">↑</button><button class="iconbtn" data-action="routine-down" data-id="'+esc(r.id)+'">↓</button>':'')+
+    '<button class="iconbtn" data-action="edit-routine" data-id="'+esc(r.id)+'">Editar</button>'+
+    '<button class="iconbtn" data-action="duplicate-routine" data-id="'+esc(r.id)+'">Duplicar</button>'+
+    (r.status==='active'?'<button class="iconbtn" data-action="pause-routine" data-id="'+esc(r.id)+'">Pausar</button>':'<button class="iconbtn" data-action="reactivate-routine" data-id="'+esc(r.id)+'">Reactivar</button>')+
+    (r.status!=='removed'?'<button class="iconbtn" data-action="remove-routine" data-id="'+esc(r.id)+'">Quitar</button>':'')+
+    '</div></div></div>';
+}
+function renderRutinaPollito(){
+  let html='<section class="card"><div class="row"><div class="grow"><h2>Rutina programada</h2><p class="muted" style="margin:0">Solo Pollito agrega, cambia o quita estas tareas.</p></div>'+
+    '<button class="btn" data-action="add-routine">+ Agregar</button></div></section>';
+  for(const group of [['active','Activas'],['paused','Pausadas'],['removed','Quitadas']]){
+    const list=sortedRoutine().filter(r=>r.status===group[0]);
+    if(group[0]!=='active'&&!list.length)continue;
+    html+='<section class="card"><h2>'+group[1]+' · '+list.length+'</h2>'+(list.length?list.map(routineManageCard).join(''):'<div class="empty">Sin rutinas activas.</div>')+'</section>';
+  }
+  return html;
+}
+function renderActividad(){
+  const list=state.activity.slice(0,60);
+  return '<section class="card"><h2>Actividad reciente</h2>'+(list.length?list.map(a=>{
+    const d=new Date(a.ts);
+    return '<div class="activity"><strong>'+esc(a.actor)+'</strong> · '+esc(a.text)+'<br><span class="small muted">'+esc(prettyDate(fmtDate(d)))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())+'</span></div>';
+  }).join(''):'<div class="empty">Todavía no hay actividad.</div>')+'</section>';
+}
+function render(){
+  if(typeof document==='undefined')return;
+  if(!profile){renderLogin();return}
+  document.getElementById('heroTitle').textContent=profile==='gansito'?'¡Hola, Gansito!':'Hola, Pollito';
+  document.getElementById('heroSub').textContent=prettyDateLong(todayStr());
+  document.getElementById('exitBtn').classList.remove('hidden');
+  renderTabs();
+  let html='';
+  if(profile==='gansito'){
+    if(tab==='hoy')html=renderGansitoHoy();
+    else if(tab==='tareas')html=renderTareas();
+    else if(tab==='rutina')html=renderRutinaGansito();
+    else if(tab==='duolingo')html=renderDuolingo();
+    else html=renderSemana();
+  }else{
+    if(tab==='monitoreo')html=renderMonitoreo();
+    else if(tab==='rutina')html=renderRutinaPollito();
+    else if(tab==='semana')html=renderSemana();
+    else html=renderActividad();
+  }
+  document.getElementById('app').innerHTML=html;
+}
+function openModal(html){
+  document.getElementById('modalRoot').innerHTML='<div class="modal-back" data-action="modal-back"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+async function sha256(text){
+  if(!crypto||!crypto.subtle)throw new Error('no-subtle');
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function openPin(){
+  openModal('<h2>Entrar como Pollito</h2><form id="pinForm"><div class="field"><label for="pinInput">PIN</label>'+
+    '<input id="pinInput" inputmode="numeric" autocomplete="current-password" type="password" required autofocus></div>'+
+    '<div class="actions"><button class="btn" type="submit">Entrar</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+  document.getElementById('pinForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const pin=document.getElementById('pinInput').value.trim();
+    try{
+      const hash=await sha256('gansito-pollito-v1:'+pin);
+      if(hash===PIN_HASH){profile='pollito';tab='monitoreo';closeModal();render()}
+      else toast('PIN incorrecto');
+    }catch(err){toast('Este navegador no puede verificar el PIN')}
+  });
+}
+function openTaskForm(task){
+  const t=task||{subject:'',text:'',due:todayStr(),priority:'Normal',notes:''};
+  openModal('<h2>'+(task?'Editar tarea':'Agregar tarea')+'</h2><form id="taskForm">'+
+    '<div class="field"><label>Materia</label><input name="subject" list="subjects" value="'+esc(t.subject)+'" required placeholder="Matemáticas, Español…">'+
+    '<datalist id="subjects"><option value="Matemáticas"><option value="Español"><option value="Ciencias"><option value="Historia"><option value="Geografía"><option value="Inglés"><option value="Artes"><option value="Educación física"></datalist></div>'+
+    '<div class="field"><label>¿Qué hay que hacer?</label><textarea name="text" required placeholder="Escribe la tarea">'+esc(t.text)+'</textarea></div>'+
+    '<div class="grid2"><div class="field"><label>Fecha de entrega</label><input name="due" type="date" value="'+esc(t.due)+'" required></div>'+
+    '<div class="field"><label>Prioridad</label><select name="priority">'+['Normal','Importante','Urgente'].map(p=>'<option '+(t.priority===p?'selected':'')+'>'+p+'</option>').join('')+'</select></div></div>'+
+    '<div class="field"><label>Notas</label><textarea name="notes" placeholder="Página, material, indicaciones…">'+esc(t.notes||'')+'</textarea></div>'+
+    '<div class="actions"><button class="btn orange" type="submit">Guardar tarea</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+  document.getElementById('taskForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const values={subject:String(f.get('subject')).trim(),text:String(f.get('text')).trim(),due:String(f.get('due')),priority:String(f.get('priority')),notes:String(f.get('notes')).trim()};
+    if(task){Object.assign(task,values,{updatedAt:Date.now()});closeModal();commit('Gansito','editó una tarea de '+values.subject)}
+    else{state.tasks.push(Object.assign({id:uid('t'),status:'por_hacer',createdAt:Date.now(),updatedAt:Date.now()},values));closeModal();tab='tareas';commit('Gansito','agregó una tarea de '+values.subject)}
+  });
+}
+function routinePreviewFromForm(form){
+  const f=new FormData(form);
+  const weekdays=Array.from(form.querySelectorAll('input[name="weekdays"]:checked')).map(x=>Number(x.value));
+  const draft={freq:String(f.get('freq')),weekdays,intervalDays:Number(f.get('intervalDays'))||3,anchor:String(f.get('anchor'))||todayStr(),status:'active',inactivePeriods:[]};
+  const dates=nextDates(draft,todayStr(),5);
+  const el=document.getElementById('routinePreview');
+  if(el)el.textContent=dates.length?'Próximas fechas: '+dates.map(prettyDate).join(' · '):'Elige al menos un día.';
+  const weekly=document.getElementById('weeklyFields');const interval=document.getElementById('intervalFields');
+  if(weekly)weekly.classList.toggle('hidden',draft.freq!=='weekly');
+  if(interval)interval.classList.toggle('hidden',draft.freq!=='interval');
+}
+function openRoutineForm(task){
+  const r=task||{label:'',short:'',icon:'🌱',color:'pink',freq:'daily',weekdays:[1],intervalDays:3,anchor:todayStr()};
+  const icons=['🛏️','💧','🎮','📚','🌱','🧹','🦷','🚿','🎒','🧺','🍽️','🐶','✏️','🧦'];
+  const colors=[['pink','Rosa'],['sky','Azul'],['mint','Menta'],['green','Verde'],['sun','Amarillo'],['lav','Morado']];
+  openModal('<h2>'+(task?'Editar rutina':'Agregar rutina')+'</h2><form id="routineForm">'+
+    '<div class="field"><label>Nombre</label><input name="label" value="'+esc(r.label)+'" required placeholder="Regar las plantas"></div>'+
+    '<div class="grid2"><div class="field"><label>Icono</label><select name="icon">'+icons.map(i=>'<option '+(r.icon===i?'selected':'')+'>'+i+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>Color</label><select name="color">'+colors.map(c=>'<option value="'+c[0]+'" '+(r.color===c[0]?'selected':'')+'>'+c[1]+'</option>').join('')+'</select></div></div>'+
+    '<div class="field"><label>Frecuencia</label><select name="freq" id="freqSelect">'+
+      '<option value="daily" '+(r.freq==='daily'?'selected':'')+'>Todos los días</option>'+
+      '<option value="weekly" '+(r.freq==='weekly'?'selected':'')+'>Días específicos de la semana</option>'+
+      '<option value="interval" '+(r.freq==='interval'?'selected':'')+'>Cada X días</option></select></div>'+
+    '<div class="field" id="weeklyFields"><label>Días</label><div class="weekdays">'+
+      [1,2,3,4,5,6,0].map(d=>'<label><input type="checkbox" name="weekdays" value="'+d+'" '+((r.weekdays||[]).includes(d)?'checked':'')+'><span>'+DAY_SHORT[d]+'</span></label>').join('')+'</div></div>'+
+    '<div class="field" id="intervalFields"><label>Cada cuántos días</label><input name="intervalDays" type="number" min="2" max="90" value="'+esc(r.intervalDays||3)+'"></div>'+
+    '<div class="field"><label>Fecha de inicio / ancla</label><input name="anchor" type="date" value="'+esc(r.anchor)+'" required></div>'+
+    '<div class="alert good" id="routinePreview"></div>'+
+    '<div class="actions"><button class="btn" type="submit">Guardar rutina</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+  const form=document.getElementById('routineForm');
+  form.addEventListener('input',()=>routinePreviewFromForm(form));
+  form.addEventListener('change',()=>routinePreviewFromForm(form));
+  routinePreviewFromForm(form);
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const f=new FormData(form);
+    const weekdays=Array.from(form.querySelectorAll('input[name="weekdays"]:checked')).map(x=>Number(x.value));
+    const freq=String(f.get('freq'));
+    if(freq==='weekly'&&!weekdays.length){toast('Elige al menos un día');return}
+    const label=String(f.get('label')).trim();
+    const values={label,short:label.toLowerCase(),icon:String(f.get('icon')),color:String(f.get('color')),freq,weekdays:freq==='weekly'?weekdays:[],intervalDays:freq==='interval'?Math.max(2,Number(f.get('intervalDays'))||3):null,anchor:String(f.get('anchor'))};
+    if(task){Object.assign(task,values);closeModal();commit('Pollito','editó la rutina “'+label+'”')}
+    else{
+      const maxSort=state.routine.reduce((m,x)=>Math.max(m,x.sort||0),-1);
+      state.routine.push(Object.assign({id:uid('r'),status:'active',sort:maxSort+1,inactivePeriods:[]},values));
+      closeModal();commit('Pollito','agregó la rutina “'+label+'”');
+    }
+  });
+}
+function closeInactivePeriod(r,from){
+  if(from&&from<todayStr())r.inactivePeriods.push({from,to:addDays(todayStr(),-1)});
+}
+async function copySummary(){
+  const text=summaryText();
+  try{await navigator.clipboard.writeText(text);toast('Resumen copiado')}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Resumen copiado')}catch(err){toast('No se pudo copiar')}
+    ta.remove();
+  }
+}
+async function installApp(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    try{await deferredInstall.userChoice}catch(e){}
+    deferredInstall=null;return;
+  }
+  openModal('<h2>Agregar a mi tablet</h2><p>En Chrome Android:</p><ol>'+
+    '<li>Abre esta página de Gansito.</li><li>Toca el menú <strong>⋮</strong>.</li>'+
+    '<li>Elige <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</li>'+
+    '<li>Confirma con <strong>Agregar</strong>.</li></ol>'+
+    '<p class="muted">El acceso abrirá directamente Organizador de Gansito.</p>'+
+    '<button class="btn" data-action="close-modal">Entendido</button>');
+}
+function handleAction(action,el){
+  const id=el.dataset.id;
+  if(action==='enter-gansito'){profile='gansito';tab='hoy';try{localStorage.setItem('gansito_last_profile','gansito')}catch(e){}render();return}
+  if(action==='enter-pollito'){openPin();return}
+  if(action==='close-modal'){closeModal();return}
+  if(action==='install'){installApp();return}
+  if(action==='tab'){tab=el.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(action==='checkin'){
+    const has=el.dataset.value==='yes';
+    state.checkins[todayStr()]={has,ts:Date.now()};
+    commit('Gansito',has?'respondió que sí hay tarea':'respondió que no hay tarea');return;
+  }
+  if(action==='change-checkin'){delete state.checkins[todayStr()];commit('Gansito','corrigió su respuesta de tarea');return}
+  if(action==='add-task'){openTaskForm(null);return}
+  if(action==='edit-task'){openTaskForm(state.tasks.find(t=>t.id===id));return}
+  if(action==='delete-task'){
+    const t=state.tasks.find(x=>x.id===id);
+    if(t&&confirm('¿Borrar esta tarea de '+t.subject+'?')){state.tasks=state.tasks.filter(x=>x.id!==id);commit('Gansito','borró una tarea de '+t.subject)}
+    return;
+  }
+  if(action==='task-status'){
+    const t=state.tasks.find(x=>x.id===id);if(!t)return;
+    t.status=el.dataset.status;t.updatedAt=Date.now();t.completedAt=t.status==='hechas'?Date.now():null;
+    commit('Gansito','movió una tarea de '+t.subject+' a '+el.textContent.trim());return;
+  }
+  if(action==='toggle-duolingo'){
+    const today=todayStr();
+    if(duolingoDone(today)){delete state.duolingo[today];commit('Gansito','desmarcó Duolingo')}
+    else{state.duolingo[today]={done:true,ts:Date.now()};commit('Gansito','marcó Duolingo listo')}
+    return;
+  }
+  if(action==='toggle-routine'){
+    const today=todayStr();const r=state.routine.find(x=>x.id===id);if(!r||!isDue(r,today))return;
+    const marks=new Set(state.routineMarks[today]||[]);
+    if(marks.has(id)){marks.delete(id);state.routineMarks[today]=Array.from(marks);commit('Gansito','desmarcó “'+r.label+'”')}
+    else{marks.add(id);state.routineMarks[today]=Array.from(marks);commit('Gansito','marcó “'+r.label+'”')}
+    return;
+  }
+  if(action==='copy-summary'){copySummary();return}
+  if(action==='add-routine'){openRoutineForm(null);return}
+  if(action==='edit-routine'){openRoutineForm(state.routine.find(r=>r.id===id));return}
+  if(action==='duplicate-routine'){
+    const r=state.routine.find(x=>x.id===id);if(!r)return;
+    const copy=JSON.parse(JSON.stringify(r));copy.id=uid('r');copy.label=r.label+' copia';copy.short=copy.label.toLowerCase();
+    copy.status='active';copy.pausedFrom=null;copy.removedFrom=null;copy.inactivePeriods=[];
+    copy.sort=state.routine.reduce((m,x)=>Math.max(m,x.sort||0),-1)+1;
+    state.routine.push(copy);commit('Pollito','duplicó la rutina “'+r.label+'”');return;
+  }
+  if(action==='pause-routine'){
+    const r=state.routine.find(x=>x.id===id);if(!r)return;
+    r.status='paused';r.pausedFrom=todayStr();commit('Pollito','pausó la rutina “'+r.label+'”');return;
+  }
+  if(action==='reactivate-routine'){
+    const r=state.routine.find(x=>x.id===id);if(!r)return;
+    closeInactivePeriod(r,r.pausedFrom||r.removedFrom);r.status='active';r.pausedFrom=null;r.removedFrom=null;
+    commit('Pollito','reactivó la rutina “'+r.label+'”');return;
+  }
+  if(action==='remove-routine'){
+    const r=state.routine.find(x=>x.id===id);if(!r)return;
+    if(confirm('¿Quitar “'+r.label+'”? Su historial se conserva.')){
+      r.status='removed';r.removedFrom=todayStr();commit('Pollito','quitó la rutina “'+r.label+'”');
+    }
+    return;
+  }
+  if(action==='routine-up'||action==='routine-down'){
+    const list=activeRoutine();const idx=list.findIndex(r=>r.id===id);
+    const swap=action==='routine-up'?idx-1:idx+1;
+    if(idx<0||swap<0||swap>=list.length)return;
+    const a=list[idx],b=list[swap];const tmp=a.sort;a.sort=b.sort;b.sort=tmp;
+    commit('Pollito','reordenó la rutina');return;
+  }
+}
+function init(){
+  loadLocal();
+  const params=new URLSearchParams(location.search);
+  if(params.get('perfil')==='gansito')profile='gansito';
+  render();
+  pullRemote(true);
+  setInterval(()=>pullRemote(false),20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullRemote(false)});
+  window.addEventListener('focus',()=>pullRemote(false));
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+  window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Gansito quedó en tu pantalla principal')});
+  document.addEventListener('click',e=>{
+    const back=e.target.closest('[data-action="modal-back"]');
+    if(back&&e.target===back){closeModal();return}
+    const el=e.target.closest('[data-action]');
+    if(el)handleAction(el.dataset.action,el);
+  });
+  document.getElementById('exitBtn').addEventListener('click',()=>{profile=null;tab='hoy';render()});
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+}
+if(typeof document!=='undefined')init();
+</script>
+</body>
+</html>
