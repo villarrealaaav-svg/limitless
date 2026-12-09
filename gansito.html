@@ -145,6 +145,7 @@ main{padding-top:18px}
 const DB_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/gansito/state.json';
 const PIN_HASH='5852113af7730ed198c7d19406a4f4f0778eaa6ba2cac034648d9b65322d521f';
 const START_DATE='2026-12-08';
+const DUOLINGO_BASE_DEFAULT={days:245,asOf:'2026-12-09'};
 const DAY_NAMES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DAY_SHORT=['dom','lun','mar','mié','jue','vie','sáb'];
 const MONTHS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -161,10 +162,20 @@ function prettyDateLong(s){const d=parseDate(s);return DAY_NAMES[d.getDay()]+', 
 function uid(prefix){return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+function normalizeDuolingoBase(raw){
+  const fallback={days:DUOLINGO_BASE_DEFAULT.days,asOf:DUOLINGO_BASE_DEFAULT.asOf};
+  if(!raw||typeof raw!=='object')return fallback;
+  const days=Math.floor(Number(raw.days));
+  const asOf=String(raw.asOf||'');
+  if(!Number.isFinite(days)||days<0||days>100000||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return fallback;
+  const parsed=parseDate(asOf);
+  if(fmtDate(parsed)!==asOf)return fallback;
+  return {days,asOf};
+}
 function seedState(){
   return {
     version:1,startDate:START_DATE,_ts:0,
-    checkins:{},tasks:[],duolingo:{},routineMarks:{},activity:[],
+    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},activity:[],
     routine:[
       {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
       {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
@@ -181,6 +192,7 @@ function normalizeState(raw){
   s.checkins=raw.checkins&&typeof raw.checkins==='object'?raw.checkins:{};
   s.tasks=Array.isArray(raw.tasks)?raw.tasks:[];
   s.duolingo=raw.duolingo&&typeof raw.duolingo==='object'?raw.duolingo:{};
+  s.duolingoBase=normalizeDuolingoBase(raw.duolingoBase);
   s.routineMarks=raw.routineMarks&&typeof raw.routineMarks==='object'?raw.routineMarks:{};
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
   s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
@@ -220,7 +232,7 @@ function freqLabel(task){
   if(days.length===1)return 'Cada '+DAY_NAMES[days[0]];
   return days.map(d=>DAY_SHORT[d]).join(', ');
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,isDue,nextDue,nextDates,freqLabel,addDays,diffDays}}
+if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,DUOLINGO_BASE_DEFAULT}}
 
 let state=seedState();
 let profile=null;
@@ -284,12 +296,30 @@ function activeRoutine(){return sortedRoutine().filter(r=>r.status==='active')}
 function routineDue(date){return activeRoutine().filter(r=>isDue(r,date))}
 function routineDone(date,id){return (state.routineMarks[date]||[]).includes(id)}
 function schoolTasks(){return state.tasks.slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.createdAt||0)-(b.createdAt||0))}
-function duolingoDone(date){return !!(state.duolingo[date]&&state.duolingo[date].done)}
-function duolingoStreak(){
-  let d=todayStr();let streak=0;
-  if(!duolingoDone(d))d=addDays(d,-1);
-  while(duolingoDone(d)){streak++;d=addDays(d,-1)}
-  return streak;
+function duolingoDone(date,marks){
+  const source=marks||state.duolingo;
+  return !!(source[date]&&source[date].done);
+}
+function duolingoStreak(todayOverride,marksOverride,baseOverride){
+  const today=todayOverride||todayStr();
+  const marks=marksOverride||state.duolingo;
+  const base=normalizeDuolingoBase(baseOverride||state.duolingoBase);
+  let d=today;let calculated=0;
+  if(!duolingoDone(d,marks))d=addDays(d,-1);
+  while(duolingoDone(d,marks)){calculated++;d=addDays(d,-1)}
+  if(today<base.asOf)return calculated;
+  if(today===base.asOf)return Math.max(base.days,calculated);
+  let extra=0;
+  for(let date=addDays(base.asOf,1);date<today;date=addDays(date,1)){
+    if(!duolingoDone(date,marks))return calculated;
+    extra++;
+  }
+  if(duolingoDone(today,marks))extra++;
+  return Math.max(base.days+extra,calculated);
+}
+function duolingoBaseNote(){
+  const base=normalizeDuolingoBase(state.duolingoBase);
+  return 'Base registrada: '+base.days+' días al '+prettyDate(base.asOf)+'.';
 }
 function upcomingRoutine(days){
   const out=[];const today=todayStr();
@@ -429,7 +459,7 @@ function renderDuolingo(){
     cells+='<div class="calday '+(isDone?'done':'')+(d===today?' today':'')+'"><div class="small muted">'+DAY_SHORT[weekday(d)]+'</div>'+parseDate(d).getDate()+'<div>'+(isDone?'✓':'·')+'</div></div>';
   }
   return '<section class="card"><div class="row"><div class="iconbox c-green" style="width:64px;height:64px;font-size:2rem">🦉</div>'+
-    '<div class="grow"><h2>Duolingo de hoy</h2><p class="muted" style="margin:0">Racha actual: <strong>'+duolingoStreak()+' día(s)</strong></p></div></div>'+
+    '<div class="grow"><h2>Duolingo de hoy</h2><p class="muted" style="margin:0">Racha actual: <strong>'+duolingoStreak()+' día(s)</strong></p><p class="small muted" style="margin:3px 0 0">'+esc(duolingoBaseNote())+'</p></div></div>'+
     '<div class="actions"><button class="btn '+(done?'secondary':'green')+'" data-action="toggle-duolingo">'+(done?'Desmarcar hoy':'Marcar listo')+'</button></div></section>'+
     '<section class="card"><h2>Últimos 28 días</h2><div class="calendar">'+cells+'</div></section>';
 }
@@ -522,7 +552,7 @@ function renderMonitoreo(){
     '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
     '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
     '<div class="stat"><span class="muted small">Duolingo</span><strong>'+(duolingoDone(today)?'Hecho':'Pendiente')+'</strong><span class="small muted">Racha '+duolingoStreak()+' día(s)</span></div>'+
-    '</div><div class="actions"><button class="btn blue" data-action="copy-summary">Copiar resumen</button></div></section>';
+    '</div><div class="actions"><button class="btn blue" data-action="copy-summary">Copiar resumen</button><button class="btn secondary" data-action="edit-duolingo-base">Corregir racha</button></div></section>';
   html+='<section class="card"><h2>Rutina de hoy</h2>'+(routine.length?routine.map(r=>routineCard(r,today,false)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
   html+='<section class="card"><h2>Tareas escolares por entregar</h2>'+(schoolPending.length?schoolPending.map(t=>taskCard(t,false)).join(''):'<div class="empty">Nada por entregar.</div>')+'</section>';
   const upcoming=upcomingRoutine(7);
@@ -608,6 +638,22 @@ function openPin(){
       if(hash===PIN_HASH){profile='pollito';tab='monitoreo';closeModal();render()}
       else toast('PIN incorrecto');
     }catch(err){toast('Este navegador no puede verificar el PIN')}
+  });
+}
+function openDuolingoBaseForm(){
+  if(profile!=='pollito')return;
+  const base=normalizeDuolingoBase(state.duolingoBase);
+  openModal('<h2>Corregir racha de Duolingo</h2><form id="duolingoBaseForm">'+
+    '<div class="field"><label>Días de racha base</label><input name="days" type="number" min="0" max="100000" step="1" value="'+esc(base.days)+'" required></div>'+
+    '<div class="field"><label>Fecha de corte</label><input name="asOf" type="date" value="'+esc(base.asOf)+'" required></div>'+
+    '<p class="small muted">La base no marca Duolingo de hoy ni crea historial. Solo suma días posteriores marcados sin huecos.</p>'+
+    '<div class="actions"><button class="btn green" type="submit">Guardar racha</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+  document.getElementById('duolingoBaseForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const next=normalizeDuolingoBase({days:Number(f.get('days')),asOf:String(f.get('asOf'))});
+    state.duolingoBase=next;closeModal();
+    commit('Pollito','corrigió la racha base de Duolingo a '+next.days+' días');
   });
 }
 function openTaskForm(task){
@@ -741,6 +787,7 @@ function handleAction(action,el){
     return;
   }
   if(action==='copy-summary'){copySummary();return}
+  if(action==='edit-duolingo-base'){openDuolingoBaseForm();return}
   if(action==='add-routine'){openRoutineForm(null);return}
   if(action==='edit-routine'){openRoutineForm(state.routine.find(r=>r.id===id));return}
   if(action==='duplicate-routine'){
