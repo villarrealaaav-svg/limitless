@@ -117,7 +117,16 @@ main{padding-top:18px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:999px;font-weight:800;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .hidden{display:none!important}
 .install{background:linear-gradient(135deg,#fff0c9,#ffe3ec);border-color:#f2cf9f}
-@media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{display:none}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}}
+.month-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}.month-head h2{flex:1;text-align:center;margin:0;text-transform:capitalize}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.month-dow{text-align:center;font-size:.72rem;font-weight:900;color:var(--muted);text-transform:uppercase;padding:2px 0}
+.month-day{min-height:82px;border:2px solid var(--line);border-radius:15px;background:#fffdf8;padding:6px 4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.month-day.out{opacity:.38}.month-day.today{outline:3px solid var(--yellow)}.month-day.selected{border-color:var(--pink);background:var(--pink-soft)}
+.month-day .dnum{font-weight:950;font-size:.95rem}.month-day .mini{font-size:.68rem;line-height:1.15;font-weight:800;color:var(--muted)}
+.month-day .mini b{color:var(--ink)}.month-day .ok{color:var(--green)}
+.day-detail{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sync-card{background:linear-gradient(135deg,#e1f0fa,#dff3e7);border-color:#bcd9ea}
+@media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{font-size:.64rem;padding:5px 7px;max-width:118px;white-space:normal;text-align:center}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}.month-day{min-height:76px;padding:5px 3px}.month-day .mini{font-size:.62rem}}
 </style>
 </head>
 <body>
@@ -145,10 +154,11 @@ main{padding-top:18px}
 const DB_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/gansito/state.json';
 const PIN_HASH='5852113af7730ed198c7d19406a4f4f0778eaa6ba2cac034648d9b65322d521f';
 const START_DATE='2026-12-08';
-const DUOLINGO_BASE_DEFAULT={days:245,asOf:'2026-12-09'};
+const DUOLINGO_BASE_DEFAULT={days:246,asOf:'2026-12-09',updatedAt:1796946900000};
 const DAY_NAMES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DAY_SHORT=['dom','lun','mar','mié','jue','vie','sáb'];
 const MONTHS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MONTHS_LONG=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 function pad(n){return String(n).padStart(2,'0')}
 function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -163,19 +173,55 @@ function uid(prefix){return prefix+'_'+Date.now().toString(36)+'_'+Math.random()
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function normalizeDuolingoBase(raw){
-  const fallback={days:DUOLINGO_BASE_DEFAULT.days,asOf:DUOLINGO_BASE_DEFAULT.asOf};
+  const fallback={days:DUOLINGO_BASE_DEFAULT.days,asOf:DUOLINGO_BASE_DEFAULT.asOf,updatedAt:DUOLINGO_BASE_DEFAULT.updatedAt};
   if(!raw||typeof raw!=='object')return fallback;
   const days=Math.floor(Number(raw.days));
   const asOf=String(raw.asOf||'');
   if(!Number.isFinite(days)||days<0||days>100000||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return fallback;
   const parsed=parseDate(asOf);
   if(fmtDate(parsed)!==asOf)return fallback;
-  return {days,asOf};
+  const updatedAt=Number(raw.updatedAt)||0;
+  // Corrección de Alonso 2026-12-10: sin la lección de hoy son 246; la base
+  // completada queda al 2026-12-09. Migra solo la base anterior exacta.
+  if(days===245&&asOf==='2026-12-09'&&updatedAt<DUOLINGO_BASE_DEFAULT.updatedAt)return fallback;
+  return {days,asOf,updatedAt};
+}
+function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},routineMarks:{}}}
+function normalizeTombstones(raw){
+  const out=emptyTombstones();
+  if(!raw||typeof raw!=='object')return out;
+  for(const k of Object.keys(out)){
+    if(raw[k]&&typeof raw[k]==='object'){
+      for(const [id,v] of Object.entries(raw[k])){
+        if(k==='routineMarks'&&v&&typeof v==='object'){
+          out[k][id]={};
+          for(const [rid,ts] of Object.entries(v))out[k][id][rid]=Number(ts)||0;
+        }else out[k][id]=Number(v)||0;
+      }
+    }
+  }
+  return out;
+}
+function normalizeRoutineMarks(raw){
+  const out={};
+  if(!raw||typeof raw!=='object')return out;
+  for(const [date,value] of Object.entries(raw)){
+    out[date]={};
+    if(Array.isArray(value)){
+      for(const id of value)out[date][id]={done:true,ts:0};
+    }else if(value&&typeof value==='object'){
+      for(const [id,mark] of Object.entries(value)){
+        if(mark===true)out[date][id]={done:true,ts:0};
+        else if(mark&&typeof mark==='object')out[date][id]={done:!!mark.done,ts:Number(mark.ts)||0};
+      }
+    }
+  }
+  return out;
 }
 function seedState(){
   return {
-    version:1,startDate:START_DATE,_ts:0,
-    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},activity:[],
+    version:2,startDate:START_DATE,_ts:0,
+    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},activity:[],tombstones:emptyTombstones(),
     routine:[
       {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
       {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
@@ -193,10 +239,12 @@ function normalizeState(raw){
   s.tasks=Array.isArray(raw.tasks)?raw.tasks:[];
   s.duolingo=raw.duolingo&&typeof raw.duolingo==='object'?raw.duolingo:{};
   s.duolingoBase=normalizeDuolingoBase(raw.duolingoBase);
-  s.routineMarks=raw.routineMarks&&typeof raw.routineMarks==='object'?raw.routineMarks:{};
+  s.routineMarks=normalizeRoutineMarks(raw.routineMarks);
+  s.tombstones=normalizeTombstones(raw.tombstones);
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
   s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
-  s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE});
+  s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE;r.updatedAt=Number(r.updatedAt)||0});
+  s.tasks.forEach(t=>{t.createdAt=Number(t.createdAt)||0;t.updatedAt=Number(t.updatedAt)||t.createdAt||0});
   s._ts=Number(raw._ts)||0;
   return s;
 }
@@ -232,7 +280,91 @@ function freqLabel(task){
   if(days.length===1)return 'Cada '+DAY_NAMES[days[0]];
   return days.map(d=>DAY_SHORT[d]).join(', ');
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,DUOLINGO_BASE_DEFAULT}}
+
+function cloneJSON(x){return JSON.parse(JSON.stringify(x))}
+function entityTs(x){return Number(x&&(x.updatedAt||x.ts||x.createdAt))||0}
+function mergeDatedMap(local,remote,tombLocal,tombRemote){
+  const out={};const tombs={};
+  const dates=new Set([...Object.keys(local||{}),...Object.keys(remote||{}),...Object.keys(tombLocal||{}),...Object.keys(tombRemote||{})]);
+  for(const date of dates){
+    const tomb=Math.max(Number((tombLocal||{})[date])||0,Number((tombRemote||{})[date])||0);
+    if(tomb)tombs[date]=tomb;
+    const a=(local||{})[date],b=(remote||{})[date];
+    const winner=!a?b:!b?a:(entityTs(b)>=entityTs(a)?b:a);
+    if(winner&&entityTs(winner)>=tomb)out[date]=cloneJSON(winner);
+  }
+  return {value:out,tombstones:tombs};
+}
+function mergeById(local,remote,tombLocal,tombRemote){
+  const map=new Map();const tombs={};
+  for(const item of [...(local||[]),...(remote||[])]){
+    if(!item||!item.id)continue;
+    const prev=map.get(item.id);
+    if(!prev||entityTs(item)>=entityTs(prev))map.set(item.id,cloneJSON(item));
+  }
+  const ids=new Set([...map.keys(),...Object.keys(tombLocal||{}),...Object.keys(tombRemote||{})]);
+  const out=[];
+  for(const id of ids){
+    const tomb=Math.max(Number((tombLocal||{})[id])||0,Number((tombRemote||{})[id])||0);
+    if(tomb)tombs[id]=tomb;
+    const item=map.get(id);
+    if(item&&entityTs(item)>=tomb)out.push(item);
+  }
+  return {value:out,tombstones:tombs};
+}
+function mergeRoutineMarks(local,remote,tombLocal,tombRemote){
+  const out={};const tombs={};
+  const dates=new Set([...Object.keys(local||{}),...Object.keys(remote||{}),...Object.keys(tombLocal||{}),...Object.keys(tombRemote||{})]);
+  for(const date of dates){
+    out[date]={};tombs[date]={};
+    const ids=new Set([
+      ...Object.keys((local||{})[date]||{}),...Object.keys((remote||{})[date]||{}),
+      ...Object.keys((tombLocal||{})[date]||{}),...Object.keys((tombRemote||{})[date]||{})
+    ]);
+    for(const id of ids){
+      const tomb=Math.max(Number(((tombLocal||{})[date]||{})[id])||0,Number(((tombRemote||{})[date]||{})[id])||0);
+      if(tomb)tombs[date][id]=tomb;
+      const a=((local||{})[date]||{})[id],b=((remote||{})[date]||{})[id];
+      const winner=!a?b:!b?a:((Number(b.ts)||0)>=(Number(a.ts)||0)?b:a);
+      if(winner&&(Number(winner.ts)||0)>=tomb&&winner.done)out[date][id]=cloneJSON(winner);
+    }
+    if(!Object.keys(tombs[date]).length)delete tombs[date];
+  }
+  return {value:out,tombstones:tombs};
+}
+function mergeStates(localRaw,remoteRaw){
+  const local=normalizeState(localRaw)||seedState();
+  const remote=normalizeState(remoteRaw);
+  if(!remote)return local;
+  const out=seedState();
+  out.version=2;
+  out.startDate=local.startDate||remote.startDate||START_DATE;
+  const check=mergeDatedMap(local.checkins,remote.checkins,local.tombstones.checkins,remote.tombstones.checkins);
+  out.checkins=check.value;
+  const duo=mergeDatedMap(local.duolingo,remote.duolingo,local.tombstones.duolingo,remote.tombstones.duolingo);
+  out.duolingo=duo.value;
+  const tasks=mergeById(local.tasks,remote.tasks,local.tombstones.tasks,remote.tombstones.tasks);
+  out.tasks=tasks.value;
+  const marks=mergeRoutineMarks(local.routineMarks,remote.routineMarks,local.tombstones.routineMarks,remote.tombstones.routineMarks);
+  out.routineMarks=marks.value;
+  out.tombstones={checkins:check.tombstones,duolingo:duo.tombstones,tasks:tasks.tombstones,routineMarks:marks.tombstones};
+  const routine=mergeById(local.routine,remote.routine,{},{});
+  out.routine=routine.value.length?routine.value:seedState().routine;
+  out.duolingoBase=(remote.duolingoBase.updatedAt>local.duolingoBase.updatedAt)?remote.duolingoBase:local.duolingoBase;
+  const seen=new Set();out.activity=[];
+  for(const a of [...(local.activity||[]),...(remote.activity||[])]){
+    if(!a)continue;
+    const key=[a.ts,a.actor,a.text].join('|');
+    if(seen.has(key))continue;
+    seen.add(key);out.activity.push(cloneJSON(a));
+  }
+  out.activity.sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
+  out.activity=out.activity.slice(0,120);
+  out._ts=Math.max(local._ts||0,remote._ts||0);
+  return normalizeState(out);
+}
+
+if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,mergeStates,DUOLINGO_BASE_DEFAULT}}
 
 let state=seedState();
 let profile=null;
@@ -240,51 +372,197 @@ let tab='hoy';
 let deferredInstall=null;
 let syncTimer=null;
 let pulling=false;
+let pushing=false;
+let dirty=false;
+let localRevision=0;
+let lastSyncAt=0;
+let syncError='';
+let pendingRender=false;
+let calendarCursor=todayStr().slice(0,7);
+let selectedCalendarDate=todayStr();
+let swRegistration=null;
+let initialPullDone=false;
 
 function loadLocal(){
   try{
     const raw=localStorage.getItem('gansito_state_v1');
     const parsed=raw?normalizeState(JSON.parse(raw)):null;
     if(parsed)state=parsed;
+    dirty=localStorage.getItem('gansito_dirty_v1')==='1';
+    lastSyncAt=Number(localStorage.getItem('gansito_last_sync_v1'))||0;
   }catch(e){}
 }
 function saveLocal(){
-  try{localStorage.setItem('gansito_state_v1',JSON.stringify(state))}catch(e){}
-}
-function setSync(text){const el=document.getElementById('syncStatus');if(el)el.textContent=text}
-function commit(actor,text){
-  state._ts=Date.now();
-  if(text){state.activity.unshift({ts:state._ts,actor:actor||profile||'Gansito',text});state.activity=state.activity.slice(0,120)}
-  saveLocal();schedulePush();render();
-}
-function schedulePush(){
-  clearTimeout(syncTimer);
-  syncTimer=setTimeout(pushRemote,350);
-}
-async function pushRemote(){
   try{
-    setSync('Sincronizando…');
-    const res=await fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    setSync('Sincronizado');
-  }catch(e){setSync('Guardado en este equipo')}
+    localStorage.setItem('gansito_state_v1',JSON.stringify(state));
+    localStorage.setItem('gansito_dirty_v1',dirty?'1':'0');
+    if(lastSyncAt)localStorage.setItem('gansito_last_sync_v1',String(lastSyncAt));
+  }catch(e){}
+}
+function syncLabel(){
+  if(pulling||pushing)return 'Sincronizando…';
+  if(syncError)return dirty?'Sin sincronizar · guardado aquí':'Sin conexión';
+  if(dirty)return 'Cambios por sincronizar';
+  if(lastSyncAt){
+    const d=new Date(lastSyncAt);
+    return 'Sincronizado '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  return 'Guardado en este equipo';
+}
+function setSync(){
+  const el=document.getElementById('syncStatus');
+  if(el)el.textContent=syncLabel();
+  const detail=document.getElementById('syncDetail');
+  if(detail)detail.textContent=syncLabel()+(syncError?' · Se reintentará solo.':'');
+}
+function modalOpen(){return !!document.querySelector('#modalRoot .modal-back')}
+function editingField(){
+  const a=document.activeElement;
+  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function renderSafely(){
+  if(modalOpen()||editingField()){pendingRender=true;return}
+  pendingRender=false;render();
+}
+function commit(actor,text){
+  const now=Date.now();
+  state._ts=Math.max(now,state._ts||0);
+  if(text){state.activity.unshift({ts:state._ts,actor:actor||profile||'Gansito',text});state.activity=state.activity.slice(0,120)}
+  dirty=true;localRevision++;saveLocal();setSync();schedulePush();render();
+}
+function schedulePush(delay){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{syncNow(true)},delay==null?250:delay);
+}
+function dbUrlFresh(){return DB_URL+'?fresh='+Date.now()+'-'+Math.random().toString(36).slice(2)}
+async function fetchRemote(){
+  const res=await fetch(dbUrlFresh(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  return normalizeState(await res.json());
+}
+function notifyNewGansitoActivity(before,after){
+  if(!initialPullDone)return;
+  const known=new Set((before.activity||[]).map(a=>[a.ts,a.actor,a.text].join('|')));
+  const fresh=(after.activity||[]).filter(a=>a.actor==='Gansito'&&!known.has([a.ts,a.actor,a.text].join('|')));
+  if(!fresh.length)return;
+  let last=0;
+  try{last=Number(localStorage.getItem('gansito_last_notified_activity'))||0}catch(e){}
+  const newest=fresh.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  if((newest.ts||0)<=last)return;
+  try{localStorage.setItem('gansito_last_notified_activity',String(newest.ts||Date.now()))}catch(e){}
+  showAppNotification('Gansito actualizó su organizador',newest.text||'Hay actividad nueva.', 'gansito-activity-'+newest.ts);
 }
 async function pullRemote(first){
-  if(pulling)return;pulling=true;
+  if(pulling)return false;
+  pulling=true;setSync();
   try{
-    const res=await fetch(DB_URL,{cache:'no-store'});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const remote=normalizeState(await res.json());
-    if(remote&&remote._ts>state._ts){
-      state=remote;saveLocal();setSync('Sincronizado');render();
-    }else if(!remote){
-      await pushRemote();
+    const before=cloneJSON(state);
+    const remote=await fetchRemote();
+    if(remote){
+      const merged=mergeStates(state,remote);
+      const changed=JSON.stringify(merged)!==JSON.stringify(state);
+      state=merged;
+      // Si la fusión conserva cambios locales que el remoto no tenía, hay que subirla.
+      if(JSON.stringify(merged)!==JSON.stringify(remote))dirty=true;
+      saveLocal();
+      if(changed){notifyNewGansitoActivity(before,state);renderSafely()}
     }else{
-      setSync('Sincronizado');
-      if(first&&state._ts>remote._ts)schedulePush();
+      dirty=true;
     }
-  }catch(e){setSync('Guardado en este equipo')}
-  pulling=false;
+    syncError='';lastSyncAt=Date.now();saveLocal();
+    if(dirty)schedulePush(100);
+    return true;
+  }catch(e){
+    syncError=String(e&&e.message||e);
+    return false;
+  }finally{
+    pulling=false;initialPullDone=true;setSync();checkScheduledNotifications();
+  }
+}
+async function pushRemote(){
+  if(pushing||!dirty)return !dirty;
+  pushing=true;setSync();
+  const revisionAtStart=localRevision;
+  try{
+    // Antes de subir, fusiona lo último remoto: nunca pisa cambios de Gansito
+    // con un estado viejo de Pollito.
+    const remote=await fetchRemote();
+    if(remote)state=mergeStates(state,remote);
+    state._ts=Math.max(Date.now(),state._ts||0);
+    saveLocal();renderSafely();
+    const res=await fetch(DB_URL,{method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json','Cache-Control':'no-cache'},body:JSON.stringify(state)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    syncError='';lastSyncAt=Date.now();
+    if(localRevision===revisionAtStart)dirty=false;
+    saveLocal();
+    if(dirty)schedulePush(100);
+    return true;
+  }catch(e){
+    syncError=String(e&&e.message||e);
+    dirty=true;saveLocal();schedulePush(5000);
+    return false;
+  }finally{
+    pushing=false;setSync();
+  }
+}
+async function syncNow(pushFirst){
+  if(pushFirst&&dirty)return pushRemote();
+  const ok=await pullRemote(false);
+  if(dirty)await pushRemote();
+  return ok;
+}
+function notificationsEnabled(){
+  try{return localStorage.getItem('gansito_notifications_enabled')==='1'}catch(e){return false}
+}
+async function showAppNotification(title,body,tag){
+  if(!notificationsEnabled()||!('Notification' in window)||Notification.permission!=='granted')return false;
+  const options={body,tag:tag||'gansito',icon:'gansito-icon.svg',badge:'gansito-icon.svg',vibrate:[160,80,160],data:{url:'./gansito.html'}};
+  try{
+    const reg=swRegistration||(navigator.serviceWorker?await navigator.serviceWorker.ready:null);
+    if(reg&&reg.showNotification){await reg.showNotification(title,options);return true}
+  }catch(e){}
+  try{new Notification(title,options);return true}catch(e){return false}
+}
+async function enableNotifications(){
+  if(!('Notification' in window)){toast('Este navegador no admite notificaciones');return}
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted'){toast('Notificaciones no autorizadas');renderSafely();return}
+  try{
+    localStorage.setItem('gansito_notifications_enabled','1');
+    const newest=(state.activity||[]).reduce((m,a)=>Math.max(m,Number(a.ts)||0),0);
+    localStorage.setItem('gansito_last_notified_activity',String(newest));
+  }catch(e){}
+  renderSafely();
+  await showAppNotification('Notificaciones de Gansito activadas','Te avisaré actividad nueva y pendientes a las 3, 6 y 8 p. m. mientras el navegador lo permita.','gansito-enabled');
+  checkScheduledNotifications(true);
+}
+function pendingSummary(){
+  const today=todayStr();const check=state.checkins[today];
+  const routine=routineDue(today).filter(r=>!routineDone(today,r.id));
+  const school=state.tasks.filter(t=>t.status!=='hechas'&&t.due<=today);
+  const parts=[];
+  if(!check)parts.push('falta el check-in');
+  if(!duolingoDone(today))parts.push('falta Duolingo (racha '+duolingoStreak()+')');
+  if(routine.length)parts.push('rutina: '+routine.map(r=>r.short||r.label).join(', '));
+  if(school.length)parts.push(school.length+' tarea(s) escolar(es)');
+  return parts;
+}
+function checkScheduledNotifications(force){
+  if(!notificationsEnabled())return;
+  const now=new Date();const today=todayStr();
+  for(const hour of [15,18,20]){
+    if(now.getHours()<hour)continue;
+    const key='gansito_notified_'+today+'_'+hour;
+    let already=false;
+    try{already=localStorage.getItem(key)==='1'}catch(e){}
+    if(already&&!force)continue;
+    const pending=pendingSummary();
+    if(!pending.length)continue;
+    try{localStorage.setItem(key,'1')}catch(e){}
+    const label=hour===15?'3:00 p. m.':hour===18?'6:00 p. m.':'8:00 p. m.';
+    showAppNotification('Gansito · pendientes '+label,pending.join('; ')+'.','gansito-pending-'+today+'-'+hour);
+  }
 }
 function toast(text){
   const root=document.getElementById('toastRoot');
@@ -294,7 +572,7 @@ function toast(text){
 function sortedRoutine(){return state.routine.slice().sort((a,b)=>(a.sort-b.sort)||a.label.localeCompare(b.label))}
 function activeRoutine(){return sortedRoutine().filter(r=>r.status==='active')}
 function routineDue(date){return activeRoutine().filter(r=>isDue(r,date))}
-function routineDone(date,id){return (state.routineMarks[date]||[]).includes(id)}
+function routineDone(date,id){const mark=(state.routineMarks[date]||{})[id];return !!(mark&&mark.done)}
 function schoolTasks(){return state.tasks.slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.createdAt||0)-(b.createdAt||0))}
 function duolingoDone(date,marks){
   const source=marks||state.duolingo;
@@ -378,7 +656,7 @@ function renderLogin(){
 function renderTabs(){
   const tabs=profile==='gansito'
     ?[['hoy','🏠','Hoy'],['tareas','📘','Tareas'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
-    :[['monitoreo','👀','Monitoreo'],['rutina','💗','Rutina'],['semana','🗓️','Semana'],['actividad','🕘','Actividad']];
+    :[['monitoreo','👀','Monitoreo'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
   const nav=document.getElementById('tabs');
   nav.classList.remove('hidden');
   nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
@@ -540,26 +818,89 @@ function summaryText(){
     'Tareas escolares por entregar: '+schoolPending.length+'\n'+
     'Semana: rutina '+(rs.pct===null?'—':rs.pct+'%')+', Duolingo '+(ds.pct===null?'—':ds.pct+'%')+', escuela '+(ss.pct===null?'—':ss.pct+'%');
 }
+
+function monthKey(date){return date.slice(0,7)}
+function shiftMonth(key,delta){
+  const y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1;
+  const d=new Date(y,m+delta,1,12);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1);
+}
+function daySummary(date){
+  const check=state.checkins[date];
+  const routine=state.routine.filter(r=>isDue(r,date));
+  const routineDoneCount=routine.filter(r=>routineDone(date,r.id)).length;
+  const school=state.tasks.filter(t=>t.due===date);
+  const schoolDone=school.filter(t=>t.status==='hechas').length;
+  return {check,routine,routineDoneCount,school,schoolDone,duolingo:duolingoDone(date)};
+}
+function renderMonthCalendar(){
+  const key=calendarCursor||monthKey(todayStr());
+  const year=Number(key.slice(0,4)),month=Number(key.slice(5,7))-1;
+  const first=fmtDate(new Date(year,month,1,12));
+  const start=addDays(first,-((weekday(first)+6)%7));
+  let cells=['lun','mar','mié','jue','vie','sáb','dom'].map(d=>'<div class="month-dow">'+d+'</div>').join('');
+  for(let i=0;i<42;i++){
+    const date=addDays(start,i);const sum=daySummary(date);
+    const inMonth=monthKey(date)===key;
+    cells+='<button type="button" class="month-day '+(inMonth?'':'out')+(date===todayStr()?' today':'')+(date===selectedCalendarDate?' selected':'')+'" data-action="calendar-day" data-date="'+date+'" aria-label="'+esc(prettyDateLong(date))+'">'+
+      '<span class="dnum">'+parseDate(date).getDate()+'</span>'+
+      '<span class="mini">'+(sum.check?(sum.check.has?'📘 con tarea':'✓ sin tarea'):'— check-in')+'</span>'+
+      '<span class="mini '+(sum.duolingo?'ok':'')+'">🦉 '+(sum.duolingo?'✓':'·')+'</span>'+
+      '<span class="mini">💗 <b>'+sum.routineDoneCount+'/'+sum.routine.length+'</b></span>'+
+      '<span class="mini">📚 <b>'+sum.schoolDone+'/'+sum.school.length+'</b></span>'+
+      '</button>';
+  }
+  const sel=daySummary(selectedCalendarDate);
+  const detail='<div class="day-detail"><h3>'+esc(prettyDateLong(selectedCalendarDate))+'</h3>'+
+    '<p style="margin:6px 0"><span class="chip '+(sel.check?(sel.check.has?'pink':'green'):'')+'">Check-in: '+(sel.check?(sel.check.has?'sí hay tarea':'no hay tarea'):'sin responder')+'</span>'+
+    '<span class="chip '+(sel.duolingo?'green':'')+'">Duolingo: '+(sel.duolingo?'hecho':'no marcado')+'</span>'+
+    '<span class="chip">Rutina: '+sel.routineDoneCount+'/'+sel.routine.length+'</span>'+
+    '<span class="chip lav">Escuela: '+sel.schoolDone+'/'+sel.school.length+'</span></p>'+
+    (sel.routine.length?'<div>'+sel.routine.map(r=>'<span class="chip '+(routineDone(selectedCalendarDate,r.id)?'green':'')+'">'+esc(r.icon||'')+' '+esc(r.short||r.label)+(routineDone(selectedCalendarDate,r.id)?' ✓':'')+'</span>').join('')+'</div>':'<p class="small muted">Sin rutina programada.</p>')+
+    (sel.school.length?sel.school.map(t=>taskCard(t,false)).join(''):'<p class="small muted">Sin tareas escolares con entrega ese día.</p>')+
+    '</div>';
+  return '<section class="card"><div class="month-head">'+
+    '<button class="iconbtn" data-action="calendar-prev" aria-label="Mes anterior">‹</button>'+
+    '<h2>'+MONTHS_LONG[month]+' '+year+'</h2>'+
+    '<button class="iconbtn" data-action="calendar-next" aria-label="Mes siguiente">›</button>'+
+    '<button class="iconbtn" data-action="calendar-today">Hoy</button></div>'+
+    '<p class="small muted" style="margin-top:0">Cada día: check-in, Duolingo, rutina hechas/total y escuela hechas/total. Toca un día para ver el detalle. La rutina pasada no se acumula como atrasada.</p>'+
+    '<div class="month-grid">'+cells+'</div>'+detail+'</section>';
+}
+function renderPollitoMonth(){
+  return syncCard()+renderMonthCalendar();
+}
+function syncCard(){
+  const supported='Notification' in window;
+  const permission=supported?Notification.permission:'unsupported';
+  const enabled=notificationsEnabled()&&permission==='granted';
+  return '<section class="card sync-card"><h2>Sincronización y avisos</h2>'+
+    '<p style="margin:4px 0"><strong id="syncDetail">'+esc(syncLabel())+'</strong></p>'+
+    '<p class="small muted" style="margin:4px 0">Se actualiza solo cada 5 segundos con la app abierta y al volver a ella. Si un cambio no sube, se reintenta sin borrar lo de Gansito.</p>'+
+    '<div class="actions"><button class="btn blue" data-action="sync-now">Actualizar</button>'+
+    (enabled?'<button class="btn secondary" data-action="test-notification">Notificaciones activadas ✓</button>'
+      :'<button class="btn green" data-action="enable-notifications" '+(supported?'':'disabled')+'>Activar notificaciones</button>')+
+    '</div>'+
+    '<p class="small muted">Avisa actividad nueva de Gansito y pendientes a las 3:00, 6:00 y 8:00 p. m. en este celular. Sin backend push, si la app está totalmente cerrada el navegador puede no entregarlas; Alonso además recibirá avisos por Muse/WhatsApp en esos horarios.</p>'+
+    (permission==='denied'?'<p class="small"><strong>El navegador bloqueó las notificaciones.</strong> Hay que permitirlas en los ajustes del sitio/app.</p>':'')+
+    '</section>';
+}
+
 function renderMonitoreo(){
   const today=todayStr();const routine=routineDue(today);
   const rd=routine.filter(r=>routineDone(today,r.id)).length;
   const check=state.checkins[today];
   const schoolPending=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
-  const ws=weekStart(today);const we=addDays(ws,6);
-  const ms=today.slice(0,8)+'01';const me=fmtDate(new Date(parseDate(today).getFullYear(),parseDate(today).getMonth()+1,0));
   let html='<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
     '<div class="grid3">'+
     '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
     '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
     '<div class="stat"><span class="muted small">Duolingo</span><strong>'+(duolingoDone(today)?'Hecho':'Pendiente')+'</strong><span class="small muted">Racha '+duolingoStreak()+' día(s)</span></div>'+
     '</div><div class="actions"><button class="btn blue" data-action="copy-summary">Copiar resumen</button><button class="btn secondary" data-action="edit-duolingo-base">Corregir racha</button></div></section>';
+  html+=syncCard();
+  html+=renderMonthCalendar();
   html+='<section class="card"><h2>Rutina de hoy</h2>'+(routine.length?routine.map(r=>routineCard(r,today,false)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
   html+='<section class="card"><h2>Tareas escolares por entregar</h2>'+(schoolPending.length?schoolPending.map(t=>taskCard(t,false)).join(''):'<div class="empty">Nada por entregar.</div>')+'</section>';
-  const upcoming=upcomingRoutine(7);
-  html+='<section class="card"><h2>Próximos 7 días</h2>'+(upcoming.length?upcoming.map(x=>'<div class="row" style="padding:9px 0;border-bottom:1px solid #f3e7d3"><span class="iconbox c-'+esc(x.task.color||'pink')+'" style="width:44px;height:44px">'+esc(x.task.icon||'✓')+'</span><div class="grow"><strong>'+esc(x.task.label)+'</strong><br><span class="muted small">'+esc(freqLabel(x.task))+'</span></div><span class="chip yellow">'+esc(prettyDate(x.date))+'</span></div>').join(''):'<div class="empty">Sin rutina en los próximos 7 días.</div>')+'</section>';
-  html+='<section class="card"><h2>Cumplimiento semanal</h2><div class="grid3">'+statCard('Rutina',routineStats(ws,we))+statCard('Duolingo',duolingoStats(ws,we))+statCard('Escuela',schoolStats(ws,we))+'</div></section>';
-  html+='<section class="card"><h2>Cumplimiento mensual</h2><div class="grid3">'+statCard('Rutina',routineStats(ms,me))+statCard('Duolingo',duolingoStats(ms,me))+statCard('Escuela',schoolStats(ms,me))+'</div>'+
-    '<p class="small muted">El historial cuenta hecho/no hecho por fecha, sin convertir la rutina pasada en pendientes acumulados.</p></section>';
   html+=installCard();
   return html;
 }
@@ -612,7 +953,7 @@ function render(){
   }else{
     if(tab==='monitoreo')html=renderMonitoreo();
     else if(tab==='rutina')html=renderRutinaPollito();
-    else if(tab==='semana')html=renderSemana();
+    else if(tab==='mes')html=renderPollitoMonth();
     else html=renderActividad();
   }
   document.getElementById('app').innerHTML=html;
@@ -620,7 +961,7 @@ function render(){
 function openModal(html){
   document.getElementById('modalRoot').innerHTML='<div class="modal-back" data-action="modal-back"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
 }
-function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function closeModal(){document.getElementById('modalRoot').innerHTML='';if(pendingRender){pendingRender=false;render()}}
 async function sha256(text){
   if(!crypto||!crypto.subtle)throw new Error('no-subtle');
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
@@ -635,7 +976,7 @@ function openPin(){
     const pin=document.getElementById('pinInput').value.trim();
     try{
       const hash=await sha256('gansito-pollito-v1:'+pin);
-      if(hash===PIN_HASH){profile='pollito';tab='monitoreo';closeModal();render()}
+      if(hash===PIN_HASH){profile='pollito';tab='monitoreo';closeModal();render();syncNow(false)}
       else toast('PIN incorrecto');
     }catch(err){toast('Este navegador no puede verificar el PIN')}
   });
@@ -651,7 +992,7 @@ function openDuolingoBaseForm(){
   document.getElementById('duolingoBaseForm').addEventListener('submit',e=>{
     e.preventDefault();
     const f=new FormData(e.target);
-    const next=normalizeDuolingoBase({days:Number(f.get('days')),asOf:String(f.get('asOf'))});
+    const next=normalizeDuolingoBase({days:Number(f.get('days')),asOf:String(f.get('asOf')),updatedAt:Date.now()});
     state.duolingoBase=next;closeModal();
     commit('Pollito','corrigió la racha base de Duolingo a '+next.days+' días');
   });
@@ -715,10 +1056,10 @@ function openRoutineForm(task){
     if(freq==='weekly'&&!weekdays.length){toast('Elige al menos un día');return}
     const label=String(f.get('label')).trim();
     const values={label,short:label.toLowerCase(),icon:String(f.get('icon')),color:String(f.get('color')),freq,weekdays:freq==='weekly'?weekdays:[],intervalDays:freq==='interval'?Math.max(2,Number(f.get('intervalDays'))||3):null,anchor:String(f.get('anchor'))};
-    if(task){Object.assign(task,values);closeModal();commit('Pollito','editó la rutina “'+label+'”')}
+    if(task){Object.assign(task,values,{updatedAt:Date.now()});closeModal();commit('Pollito','editó la rutina “'+label+'”')}
     else{
       const maxSort=state.routine.reduce((m,x)=>Math.max(m,x.sort||0),-1);
-      state.routine.push(Object.assign({id:uid('r'),status:'active',sort:maxSort+1,inactivePeriods:[]},values));
+      state.routine.push(Object.assign({id:uid('r'),status:'active',sort:maxSort+1,inactivePeriods:[],updatedAt:Date.now()},values));
       closeModal();commit('Pollito','agregó la rutina “'+label+'”');
     }
   });
@@ -754,18 +1095,25 @@ function handleAction(action,el){
   if(action==='enter-pollito'){openPin();return}
   if(action==='close-modal'){closeModal();return}
   if(action==='install'){installApp();return}
-  if(action==='tab'){tab=el.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(action==='tab'){tab=el.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});syncNow(false);return}
+  if(action==='sync-now'){syncNow(true).then(()=>toast(syncError?'Todavía no se pudo sincronizar':'Actualizado'));return}
+  if(action==='enable-notifications'){enableNotifications();return}
+  if(action==='test-notification'){showAppNotification('Notificaciones de Gansito','Están activadas en este celular.','gansito-test');return}
+  if(action==='calendar-prev'){calendarCursor=shiftMonth(calendarCursor,-1);render();return}
+  if(action==='calendar-next'){calendarCursor=shiftMonth(calendarCursor,1);render();return}
+  if(action==='calendar-today'){calendarCursor=monthKey(todayStr());selectedCalendarDate=todayStr();render();return}
+  if(action==='calendar-day'){selectedCalendarDate=el.dataset.date;calendarCursor=monthKey(selectedCalendarDate);render();return}
   if(action==='checkin'){
     const has=el.dataset.value==='yes';
     state.checkins[todayStr()]={has,ts:Date.now()};
     commit('Gansito',has?'respondió que sí hay tarea':'respondió que no hay tarea');return;
   }
-  if(action==='change-checkin'){delete state.checkins[todayStr()];commit('Gansito','corrigió su respuesta de tarea');return}
+  if(action==='change-checkin'){const d=todayStr();delete state.checkins[d];state.tombstones.checkins[d]=Date.now();commit('Gansito','corrigió su respuesta de tarea');return}
   if(action==='add-task'){openTaskForm(null);return}
   if(action==='edit-task'){openTaskForm(state.tasks.find(t=>t.id===id));return}
   if(action==='delete-task'){
     const t=state.tasks.find(x=>x.id===id);
-    if(t&&confirm('¿Borrar esta tarea de '+t.subject+'?')){state.tasks=state.tasks.filter(x=>x.id!==id);commit('Gansito','borró una tarea de '+t.subject)}
+    if(t&&confirm('¿Borrar esta tarea de '+t.subject+'?')){state.tasks=state.tasks.filter(x=>x.id!==id);state.tombstones.tasks[id]=Date.now();commit('Gansito','borró una tarea de '+t.subject)}
     return;
   }
   if(action==='task-status'){
@@ -775,15 +1123,16 @@ function handleAction(action,el){
   }
   if(action==='toggle-duolingo'){
     const today=todayStr();
-    if(duolingoDone(today)){delete state.duolingo[today];commit('Gansito','desmarcó Duolingo')}
+    if(duolingoDone(today)){delete state.duolingo[today];state.tombstones.duolingo[today]=Date.now();commit('Gansito','desmarcó Duolingo')}
     else{state.duolingo[today]={done:true,ts:Date.now()};commit('Gansito','marcó Duolingo listo')}
     return;
   }
   if(action==='toggle-routine'){
     const today=todayStr();const r=state.routine.find(x=>x.id===id);if(!r||!isDue(r,today))return;
-    const marks=new Set(state.routineMarks[today]||[]);
-    if(marks.has(id)){marks.delete(id);state.routineMarks[today]=Array.from(marks);commit('Gansito','desmarcó “'+r.label+'”')}
-    else{marks.add(id);state.routineMarks[today]=Array.from(marks);commit('Gansito','marcó “'+r.label+'”')}
+    if(!state.routineMarks[today])state.routineMarks[today]={};
+    if(!state.tombstones.routineMarks[today])state.tombstones.routineMarks[today]={};
+    if(routineDone(today,id)){delete state.routineMarks[today][id];state.tombstones.routineMarks[today][id]=Date.now();commit('Gansito','desmarcó “'+r.label+'”')}
+    else{state.routineMarks[today][id]={done:true,ts:Date.now()};commit('Gansito','marcó “'+r.label+'”')}
     return;
   }
   if(action==='copy-summary'){copySummary();return}
@@ -793,23 +1142,23 @@ function handleAction(action,el){
   if(action==='duplicate-routine'){
     const r=state.routine.find(x=>x.id===id);if(!r)return;
     const copy=JSON.parse(JSON.stringify(r));copy.id=uid('r');copy.label=r.label+' copia';copy.short=copy.label.toLowerCase();
-    copy.status='active';copy.pausedFrom=null;copy.removedFrom=null;copy.inactivePeriods=[];
+    copy.status='active';copy.pausedFrom=null;copy.removedFrom=null;copy.inactivePeriods=[];copy.updatedAt=Date.now();
     copy.sort=state.routine.reduce((m,x)=>Math.max(m,x.sort||0),-1)+1;
     state.routine.push(copy);commit('Pollito','duplicó la rutina “'+r.label+'”');return;
   }
   if(action==='pause-routine'){
     const r=state.routine.find(x=>x.id===id);if(!r)return;
-    r.status='paused';r.pausedFrom=todayStr();commit('Pollito','pausó la rutina “'+r.label+'”');return;
+    r.status='paused';r.pausedFrom=todayStr();r.updatedAt=Date.now();commit('Pollito','pausó la rutina “'+r.label+'”');return;
   }
   if(action==='reactivate-routine'){
     const r=state.routine.find(x=>x.id===id);if(!r)return;
-    closeInactivePeriod(r,r.pausedFrom||r.removedFrom);r.status='active';r.pausedFrom=null;r.removedFrom=null;
+    closeInactivePeriod(r,r.pausedFrom||r.removedFrom);r.status='active';r.pausedFrom=null;r.removedFrom=null;r.updatedAt=Date.now();
     commit('Pollito','reactivó la rutina “'+r.label+'”');return;
   }
   if(action==='remove-routine'){
     const r=state.routine.find(x=>x.id===id);if(!r)return;
     if(confirm('¿Quitar “'+r.label+'”? Su historial se conserva.')){
-      r.status='removed';r.removedFrom=todayStr();commit('Pollito','quitó la rutina “'+r.label+'”');
+      r.status='removed';r.removedFrom=todayStr();r.updatedAt=Date.now();commit('Pollito','quitó la rutina “'+r.label+'”');
     }
     return;
   }
@@ -817,7 +1166,7 @@ function handleAction(action,el){
     const list=activeRoutine();const idx=list.findIndex(r=>r.id===id);
     const swap=action==='routine-up'?idx-1:idx+1;
     if(idx<0||swap<0||swap>=list.length)return;
-    const a=list[idx],b=list[swap];const tmp=a.sort;a.sort=b.sort;b.sort=tmp;
+    const a=list[idx],b=list[swap];const tmp=a.sort;a.sort=b.sort;b.sort=tmp;a.updatedAt=Date.now();b.updatedAt=Date.now();
     commit('Pollito','reordenó la rutina');return;
   }
 }
@@ -825,11 +1174,14 @@ function init(){
   loadLocal();
   const params=new URLSearchParams(location.search);
   if(params.get('perfil')==='gansito')profile='gansito';
-  render();
+  render();setSync();
   pullRemote(true);
-  setInterval(()=>pullRemote(false),20000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullRemote(false)});
-  window.addEventListener('focus',()=>pullRemote(false));
+  setInterval(()=>{if(!document.hidden)syncNow(false)},5000);
+  setInterval(()=>checkScheduledNotifications(),30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNow(false);checkScheduledNotifications()}});
+  window.addEventListener('focus',()=>syncNow(false));
+  window.addEventListener('pageshow',()=>syncNow(false));
+  window.addEventListener('online',()=>syncNow(true));
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Gansito quedó en tu pantalla principal')});
   document.addEventListener('click',e=>{
@@ -839,7 +1191,7 @@ function init(){
     if(el)handleAction(el.dataset.action,el);
   });
   document.getElementById('exitBtn').addEventListener('click',()=>{profile=null;tab='hoy';render()});
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{swRegistration=reg;reg.update().catch(()=>{})}).catch(()=>{})}
 }
 if(typeof document!=='undefined')init();
 </script>

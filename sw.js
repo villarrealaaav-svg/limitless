@@ -1,4 +1,4 @@
-const CACHE = 'limitless-v11';
+const CACHE = 'limitless-v12';
 
 // Núcleo cacheado en install (para arranque offline). El resto se cachea lazy.
 const CORE = [
@@ -39,10 +39,21 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './gansito.html';
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list => {
+    for (const client of list) {
+      if (client.url.includes('gansito.html') && 'focus' in client) return client.focus();
+    }
+    return clients.openWindow(target);
+  }));
+});
+
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'NOTIF') {
-    const { title, body, tag, icon } = e.data;
-    self.registration.showNotification(title, { body, icon, tag, badge: icon, vibrate: [200, 100, 200] });
+    const { title, body, tag, icon, url } = e.data;
+    self.registration.showNotification(title, { body, icon, tag, badge: icon, vibrate: [200, 100, 200], data:{url:url||'./gansito.html'} });
   }
 });
 
