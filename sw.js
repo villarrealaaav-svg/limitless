@@ -1,4 +1,4 @@
-const CACHE = 'limitless-v13';
+const CACHE = 'limitless-v14';
 
 // Núcleo cacheado en install (para arranque offline). El resto se cachea lazy.
 const CORE = [
@@ -19,7 +19,8 @@ const CORE = [
   './habitos.html',
   './gansito.html',
   './gansito.webmanifest',
-  './gansito-icon.svg'
+  './gansito-icon.svg',
+  './patito.html'
 ];
 
 self.addEventListener('install', e => {

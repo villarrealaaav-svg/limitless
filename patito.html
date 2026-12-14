@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Proyección Quincenal Patito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f6eef2; --surface:#fffdf6; --text:#232946; --dim:#6d6875;
+    --border:#e8d5de; --accent:#e64980; --accent-ink:#c2255c; --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#221a20; --surface:#2e232b; --text:#f3e9ee; --dim:#b8a6b0; --border:#453239; --accent:#f06595; --accent-ink:#f783ac; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer}
+  .font-hand{font-family:"Caveat","Segoe Script",cursive}
+  main{max-width:36rem;margin:0 auto;padding:0 .75rem 7rem}
+  h1.titulo{font-family:"Caveat","Segoe Script",cursive;font-size:2.25rem;line-height:2.5rem;font-weight:700;color:var(--accent-ink);margin:0}
+  .pt{padding-top:1rem}
+  .dim{color:var(--dim)}
+  .small{font-size:.875rem;line-height:1.25rem}
+  /* Lista de quincenas */
+  ul.lista{list-style:none;margin:1.25rem 0 0;padding:0;display:flex;flex-direction:column;gap:.625rem}
+  .qbtn{display:flex;width:100%;align-items:center;gap:.75rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:.75rem 1rem;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--text);min-height:3.5rem}
+  .qbtn:active{transform:scale(.99)}
+  .qnum{font-family:"Caveat",cursive;font-size:1.875rem;font-weight:700;line-height:1;color:var(--accent-ink)}
+  .qmid{flex:1;min-width:0}
+  .qmid b{display:block;font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qmid span{display:block;font-size:.875rem;color:var(--dim)}
+  .qder{text-align:right}
+  .qder span{display:block;font-size:.75rem;color:var(--dim)}
+  .qder b{display:block;font-size:1rem}
+  /* Hoja de libretita */
+  .volver{display:inline-flex;min-height:2.5rem;align-items:center;gap:.25rem;background:none;border:none;font-size:1rem;font-weight:600;color:var(--accent-ink);padding:.25rem 0}
+  .hoja{position:relative;border-radius:6px;padding:1.25rem 1rem 1.5rem 3rem;background-color:#fffdf6;color:#232946;box-shadow:0 10px 28px rgba(35,41,70,.18);
+    background-image:linear-gradient(to right,transparent 0,transparent 34px,rgba(230,73,128,.35) 34px,rgba(230,73,128,.35) 35px,transparent 35px),repeating-linear-gradient(to bottom,transparent 0,transparent 35px,rgba(96,140,205,.28) 35px,rgba(96,140,205,.28) 36px)}
+  .agujero{position:absolute;left:13px;width:1rem;height:1rem;border-radius:9999px;background:var(--bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.25);outline:1px solid rgba(0,0,0,.08)}
+  .hoja .qhead{text-align:center;font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#8a6d1f;margin:0}
+  .hoja h2{font-family:"Caveat",cursive;text-align:center;font-size:42px;font-weight:700;line-height:1.1;margin:.15rem 0 0}
+  .sub-rosa{background-image:linear-gradient(to top,rgba(230,73,128,.3) 0,rgba(230,73,128,.3) 34%,transparent 34%)}
+  .sub-verde{background-image:linear-gradient(to top,rgba(47,158,68,.35) 0,rgba(47,158,68,.35) 32%,transparent 32%)}
+  .sub-naranja{background-image:linear-gradient(to top,rgba(240,140,0,.4) 0,rgba(240,140,0,.4) 30%,transparent 30%)}
+  .sueldo-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:.75rem;border-bottom:2px solid rgba(35,41,70,.6);padding-bottom:.25rem;font-size:1.125rem}
+  .cols{display:grid;grid-template-columns:1fr auto;gap:0 .5rem;margin-top:.25rem;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6d6875}
+  .cols span:last-child{text-align:right}
+  ul.renglones{list-style:none;margin:0;padding:0}
+  ul.renglones li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 .5rem;border-bottom:1px solid rgba(96,140,205,.35);padding:7px 0}
+  .concepto{font-size:17px;font-weight:600;line-height:1.35}
+  .concepto .pct{font-size:.875rem;font-weight:600}
+  .detalle{display:block;font-size:13px;line-height:1.25;color:#6d6875}
+  .apartado{text-align:right}
+  .apartado b{font-size:17px}
+  .apartado span{display:block;font-size:13px;line-height:1.25;color:#6d6875}
+  .total-row{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-top:1rem}
+  .total-row .lbl{font-family:"Caveat",cursive;font-size:26px;font-weight:600;line-height:1}
+  .total-row .val{font-family:"Caveat",cursive;font-size:40px;font-weight:700;line-height:1;color:#c2255c}
+  .libres-row{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-top:.75rem;border-top:2px solid rgba(35,41,70,.6);padding-top:.5rem}
+  .libres-row .lbl{font-size:1.125rem;font-weight:700}
+  .libres-row .val{font-size:26px;font-weight:700}
+  .nota-hoja{margin-top:.5rem;font-size:.875rem;color:#6d6875}
+  /* Hojita: comida y compras vinculadas, con su desglose y sobra/falta */
+  .hoja-seccion{font-family:"Caveat",cursive;font-size:28px;font-weight:700;line-height:1.1;margin:1.375rem 0 0;color:#c2255c}
+  .desglose-compras{margin-top:.75rem;border:1px dashed rgba(230,73,128,.45);border-radius:8px;padding:.25rem .75rem .5rem}
+  .desglose-compras summary{cursor:pointer;font-weight:700;font-size:.9375rem;padding:.5rem 0;min-height:2.25rem}
+  ul.desglose{list-style:none;margin:0;padding:0}
+  ul.desglose li{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;padding:5px 0;border-bottom:1px dashed rgba(96,140,205,.4);font-size:14px}
+  ul.desglose li:last-child{border-bottom:none}
+  ul.desglose .prod{min-width:0}
+  ul.desglose .prod small{display:block;font-size:12px;color:#6d6875;line-height:1.25}
+  ul.desglose .precio-prod{flex:none;font-weight:700;white-space:nowrap}
+  .final-row{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-top:1rem;border-top:2px solid rgba(35,41,70,.6);padding-top:.625rem}
+  .final-row .lbl{font-family:"Caveat",cursive;font-size:30px;font-weight:700;line-height:1}
+  .final-row .val{font-family:"Caveat",cursive;font-size:42px;font-weight:700;line-height:1}
+  .final-row .val.sobra{color:#1e7a46}
+  .final-row .val.falta{color:#c92a2a}
+  .qder b.sobra{color:#1e7a46}
+  .qder b.falta{color:#c92a2a}
+  @media (prefers-color-scheme: dark){ .qder b.sobra{color:#69db7c} .qder b.falta{color:#ff8787} }
+  /* Tarjetas / Maestra */
+  .card{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:1rem;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .card-dashed{border:1px dashed var(--accent)}
+  label.lbl{display:block;font-size:.875rem;font-weight:600;color:var(--dim);margin-bottom:.25rem}
+  input.inp,select.inp{width:100%;border-radius:.5rem;border:1px solid var(--border);background:var(--surface);padding:.5rem .75rem;font-size:1rem;color:var(--text);font-family:inherit}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  .stack{display:flex;flex-direction:column;gap:.75rem}
+  .btn-primary{width:100%;border:none;border-radius:9999px;background:var(--accent);padding:.625rem 1.25rem;font-weight:600;color:#fff;font-size:1rem;min-height:2.75rem}
+  .btn-primary:disabled{opacity:.6}
+  .btn-ghost{border-radius:9999px;border:1px solid var(--border);background:transparent;padding:.375rem 1rem;font-size:.875rem;font-weight:600;color:var(--text);min-height:2.25rem}
+  .btn-danger-ghost{border-radius:9999px;border:1px solid var(--border);background:transparent;padding:.375rem 1rem;font-size:.875rem;font-weight:600;color:#c92a2a;min-height:2.25rem}
+  .btn-danger{border-radius:9999px;border:none;background:#c92a2a;padding:.375rem .75rem;font-size:.875rem;font-weight:600;color:#fff;min-height:2.25rem}
+  .error{font-size:.875rem;font-weight:600;color:#c92a2a;margin:.25rem 0 0}
+  @media (prefers-color-scheme: dark){ .error{color:#ff8787} .btn-danger-ghost{color:#ff8787} }
+  .gasto-row{display:flex;align-items:center;gap:.75rem}
+  .gasto-row .info{flex:1;min-width:0}
+  .gasto-row .info p{margin:0}
+  .gasto-row .nombre{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dias{display:grid;grid-template-columns:repeat(5,1fr);gap:.375rem;margin-top:1rem}
+  .dia{display:flex;height:3rem;align-items:center;justify-content:center;border-radius:.5rem;border:1px dashed var(--border);font-size:.875rem;color:var(--dim)}
+  /* Nav inferior */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;border-top:1px solid var(--border);background:var(--bg);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:10}
+  nav.tabs .inner{max-width:36rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  .tabbtn{display:flex;min-height:56px;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.6875rem;font-weight:600;line-height:1.15;text-align:center;background:none;border:none;color:var(--dim);padding:0 .125rem}
+  .tabbtn.activo{color:var(--accent-ink)}
+  .tabbtn svg{width:1.5rem;height:1.5rem}
+  /* Menú: calendario de fichas */
+  .semana-lbl{font-size:.8125rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin:.875rem 0 .375rem}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
+  .dia-cel{display:flex;flex-direction:column;align-items:stretch;gap:.3125rem;min-height:12rem;padding:.375rem .1875rem;border-radius:.625rem;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .dia-head{text-align:center;white-space:nowrap}
+  .dia-costo{display:block;text-align:center}
+  /* Franjas por momento del día: desayuno, comida y cena, cada una con su color */
+  .franja{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;gap:.1875rem;width:100%;min-height:2.75rem;padding:.25rem .0625rem;border-radius:.5rem;border:1px solid transparent;font-family:inherit;color:var(--text)}
+  .franja .flbl{font-size:.46875rem;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+  .franja-desayuno{background:#fff1cf;color:#8a5a00}
+  .franja-comida{background:rgba(230,73,128,.13);color:#b01e52}
+  .franja-cena{background:#e3e6fb;color:#3d47a8}
+  .franja.sel{box-shadow:inset 0 0 0 2px currentColor}
+  .ficha-desayuno{background:#e8890c!important}
+  .ficha-comida{background:var(--accent)!important}
+  .ficha-cena{background:#5f6bd6!important}
+  .sobra-ayer{font-size:.625rem;font-style:italic;font-weight:600;line-height:1.2;text-align:center;opacity:.8;padding:.125rem 0}
+  .franja .mas{color:inherit;opacity:.45;font-size:1rem;font-weight:600;line-height:1.375rem}
+  @media (prefers-color-scheme: dark){
+    .franja-desayuno{background:rgba(232,137,12,.22);color:#ffc078}
+    .franja-comida{background:rgba(240,101,149,.2);color:#faa2c1}
+    .franja-cena{background:rgba(95,107,214,.28);color:#bac8ff}
+  }
+  .leyenda{display:flex;flex-wrap:wrap;gap:.375rem .875rem;margin:.625rem 0 0;font-size:.8125rem;font-weight:600}
+  .leyenda span{display:inline-flex;align-items:center;gap:.3125rem}
+  .leyenda i{width:.875rem;height:.875rem;border-radius:.25rem;display:inline-block}
+  .leyenda .lg-desayuno{background:#f5b942}
+  .leyenda .lg-comida{background:var(--accent)}
+  .leyenda .lg-cena{background:#7c89e8}
+  .momento-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem;margin-top:.625rem}
+  .momento-btn{min-height:2.75rem;border-radius:.625rem;border:2px solid transparent;font-weight:800;font-size:.875rem;font-family:inherit;padding:.25rem .125rem;line-height:1.2}
+  .momento-btn small{display:block;font-size:.75rem;font-weight:700;opacity:.85}
+  .momento-btn.m-desayuno{background:#fff1cf;color:#8a5a00}
+  .momento-btn.m-comida{background:rgba(230,73,128,.13);color:#b01e52}
+  .momento-btn.m-cena{background:#e3e6fb;color:#3d47a8}
+  .momento-btn.sel{border-color:currentColor}
+  @media (prefers-color-scheme: dark){
+    .momento-btn.m-desayuno{background:rgba(232,137,12,.22);color:#ffc078}
+    .momento-btn.m-comida{background:rgba(240,101,149,.2);color:#faa2c1}
+    .momento-btn.m-cena{background:rgba(95,107,214,.28);color:#bac8ff}
+  }
+  .editor-dia.momento-desayuno .num-btn{border-color:#e8890c;color:#b96a00}
+  .editor-dia.momento-desayuno .num-btn:active{background:#e8890c;color:#fff}
+  .editor-dia.momento-cena .num-btn{border-color:#5f6bd6;color:#3d47a8}
+  .editor-dia.momento-cena .num-btn:active{background:#5f6bd6;color:#fff}
+  @media (prefers-color-scheme: dark){
+    .editor-dia.momento-desayuno .num-btn{color:#ffc078}
+    .editor-dia.momento-cena .num-btn{color:#bac8ff}
+  }
+  .dia-costo{margin-top:auto;font-size:.6875rem;font-weight:800;color:var(--accent-ink);line-height:1.1;white-space:nowrap}
+  .dia-costo.sin{color:var(--dim);font-weight:600}
+  .dia-cel.sel{border:2px solid var(--accent);background:rgba(230,73,128,.08)}
+  .dia-cel .dn{font-size:.6875rem;font-weight:700;color:var(--dim);text-transform:uppercase;line-height:1}
+  .dia-cel .dd{font-size:.8125rem;font-weight:700;line-height:1}
+  .fichas{display:flex;flex-wrap:wrap;justify-content:center;gap:.1875rem}
+  .ficha{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .25rem;border-radius:9999px;background:var(--accent);color:#fff;font-size:.8125rem;font-weight:800;line-height:1}
+  .ficha-vacia{color:var(--dim);font-size:1rem;font-weight:600;line-height:1.375rem}
+  .editor-dia{margin-top:.875rem}
+  .editor-dia h3{margin:0;font-size:1.125rem}
+  .ficha-row{display:flex;align-items:center;gap:.625rem;padding:.5rem 0;border-bottom:1px solid var(--border)}
+  .ficha-row .info{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ficha-row .precio{font-weight:700;white-space:nowrap}
+  .quitar-x{flex:none;width:2.5rem;height:2.5rem;border-radius:9999px;border:1px solid var(--border);background:transparent;color:#c92a2a;font-size:1.125rem;font-weight:700}
+  @media (prefers-color-scheme: dark){ .quitar-x{color:#ff8787} }
+  .nums-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.5rem}
+  .num-btn{min-height:3rem;border-radius:.75rem;border:2px solid var(--accent);background:transparent;color:var(--accent-ink);font-size:1.25rem;font-weight:800}
+  .num-btn:active{background:var(--accent);color:#fff}
+  .resumen-cal{margin:.875rem 0 0;font-size:.9375rem}
+  /* Menú: lista de platillos */
+  .seccion-titulo{font-family:"Caveat",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:1.5rem 0 0;line-height:1.1}
+  ul.platillos{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.625rem}
+  .plat-btn{display:flex;width:100%;align-items:center;gap:.875rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:.625rem 1rem;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--text);min-height:4rem}
+  .plat-btn:active{transform:scale(.99)}
+  .plat-num{flex:none;display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:9999px;background:var(--accent);color:#fff;font-family:"Caveat",cursive;font-size:1.625rem;font-weight:700;line-height:1}
+  .plat-mid{flex:1;min-width:0}
+  .plat-mid b{display:block;font-size:1.0625rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plat-mid span{display:block;font-size:.8125rem;color:var(--dim)}
+  .plat-total{text-align:right;flex:none}
+  .plat-total span{display:block;font-size:.75rem;color:var(--dim)}
+  .plat-total b{display:block;font-size:1.125rem}
+  .agregar-plat{width:100%;margin-top:.875rem;min-height:3.25rem;border-radius:var(--radius);border:2px dashed var(--accent);background:transparent;color:var(--accent-ink);font-size:1.0625rem;font-weight:700}
+  /* Detalle de platillo */
+  .plat-head{display:flex;align-items:center;gap:.875rem;margin-top:.5rem}
+  .plat-head .plat-num{width:3.5rem;height:3.5rem;font-size:2.125rem}
+  .plat-head input{flex:1;min-width:0;border:none;border-bottom:2px dashed var(--border);background:transparent;font-family:"Caveat",cursive;font-size:2rem;font-weight:700;color:var(--text);padding:.125rem 0}
+  .plat-head input:focus{outline:none;border-bottom-color:var(--accent)}
+  .ing-cols{display:grid;grid-template-columns:1fr 6rem 2.5rem;gap:.5rem;margin-top:1.25rem;font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+  .ing-cols span:nth-child(2){text-align:right}
+  .ing-row{display:grid;grid-template-columns:1fr 6rem 2.5rem;gap:.5rem;align-items:center;padding:.4375rem 0;border-bottom:1px solid var(--border)}
+  .ing-row input{width:100%;min-width:0;border:1px solid var(--border);border-radius:.5rem;background:var(--surface);color:var(--text);font-family:inherit;font-size:1rem;padding:.5rem .625rem;min-height:2.75rem}
+  .ing-row input.precio{text-align:right;font-weight:700}
+  .ing-row .quitar-x{width:2.5rem;height:2.75rem;border-radius:.5rem}
+  .plat-total-big{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-top:1.25rem;border-top:2px solid var(--border);padding-top:.75rem}
+  .plat-total-big .lbl{font-family:"Caveat",cursive;font-size:1.625rem;font-weight:600;line-height:1}
+  .plat-total-big .val{font-family:"Caveat",cursive;font-size:2.5rem;font-weight:700;line-height:1;color:var(--accent-ink)}
+  .plat-seccion{font-family:"Caveat",cursive;font-size:1.625rem;font-weight:700;color:var(--accent-ink);margin:1.375rem 0 .25rem;line-height:1.1}
+  textarea.receta{width:100%;border:1px solid var(--border);border-radius:.625rem;background:var(--surface);color:var(--text);font-family:inherit;font-size:1rem;line-height:1.55;padding:.75rem .875rem;min-height:9.5rem;resize:vertical}
+  /* Resumen quincenal del menú + gráfica */
+  .resumen-menu{margin-top:.875rem}
+  .resumen-menu h3{margin:0;font-size:1.125rem}
+  .res-fila{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;padding:.4375rem 0;border-bottom:1px solid var(--border)}
+  .res-fila:last-of-type{border-bottom:none}
+  .res-fila .etq{font-size:.9375rem}
+  .res-fila .cifra{font-weight:800;font-size:1.0625rem;white-space:nowrap}
+  .res-fila .cifra.sobra{color:#1e7a46}
+  .res-fila .cifra.pasa{color:#c92a2a}
+  @media (prefers-color-scheme: dark){ .res-fila .cifra.sobra{color:#69db7c} .res-fila .cifra.pasa{color:#ff8787} }
+  .pres-input{display:inline-flex;align-items:center;gap:.25rem;font-weight:800}
+  .pres-input input{width:6.5rem;border:1px solid var(--border);border-radius:.5rem;background:var(--surface);color:var(--text);font-family:inherit;font-size:1.0625rem;font-weight:800;text-align:right;padding:.375rem .5rem;min-height:2.5rem}
+  .bloque-graf{margin-top:1rem}
+  .bloque-graf h2{font-family:"Caveat",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
+  .bloque-graf .rango{font-size:.875rem;color:var(--dim);margin:.125rem 0 .75rem}
+  .barra-fila{margin:.625rem 0}
+  .barra-cab{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;font-size:.9375rem}
+  .barra-cab b{font-size:1.0625rem;white-space:nowrap}
+  .barra-pista{height:1.125rem;border-radius:9999px;background:rgba(128,128,128,.16);overflow:hidden;margin-top:.1875rem}
+  .barra-relleno{height:100%;border-radius:9999px;min-width:0;transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){ .barra-relleno{transition:none} }
+  /* Compras */
+  .cat-cab{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.5rem 0 .25rem}
+  .cat-cab h2{font-family:"Caveat",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
+  .cat-cab .subtotal{font-weight:800;white-space:nowrap;text-align:right}
+  .cat-cab .subtotal span{display:block;font-size:.6875rem;font-weight:600;color:var(--dim)}
+  ul.compra-lista{list-style:none;margin:.625rem 0 0;padding:0;display:flex;flex-direction:column;gap:.625rem}
+  .compra-item{padding:.75rem}
+  .compra-top{display:flex;gap:.5rem;align-items:center}
+  .compra-top input{flex:1;min-width:0;font-weight:700}
+  .compra-grid{display:grid;grid-template-columns:1fr 6.75rem;gap:.5rem;margin-top:.5rem}
+  .compra-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}
+  .compra-item .inp{padding:.4375rem .5625rem;font-size:.9375rem;min-height:2.5rem}
+  .compra-item input.precio{text-align:right;font-weight:800}
+  .mini-lbl{display:block;font-size:.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin-bottom:.1875rem}
+  .compra-equiv{margin:.5rem 0 0;font-size:.8125rem;color:var(--dim)}
+  .compra-equiv b{color:var(--text)}
+  .agregar-compra{width:100%;margin-top:.625rem;min-height:3rem;border-radius:var(--radius);border:2px dashed var(--accent);background:transparent;color:var(--accent-ink);font-size:1rem;font-weight:700}
+  /* Compras: lista simple para palomear */
+  .check-lista{list-style:none;margin:.625rem 0 0;padding:0;display:flex;flex-direction:column;gap:.625rem}
+  .check-item{display:flex;align-items:center;gap:.875rem;min-height:4.25rem;padding:.75rem 1rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+  .check-item input[type="checkbox"]{flex:none;width:2.125rem;height:2.125rem;margin:0;accent-color:var(--accent);cursor:pointer}
+  .check-main{flex:1;min-width:0}
+  .check-nombre{display:block;font-size:1.3125rem;font-weight:700;line-height:1.25}
+  .check-pres{display:block;font-size:1rem;color:var(--dim);line-height:1.3}
+  .check-precio{flex:none;font-size:1.1875rem;font-weight:800;white-space:nowrap}
+  .check-item.hecho .check-nombre{text-decoration:line-through;color:var(--dim)}
+  .check-item.hecho .check-pres{text-decoration:line-through}
+  .check-item.hecho .check-precio{text-decoration:line-through;color:var(--dim)}
+  .compras-total-card{margin-top:.875rem;text-align:center;padding:1rem}
+  .compras-total-card .etq{font-size:.9375rem;font-weight:700;color:var(--dim);margin:0}
+  .compras-total-card .total{font-family:"Caveat",cursive;font-size:3rem;font-weight:700;line-height:1.05;color:var(--accent-ink);margin:0}
+  .compras-total-card .detalle-total{margin:.25rem 0 0;font-size:.9375rem;color:var(--dim)}
+  .compras-total-card .detalle-total b{color:var(--text)}
+  .siguiente-compra{font-family:"Caveat","Segoe Script",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);line-height:1.15;margin:.75rem 0 0}
+  .compras-cab{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem}
+  .compras-cab .avance{font-size:1.0625rem;font-weight:700}
+  .btn-ghost:disabled{opacity:.45}
+  /* Maestra: tarjetas Compras y Gastos fijos */
+  .maestra-card{margin-top:1.25rem}
+  .maestra-h{font-family:"Caveat","Segoe Script",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
+  .maestra-card .compra-item,.maestra-card li.card{box-shadow:none}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Ventanas">
+  <div class="inner">
+    <button type="button" class="tabbtn" data-tab="proyeccion" aria-label="Proyección">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      Proyección
+    </button>
+    <button type="button" class="tabbtn" data-tab="resumen" aria-label="Resumen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      Resumen
+    </button>
+    <button type="button" class="tabbtn" data-tab="menu" aria-label="Menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3"/><path d="M6 3v18"/><path d="M20 3a3 3 0 0 0-3 3v5h3v10"/></svg>
+      Menú
+    </button>
+    <button type="button" class="tabbtn" data-tab="compra" aria-label="Compras">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+      Compras
+    </button>
+    <button type="button" class="tabbtn" data-tab="maestra" aria-label="Maestra">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>
+      Maestra
+    </button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+/* ---------- Datos y cálculos (igual que la app original) ---------- */
+var FRECUENCIA_LABEL = {
+  semanal: "cada semana",
+  quincenal: "cada quincena",
+  mensual: "cada mes",
+  bimestral: "cada 2 meses",
+  anual: "cada año"
+};
+var FRECUENCIAS = ["semanal","quincenal","mensual","bimestral","anual"];
+
+function apartadoDe(montoCents, frecuencia){
+  switch(frecuencia){
+    case "semanal": return montoCents * 2;
+    case "quincenal": return montoCents;
+    case "mensual": return Math.round(montoCents / 2);
+    case "bimestral": return Math.round(montoCents / 4);
+    case "anual": return Math.round(montoCents / 24);
+  }
+  return montoCents;
+}
+
+var MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var DIAS_2027 = [31,28,31,30,31,30,31,31,30,31,30,31];
+function quincena(numero){
+  var idx = numero - 1;
+  var mesIdx = Math.floor(idx / 2);
+  var segunda = idx % 2 === 1;
+  var mes = MESES[mesIdx] || "";
+  var ultimoDia = DIAS_2027[mesIdx] || 30;
+  return { numero: numero, mes: mes, rango: segunda ? ("16 al " + ultimoDia + " de " + mes.toLowerCase()) : ("1 al 15 de " + mes.toLowerCase()) };
+}
+var QUINCENAS = [];
+for (var qi = 1; qi <= 24; qi++) QUINCENAS.push(quincena(qi));
+
+var fmtEntero = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 0 });
+var fmtDecimal = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function dinero(cents){
+  var abs = Math.abs(cents);
+  var cuerpo = (abs % 100 === 0) ? fmtEntero.format(abs / 100) : fmtDecimal.format(abs / 100);
+  return (cents < 0 ? "−" : "") + "$" + cuerpo;
+}
+function pctTxt(n){ return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ---------- Estado (guardado y sincronizado, ver capa de sincronización al final) ---------- */
+var nextId = 4;
+var CONFIG_KEY = "patito-config-v1";
+var config = (function(){
+  try {
+    var guardado = localStorage.getItem(CONFIG_KEY);
+    if (guardado){
+      var datos = JSON.parse(guardado);
+      if (datos && typeof datos.sueldoCents === "number" && Array.isArray(datos.gastos)) return datos;
+    }
+  } catch (e) {}
+  return {
+    sueldoCents: 300000,
+    ahorroPct: 10,
+    gastos: [
+      { id: 1, nombre: "Pasaje", montoCents: 35000, frecuencia: "semanal" },
+      { id: 2, nombre: "Telmex", montoCents: 15000, frecuencia: "mensual" },
+      { id: 3, nombre: "Recarga", montoCents: 15000, frecuencia: "mensual" }
+    ]
+  };
+})();
+config.gastos.forEach(function(g){ if (g.id >= nextId) nextId = g.id + 1; });
+var tabActual = "proyeccion";
+var abierta = null; // número de quincena abierta
+var editandoId = null;
+var confirmandoId = null;
+
+function calcularHoja(){
+  var ahorroCents = Math.round(config.sueldoCents * config.ahorroPct / 100);
+  var gastosApartados = config.gastos.map(function(g){ return { gasto: g, apartadoCents: apartadoDe(g.montoCents, g.frecuencia) }; });
+  var total = ahorroCents;
+  gastosApartados.forEach(function(x){ total += x.apartadoCents; });
+  return { ahorroCents: ahorroCents, gastosApartados: gastosApartados, totalGuardarCents: total, quedanCents: config.sueldoCents - total };
+}
+
+/* Compras que tocan en UNA quincena de la proyección, a precio completo,
+   según el tiempo de cada producto y anclado desde la quincena 1:
+   lo semanal cuenta 2 veces por quincena, lo quincenal sale en cada
+   hoja, lo mensual cada 2 quincenas, lo bimestral cada 4, lo trimestral
+   cada 6, lo semestral cada 12 y lo anual cada 24. Lee los productos de
+   la tarjeta Compras de Maestra, así que si cambian precios o tiempos,
+   cada hojita se recalcula sola. (compra se define más abajo; esto solo
+   se llama al dibujar, ya con todo cargado.) */
+var COMPRA_PERIODO_QUINCENAS = {
+  semanal: 1, quincenal: 1, mensual: 2, bimestral: 4,
+  trimestral: 6, semestral: 12, anual: 24
+};
+function etiquetaCompraFrecuencia(id){
+  for (var i = 0; i < COMPRA_FRECUENCIAS.length; i++)
+    if (COMPRA_FRECUENCIAS[i].id === id) return COMPRA_FRECUENCIAS[i].etiqueta.toLowerCase();
+  return id;
+}
+function comprasDeQuincena(numero){
+  var items = [], totalCents = 0;
+  compra.productos.forEach(function(x){
+    var periodo = COMPRA_PERIODO_QUINCENAS[x.frecuencia] || 2;
+    if ((numero - 1) % periodo !== 0) return;
+    var veces = (x.frecuencia === "semanal") ? 2 : 1;
+    var totalItem = (x.precioCents || 0) * veces;
+    items.push({ producto: x, veces: veces, totalCents: totalItem });
+    totalCents += totalItem;
+  });
+  return { items: items, totalCents: totalCents };
+}
+
+function parsePesos(texto){
+  var limpio = String(texto).replace(/[^0-9.]/g, "");
+  if (!limpio) return null;
+  var n = Number(limpio);
+  return isFinite(n) ? Math.round(n * 100) : null;
+}
+
+/* ---------- Render ---------- */
+var app = document.getElementById("app");
+
+function render(){
+  var tabs = document.querySelectorAll(".tabbtn");
+  tabs.forEach(function(b){
+    var activo = b.getAttribute("data-tab") === tabActual;
+    b.classList.toggle("activo", activo);
+    if (activo) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  if (tabActual === "proyeccion") renderProyeccion();
+  else if (tabActual === "resumen") renderResumen();
+  else if (tabActual === "maestra") renderMaestra();
+  else if (tabActual === "menu") renderMenu();
+  else if (tabActual === "compra") renderCompras();
+  window.scrollTo(0,0);
+}
+
+function renderProyeccion(){
+  var hoja = calcularHoja();
+  if (abierta !== null){
+    var q = QUINCENAS[abierta - 1];
+    if (q){ renderHoja(q, hoja); return; }
+  }
+  /* La comida es la misma cada quincena (la plantilla fija de semana 1 y 2
+     del Menú, a los precios de hoy); las compras cambian según lo que toca
+     en cada quincena, así que la sobra o falta varía de hoja en hoja. */
+  var menuQ = costoMenuQuincena();
+  var items = QUINCENAS.map(function(q){
+    var comprasQ = comprasDeQuincena(q.numero);
+    var sobra = hoja.quedanCents - menuQ.totalCents - comprasQ.totalCents;
+    var etiqueta = sobra >= 0 ? "Te sobra" : "Te falta";
+    return '<li><button type="button" class="qbtn" data-q="' + q.numero + '" aria-label="Abrir la hoja de la quincena ' + q.numero + ', ' + esc(q.rango) + '. Compras de esa quincena ' + dinero(comprasQ.totalCents) + ', ' + etiqueta.toLowerCase() + ' ' + dinero(Math.abs(sobra)) + '">' +
+      '<span class="qnum">' + q.numero + '</span>' +
+      '<span class="qmid"><b>Quincena ' + q.numero + ' · ' + esc(q.mes) + '</b><span>' + esc(q.rango) + ' de 2027 · compras ' + dinero(comprasQ.totalCents) + '</span></span>' +
+      '<span class="qder"><span>' + etiqueta + '</span><b class="' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</b></span>' +
+      '</button></li>';
+  }).join("");
+  app.innerHTML =
+    '<div class="pt">' +
+      '<h1 class="titulo">Mi proyección 2027</h1>' +
+      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y las <strong>compras que tocan</strong> en esa quincena según el tiempo de cada producto.</p>' +
+      '<p class="small dim" style="margin:.25rem 0 0">Lo de cada quincena sale en cada hoja a su precio completo; lo mensual cada 2 quincenas, lo de 2 meses cada 4, y así, contando desde la quincena 1. Por eso unas quincenas sobra y en otras falta. Todo se actualiza solo si cambian fichas, precios o tiempos.</p>' +
+      '<ul class="lista">' + items + '</ul>' +
+    '</div>';
+  app.querySelectorAll("[data-q]").forEach(function(b){
+    b.addEventListener("click", function(){ abierta = Number(b.getAttribute("data-q")); render(); });
+  });
+}
+
+function renderHoja(q, hoja){
+  var renglones = [];
+  renglones.push({ concepto: 'Ahorro <span class="pct">(' + pctTxt(config.ahorroPct) + '%)</span>', detalle: "para tu guardadito", apartado: hoja.ahorroCents });
+  hoja.gastosApartados.forEach(function(x){
+    renglones.push({ concepto: esc(x.gasto.nombre), detalle: dinero(x.gasto.montoCents) + " " + FRECUENCIA_LABEL[x.gasto.frecuencia], apartado: x.apartadoCents });
+  });
+  var queda = config.sueldoCents;
+  function renglonHtml(r){
+    queda -= r.apartado;
+    return '<li><span><span class="sub-verde concepto">' + r.concepto + '</span>' +
+      (r.detalle ? '<span class="detalle">' + esc(r.detalle) + '</span>' : '') +
+      '</span><span class="apartado"><b class="sub-naranja">−' + dinero(r.apartado) + '</b><span>quedan ' + dinero(queda) + '</span></span></li>';
+  }
+  var lis = renglones.map(renglonHtml).join("");
+
+  /* Vinculado y solo con el precio: la comida sale del Menú (fichas de la
+     plantilla fija semana 1 y 2 × precios de cada platillo) y las compras
+     de la tarjeta Compras de Maestra, solo lo que toca esta quincena. */
+  var menuQ = costoMenuQuincena();
+  var comprasQ = comprasDeQuincena(q.numero);
+  var lisVida = [
+    { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
+    { concepto: "Compras (despensa)", detalle: comprasQ.items.length
+        ? "lo que toca esta quincena · " + comprasQ.items.length + (comprasQ.items.length === 1 ? " producto" : " productos")
+        : "nada toca comprar esta quincena",
+      apartado: comprasQ.totalCents }
+  ].map(renglonHtml).join("");
+  var sobra = queda;
+
+  var desgloseHtml = "";
+  if (comprasQ.items.length){
+    var filas = comprasQ.items.map(function(it){
+      var x = it.producto;
+      var detalleProd = etiquetaCompraFrecuencia(x.frecuencia) +
+        (x.presentacion ? " · " + x.presentacion : "") +
+        (it.veces > 1 ? " · " + it.veces + " × " + dinero(x.precioCents || 0) : "");
+      return '<li><span class="prod">' + esc(x.nombre || "Producto") +
+        '<small>' + esc(detalleProd) + '</small></span>' +
+        '<span class="precio-prod">' + dinero(it.totalCents) + '</span></li>';
+    }).join("");
+    desgloseHtml =
+      '<details class="desglose-compras">' +
+        '<summary>Qué toca comprar esta quincena (' + comprasQ.items.length + (comprasQ.items.length === 1 ? ' producto' : ' productos') + ' · ' + dinero(comprasQ.totalCents) + ')</summary>' +
+        '<ul class="desglose">' + filas + '</ul>' +
+      '</details>';
+  }
+
+  app.innerHTML =
+    '<div style="padding-top:.75rem">' +
+      '<button type="button" class="volver" id="btn-volver">← Todas las quincenas</button>' +
+      '<article class="hoja">' +
+        '<span aria-hidden="true" class="agujero" style="top:2.5rem"></span>' +
+        '<span aria-hidden="true" class="agujero" style="top:50%;transform:translateY(-50%)"></span>' +
+        '<span aria-hidden="true" class="agujero" style="bottom:2.5rem"></span>' +
+        '<p class="qhead">Quincena ' + q.numero + ' · ' + esc(q.rango) + ' · 2027</p>' +
+        '<h2 class="sub-rosa">Sueldo Quincenal</h2>' +
+        '<div class="sueldo-row"><span style="font-weight:600">Tu sueldo</span><span style="font-weight:700">' + dinero(config.sueldoCents) + '</span></div>' +
+        '<div class="cols"><span>Concepto</span><span>Apartado · queda</span></div>' +
+        '<ul class="renglones">' + lis + '</ul>' +
+        '<div class="total-row"><span class="lbl">Total a guardar<br>cada quincena:</span><span class="val">' + dinero(hoja.totalGuardarCents) + '</span></div>' +
+        '<div class="libres-row"><span class="lbl">Te quedan:</span><span class="val">' + dinero(hoja.quedanCents) + '</span></div>' +
+        '<h3 class="hoja-seccion">De lo que te queda</h3>' +
+        '<ul class="renglones">' + lisVida + '</ul>' +
+        desgloseHtml +
+        '<div class="final-row"><span class="lbl">' + (sobra >= 0 ? "Te sobra:" : "Te falta:") + '</span>' +
+          '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
+        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Si cambias fichas, precios o tiempos, esta hoja se recalcula sola.</p>' +
+      '</article>' +
+    '</div>';
+  document.getElementById("btn-volver").addEventListener("click", function(){ abierta = null; render(); });
+}
+
+/* ---------- Maestra ---------- */
+function opcionesFrecuencia(sel){
+  return FRECUENCIAS.map(function(f){ return '<option value="' + f + '"' + (f === sel ? " selected" : "") + '>' + FRECUENCIA_LABEL[f] + '</option>'; }).join("");
+}
+function camposGasto(idBase, nombre, montoTxt, frecuencia){
+  var cents = parsePesos(montoTxt);
+  var aviso = (cents !== null && cents > 0) ? '<p class="small dim" style="margin:0">Apartarías <strong>' + dinero(apartadoDe(cents, frecuencia)) + '</strong> cada quincena para este gasto.</p>' : '';
+  return '<div class="stack">' +
+    '<div><label class="lbl" for="' + idBase + '-nombre">Nombre del gasto</label><input class="inp" id="' + idBase + '-nombre" maxlength="60" placeholder="Ej. Luz" value="' + esc(nombre) + '"></div>' +
+    '<div class="grid2">' +
+      '<div><label class="lbl" for="' + idBase + '-monto">Monto real ($)</label><input class="inp" id="' + idBase + '-monto" inputmode="decimal" placeholder="Ej. 600" value="' + esc(montoTxt) + '"></div>' +
+      '<div><label class="lbl" for="' + idBase + '-frecuencia">¿Cada cuándo?</label><select class="inp" id="' + idBase + '-frecuencia">' + opcionesFrecuencia(frecuencia) + '</select></div>' +
+    '</div>' + aviso + '</div>';
+}
+
+function renderMaestra(){
+  var hoja = calcularHoja();
+  var lista = "";
+  if (config.gastos.length === 0){
+    lista = '<li class="card" style="border-style:dashed;text-align:center"><span class="small dim">Todavía no tienes gastos fijos. Agrega el primero aquí abajo.</span></li>';
+  } else {
+    lista = config.gastos.map(function(g){
+      if (editandoId === g.id){
+        return '<li class="card"><div id="edit-wrap">' + camposGasto("gasto-" + g.id, g.nombre, String(g.montoCents / 100), g.frecuencia) +
+          '<p class="error hidden" id="edit-error" role="alert"></p>' +
+          '<p class="small dim" style="margin:.625rem 0 0">Se aplica solo al escribir, sin guardar: los totales y las gráficas se recalculan al instante.</p>' +
+          '<div style="display:flex;gap:.5rem;margin-top:.625rem"><button type="button" class="btn-primary" style="flex:1;width:auto" id="edit-listo">Listo</button></div></div></li>';
+      }
+      var botones = "";
+      if (confirmandoId === g.id){
+        botones = '<span style="display:flex;gap:.375rem"><button type="button" class="btn-danger" data-quitar-si="' + g.id + '">Sí, quitar</button><button type="button" class="btn-ghost" data-quitar-no="1">No</button></span>';
+      } else {
+        botones = '<button type="button" class="btn-ghost" data-editar="' + g.id + '" aria-label="Editar ' + esc(g.nombre) + '">Editar</button>' +
+                  '<button type="button" class="btn-danger-ghost" data-quitar="' + g.id + '" aria-label="Quitar ' + esc(g.nombre) + '">Quitar</button>';
+      }
+      return '<li class="card"><div class="gasto-row"><div class="info"><p class="nombre">' + esc(g.nombre) + '</p>' +
+        '<p class="small dim">' + dinero(g.montoCents) + ' ' + FRECUENCIA_LABEL[g.frecuencia] + ' · apartas ' + dinero(apartadoDe(g.montoCents, g.frecuencia)) + ' por quincena</p></div>' + botones + '</div></li>';
+    }).join("");
+  }
+
+  app.innerHTML =
+    '<div class="pt">' +
+      '<h1 class="titulo">Mi maestra</h1>' +
+      '<p style="margin:.25rem 0 0">Aquí cambias tus números una sola vez y las 24 hojas de la proyección se recalculan solas, mientras tengas abierta la página.</p>' +
+      '<section aria-label="Sueldo quincenal y ahorro" class="card" style="margin-top:1.25rem">' +
+        '<h2 class="maestra-h">Sueldo quincenal y ahorro</h2>' +
+        '<div class="stack" style="margin-top:.75rem">' +
+        '<div><label class="lbl" for="sueldo">Sueldo quincenal ($)</label><input class="inp" id="sueldo" inputmode="decimal" value="' + (config.sueldoCents / 100) + '"></div>' +
+        '<div><label class="lbl" for="ahorro">Ahorro (%)</label><input class="inp" id="ahorro" inputmode="decimal" value="' + config.ahorroPct + '">' +
+          '<p class="small dim" id="ahorro-monto" style="margin:.25rem 0 0">= <strong>' + dinero(hoja.ahorroCents) + '</strong> apartados cada quincena</p></div>' +
+        '<p class="error hidden" id="base-error" role="alert"></p>' +
+        '<p class="small dim" id="maestra-resumen-base" style="margin:0">Con estos números: apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong> cada quincena.</p>' +
+      '</div></section>' +
+      '<section aria-label="Gastos fijos" class="card maestra-card">' +
+        '<h2 class="maestra-h">Gastos fijos</h2>' +
+        '<p class="small dim" style="margin:.125rem 0 0">Escribe el monto real y cada cuándo se paga; la app calcula cuánto apartar de cada quincena.</p>' +
+        '<ul style="list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.625rem">' + lista + '</ul>' +
+        '<div class="card card-dashed" style="margin-top:1rem"><h3 style="margin:0 0 .75rem;font-size:1rem">Agregar un gasto fijo</h3>' +
+          camposGasto("gasto-nuevo", "", "", "mensual") +
+          '<p class="error hidden" id="nuevo-error" role="alert"></p>' +
+          '<button type="button" class="btn-primary" id="nuevo-agregar" style="margin-top:.75rem">Agregar gasto</button>' +
+        '</div>' +
+        '<div class="card" id="maestra-totales" style="margin-top:1.25rem">' +
+          '<p style="margin:0">Total a guardar cada quincena: <strong>' + dinero(hoja.totalGuardarCents) + '</strong></p>' +
+          '<p style="margin:.25rem 0 0">Te quedan libres: <strong>' + dinero(hoja.quedanCents) + '</strong></p>' +
+        '</div>' +
+      '</section>' +
+      '<section aria-label="Compras" class="card maestra-card">' +
+        '<h2 class="maestra-h">Compras</h2>' +
+        '<p class="small dim" style="margin:.125rem 0 0">Aquí se modifican los <strong>precios</strong> y el <strong>tiempo</strong> (cada cuánto se compra) de cada producto, y se aplican solos al escribir. La pestaña Compras muestra la lista con el precio de cada producto y el total visible de la siguiente compra, solo para palomear; si agregas o borras un producto aquí, aparece o desaparece allá, y el prorrateo y las gráficas se recalculan al instante.</p>' +
+        compraEditorHtml() +
+      '</section>' +
+    '</div>';
+
+  /* Sueldo y porcentajes: se aplican al escribir */
+  var baseError = document.getElementById("base-error");
+  function leerBase(){
+    var s = parsePesos(document.getElementById("sueldo").value);
+    var a = Number(document.getElementById("ahorro").value);
+    var msg = "";
+    if (s === null || s < 0) msg = "Escribe tu sueldo quincenal, por ejemplo 3000.";
+    else if (!isFinite(a) || a < 0 || a > 100) msg = "El ahorro debe ser un porcentaje entre 0 y 100.";
+    if (msg){ baseError.textContent = msg; baseError.classList.remove("hidden"); return; }
+    baseError.classList.add("hidden");
+    if (s !== config.sueldoCents || a !== config.ahorroPct){
+      config.sueldoCents = s; config.ahorroPct = a;
+      renderMaestraResumen();
+    }
+  }
+  ["sueldo","ahorro"].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener("input", leerBase);
+    el.addEventListener("change", function(){ render(); });
+  });
+
+  /* Editar / quitar */
+  app.querySelectorAll("[data-editar]").forEach(function(b){ b.addEventListener("click", function(){ editandoId = Number(b.getAttribute("data-editar")); confirmandoId = null; render(); }); });
+  app.querySelectorAll("[data-quitar]").forEach(function(b){ b.addEventListener("click", function(){ confirmandoId = Number(b.getAttribute("data-quitar")); render(); }); });
+  app.querySelectorAll("[data-quitar-no]").forEach(function(b){ b.addEventListener("click", function(){ confirmandoId = null; render(); }); });
+  app.querySelectorAll("[data-quitar-si]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = Number(b.getAttribute("data-quitar-si"));
+    config.gastos = config.gastos.filter(function(g){ return g.id !== id; });
+    confirmandoId = null; render();
+  }); });
+
+  /* Editar un gasto fijo se aplica solo al escribir, sin botón de guardar:
+     en cuanto el dato es válido, totales y gráficas se recalculan. */
+  var btnListo = document.getElementById("edit-listo");
+  if (btnListo){
+    var gastoEditando = null;
+    config.gastos.forEach(function(x){ if (x.id === editandoId) gastoEditando = x; });
+    function aplicarEdicionGasto(){
+      if (!gastoEditando) return;
+      var nombre = document.getElementById("gasto-" + gastoEditando.id + "-nombre").value.trim();
+      var montoTxt = document.getElementById("gasto-" + gastoEditando.id + "-monto").value;
+      var frec = document.getElementById("gasto-" + gastoEditando.id + "-frecuencia").value;
+      var err = document.getElementById("edit-error");
+      var cents = parsePesos(montoTxt);
+      if (!nombre){ err.textContent = "Escribe el nombre del gasto."; err.classList.remove("hidden"); return; }
+      if (cents === null || cents <= 0){ err.textContent = "Escribe el monto del gasto, mayor a cero."; err.classList.remove("hidden"); return; }
+      err.classList.add("hidden");
+      gastoEditando.nombre = nombre; gastoEditando.montoCents = cents; gastoEditando.frecuencia = frec;
+      renderMaestraResumen();
+      var wrap = document.getElementById("edit-wrap");
+      var aviso = wrap ? wrap.querySelector("p.small.dim") : null;
+      if (aviso) aviso.innerHTML = "Apartarías <strong>" + dinero(apartadoDe(cents, frec)) + "</strong> cada quincena para este gasto.";
+    }
+    ["nombre","monto","frecuencia"].forEach(function(campo){
+      var el = gastoEditando && document.getElementById("gasto-" + gastoEditando.id + "-" + campo);
+      if (el){ el.addEventListener("input", aplicarEdicionGasto); el.addEventListener("change", aplicarEdicionGasto); }
+    });
+    btnListo.addEventListener("click", function(){ editandoId = null; render(); });
+  }
+
+  /* Agregar gasto */
+  document.getElementById("nuevo-agregar").addEventListener("click", function(){
+    var nombre = document.getElementById("gasto-nuevo-nombre").value.trim();
+    var montoTxt = document.getElementById("gasto-nuevo-monto").value;
+    var frec = document.getElementById("gasto-nuevo-frecuencia").value;
+    var err = document.getElementById("nuevo-error");
+    var cents = parsePesos(montoTxt);
+    if (!nombre){ err.textContent = "Escribe el nombre del gasto."; err.classList.remove("hidden"); return; }
+    if (cents === null || cents <= 0){ err.textContent = "Escribe el monto del gasto, mayor a cero."; err.classList.remove("hidden"); return; }
+    config.gastos.push({ id: nextId++, nombre: nombre, montoCents: cents, frecuencia: frec });
+    render();
+  });
+  /* Vista previa del apartado en el gasto nuevo */
+  ["gasto-nuevo-monto","gasto-nuevo-frecuencia"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("input", function(){
+      /* Solo refresca el texto de aviso sin perder lo escrito en nombre */
+      var wrap = el.closest(".stack");
+      if (!wrap) return;
+      var montoEl = document.getElementById("gasto-nuevo-monto");
+      var frecEl = document.getElementById("gasto-nuevo-frecuencia");
+      var c = parsePesos(montoEl.value);
+      var aviso = wrap.querySelector("p.small");
+      if (c !== null && c > 0){
+        if (!aviso){ aviso = document.createElement("p"); aviso.className = "small dim"; aviso.style.margin = "0"; wrap.appendChild(aviso); }
+        aviso.innerHTML = "Apartarías <strong>" + dinero(apartadoDe(c, frecEl.value)) + "</strong> cada quincena para este gasto.";
+      } else if (aviso){ aviso.remove(); }
+    });
+  });
+  bindCompraEditor();
+}
+
+/* Al cambiar sueldo/porcentajes solo se actualizan los textos de resumen, sin re-render completo (para no perder el foco). */
+function renderMaestraResumen(){
+  var hoja = calcularHoja();
+  var totales = document.getElementById("maestra-totales");
+  if (totales){
+    totales.innerHTML = '<p style="margin:0">Total a guardar cada quincena: <strong>' + dinero(hoja.totalGuardarCents) + '</strong></p><p style="margin:.25rem 0 0">Te quedan libres: <strong>' + dinero(hoja.quedanCents) + '</strong></p>';
+  }
+  var primera = document.getElementById("maestra-resumen-base");
+  if (primera) primera.innerHTML = 'Con estos números: apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong> cada quincena.';
+  var ahorroMonto = document.getElementById("ahorro-monto");
+  if (ahorroMonto) ahorroMonto.innerHTML = '= <strong>' + dinero(hoja.ahorroCents) + '</strong> apartados cada quincena';
+}
+
+/* ---------- Menú quincenal: calendario de fichas + platillos ---------- */
+var DIAS_SEMANA = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+var DIAS_CORTO = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+/* Cada día se separa en tres momentos, cada uno con su color y sus fichas.
+   Si la franja de Comida queda vacía, ese día no se cocina: se come lo que
+   sobró de la comida del día anterior, planeada para dos días. */
+var MOMENTOS = [
+  { id: "desayuno", nombre: "Desayuno" },
+  { id: "comida", nombre: "Comida" },
+  { id: "cena", nombre: "Cena" }
+];
+function momentoPorId(id){
+  for (var i = 0; i < MOMENTOS.length; i++) if (MOMENTOS[i].id === id) return MOMENTOS[i];
+  return MOMENTOS[1];
+}
+function diaVacio(){ return { desayuno: [], comida: [], cena: [] }; }
+/* Acepta el formato anterior (una lista de fichas por día) y lo pasa a
+   momentos: las fichas que ya estaban puestas quedan en Comida. */
+function normalizarDia(dia){
+  var d = diaVacio();
+  if (Array.isArray(dia)){ d.comida = dia.slice(); return d; }
+  if (dia && typeof dia === "object"){
+    MOMENTOS.forEach(function(m){ if (Array.isArray(dia[m.id])) d[m.id] = dia[m.id].slice(); });
+  }
+  return d;
+}
+/* REGLA DURA (Alonso, 14 dic 2026): las fichas por día que Alonso ya
+   modificó a mano NO se tocan con ninguna actualización. Semana 1 y
+   semana 2 son UNA sola plantilla fija de 14 días para todos los meses
+   (no hay calendario por mes ni por quincena) y solo cambian si Alonso
+   las cambia a mano en la app. Las fichas guardadas en el navegador son
+   la fuente de verdad: ninguna migración futura puede tocar, reordenar,
+   completar, filtrar ni resetear las fichas. La semilla de ejemplo de
+   menuReal() solo se usa la primerísima vez, sin datos guardados en
+   ninguna clave. Normalizar solo pasa el formato viejo (lista por día)
+   a desayuno/comida/cena conservando cada ficha y su orden exactos. */
+function normalizarCalendario(cal){
+  var salida = [];
+  for (var i = 0; i < 14; i++) salida.push(normalizarDia(Array.isArray(cal) ? cal[i] : null));
+  return salida;
+}
+
+function ing(nombre, pesos){ return { nombre: nombre, precioCents: Math.round((pesos || 0) * 100) }; }
+/* Cada ingrediente lleva [nombre, precio propuesto en pesos]. Son precios
+   propuestos de mercado/tienda en Villahermosa para 2 personas, editables
+   en la app. SOLO va lo que se compra para ese platillo específico, lo
+   fresco: pollo, tomate, cebolla, carne, verduras, queso, crema, tortilla…
+   Lo que ya está en Compras/despensa (arroz, frijol, lenteja, harina,
+   pasta, puré de tomate, mole, sopa Knorr, galletas Saladitas, café,
+   leche, pimienta, aceite, mayonesa, catsup, sal y azúcar) NO va en la lista ni
+   en el costo del platillo, porque ya se tendrá en casa; en la receta sí
+   se usa. */
+var RECETAS_PROPUESTAS = {
+  1: "1. Pon a cocer el frijol de la despensa con ajo y sal hasta que ablande.\n2. Agrega la costilla y deja que se cueza en el caldo del frijol.\n3. Haz el arroz de la despensa aparte.\n4. Sirve frijol con costilla, arroz, cebolla morada picada y tortillas calientes.",
+  2: "1. Pon a cocer la lenteja de la despensa con ajo, cebolla y tomate.\n2. Dora la salchicha, la chuleta y la longaniza en trocitos y agrégalas a la lenteja.\n3. Haz el arroz de la despensa aparte.\n4. Sirve con arroz, tortillas y plátano frito si quieres.",
+  3: "1. Dora la carne molida con cebolla blanca.\n2. Agrega zanahoria y papa en cubitos, tomate licuado y sal de la despensa.\n3. Tapa y deja que se cueza todo en su jugo.\n4. Sirve con arroz de la despensa y tortillas.",
+  4: "1. Cuece el pollo y deshébralo; guarda el caldo.\n2. En el caldo pon la verdura congelada y el sobre de sopa Knorr de la despensa.\n3. Agrega el pollo deshebrado y deja hervir unos minutos.\n4. Sirve con tortillas y aguacate.",
+  5: "1. Escurre el atún y desmenúzalo con un tenedor.\n2. Mézclalo con cebolla blanca, tomate, elote, pepino y zanahoria picados.\n3. Si quieres, ponle un poco de mayonesa de la despensa.\n4. Sirve con aguacate y galletas Saladitas de la despensa.",
+  6: "1. Cuece la pasta de la despensa y escúrrela.\n2. Dora los trocitos de pollo y agrega el brócoli.\n3. Mezcla crema, media crema, leche de la despensa y queso, y viértelo sobre el pollo.\n4. Junta con la pasta, calienta todo y sirve con pan.",
+  7: "1. Asa el bistec con ajo y sal de la despensa.\n2. Agrega cebolla morada, pimiento morrón y tomate en tiras.\n3. Deja que todo se cueza en su jugo unos minutos.\n4. Sirve con arroz de la despensa o tortillas.",
+  8: "1. Aplana el pollo y pásalo por leche de la despensa, huevo batido y pan molido.\n2. Fríelo en aceite de la despensa hasta que dore por los dos lados.\n3. Cuece la papa y haz un puré con media crema.\n4. Sirve la milanesa con el puré.",
+  9: "1. Asa la chuleta ahumada por los dos lados.\n2. Calienta frijoles refritos con el frijol de la despensa.\n3. Prepara una ensalada de tomate con cebolla morada.\n4. Sirve con bolillo calientito.",
+  10: "1. Cuece el spaghetti de la despensa y escúrrelo.\n2. Dora la salchicha en rodajas.\n3. Mezcla media crema, puré de tomate de la despensa y salsa, y calienta con la salchicha.\n4. Junta con la pasta, pon queso amarillo encima y sirve con galletas Saladitas de la despensa.",
+  11: "1. Dora el pollo en trozos con sal de la despensa.\n2. Agrega los champiñones y deja que suelten su jugo.\n3. Vierte la crema y cocina a fuego bajo unos minutos.\n4. Sirve con arroz de la despensa y tortillas.",
+  12: "1. Cuece el pollo, deshébralo y sazónalo.\n2. Rellena las tortillas, enróllalas y fríelas en aceite de la despensa hasta que doren.\n3. Sirve con lechuga picada, media crema y queso crema desmoronado.",
+  13: "1. Calienta las tortillas en el comal.\n2. Pon queso y jamón, dobla y deja que el queso se derrita.\n3. Sirve con aguacate y salsa casera si hay.",
+  14: "1. Parte los bolillos y úntales frijoles refritos del frijol de la despensa.\n2. Agrega jamón y queso para deshebrar.\n3. Calienta en el comal hasta que el queso se derrita.",
+  15: "1. Dora lo que elijas: tocino, jamón, longaniza o champiñones, con cebolla y tomate.\n2. Bate los huevos con sal de la despensa y viértelos encima.\n3. Revuelve hasta que el huevo esté cocido a tu gusto.\n4. Sirve con tortillas calientes y queso crema si quieres.",
+  16: "1. Mezcla la harina de la despensa con huevos y leche de la despensa hasta que no queden grumos.\n2. En un sartén con mantequilla, vierte un cucharón de mezcla.\n3. Cuando salgan burbujas, voltea y dora del otro lado.\n4. Sirve con mermelada, lechera, miel o cajeta, y fruta si hay.",
+  17: "1. Cuece el pollo y deshébralo.\n2. Licúa tomate, chile, cebolla y ajo, y fríe la salsa roja en aceite de la despensa.\n3. Agrega los totopos a la salsa y revuelve rápido para que no se aguaden.\n4. Sirve con el pollo encima, crema y queso.",
+  18: "1. Sazona el pescado con sal de la despensa.\n2. Fríelo en aceite de la despensa hasta que dore por los dos lados.\n3. Sirve con lechuga, tomate, cebolla y tortillas.",
+  19: "1. Cuece la carne molida o el pollo y desmenúzalo.\n2. Calienta el mole de caja de la despensa con un poco de caldo.\n3. Rellena las tortillas, enróllalas y báñalas con el mole.\n4. Sirve con queso crema, media crema y cebolla blanca picada.",
+  20: "1. Cuece la pasta de la despensa y escúrrela.\n2. Dora el camarón con el brócoli.\n3. Mezcla crema, media crema, leche de la despensa y queso, y viértelo encima.\n4. Junta con la pasta, calienta todo y sirve con pan.",
+  21: "1. Mezcla la carne molida con huevo, pan molido, cebolla y ajo picados, y sal de la despensa.\n2. Forma las albóndigas con las manos.\n3. Licúa el tomate, fríe la salsa y cuece ahí las albóndigas tapadas.\n4. Sirve con arroz de la despensa y tortillas."
+};
+function platillo(numero, nombre, ingredientes){
+  /* rindeDias: para cuántos días rinde este platillo (2 o 3). Todavía no
+     se define ninguno; queda en null hasta que Alonso diga cuáles. */
+  return { numero: numero, nombre: nombre, rindeDias: null, receta: RECETAS_PROPUESTAS[numero] || "", ingredientes: ingredientes.map(function(x){
+    return Array.isArray(x) ? ing(x[0], x[1]) : ing(x, 0);
+  }) };
+}
+/* Platillos reales de las notas de Patito, con precios propuestos editables. */
+function menuReal(){
+  return {
+    presupuestoCents: 185000,
+    presupuestoActualizado1850: true,
+    preciosPropuestosAplicados: true,
+    basicosFueraDePlatillos: true,
+    despensaFueraDePlatillos: true,
+    lecheFueraDePlatillos: true,
+    recetasPropuestasAplicadas: true,
+    platillos: [
+      platillo(1, "Frijol", [["Costilla",50],["Cebolla morada",6],["Ajo",2],["Tortilla",10]]),
+      platillo(2, "Lenteja", [["Salchicha",15],["Chuleta",20],["Longaniza",15],["Ajo",2],["Tortilla",10],["Plátano",8],["Cebolla",5],["Tomate",8]]),
+      platillo(3, "Molida", [["Carne molida",60],["Zanahoria",8],["Papa",12],["Tomate",8],["Cebolla blanca",5],["Tortilla",10]]),
+      platillo(4, "Sopita de verduras con pollito deshebrado", [["Verdura congelada",20],["Pollo deshebrado",35],["Tortilla",12],["Aguacate",15]]),
+      platillo(5, "Atún en agua", [["Atún",36],["Cebolla blanca",5],["Tomate",8],["Elote",12],["Aguacate",15],["Pepino",7],["Zanahoria",6]]),
+      platillo(6, "Pasta con trocitos de pollo", [["Crema",10],["Media crema",10],["Queso",15],["Brócoli",12],["Pollo",36],["Pan",8]]),
+      platillo(7, "Bistec", [["Bistec",70],["Tomate",8],["Cebolla morada",6],["Ajo",2],["Pimiento morrón",10]]),
+      platillo(8, "Milanesa de pollo", [["Pollo",50],["Pan molido",10],["Huevo",8],["Papa",10],["Media crema",10]]),
+      platillo(9, "Chuleta ahumada", [["Chuleta ahumada",50],["Tomate",8],["Cebolla morada",6],["Bolillo",10]]),
+      platillo(10, "Spaghetti", [["Media crema",12],["Salsa",6],["Salchicha",18],["Queso amarillo",16]]),
+      platillo(11, "Pollo con crema", [["Pollo",50],["Crema",14],["Tortilla",10],["Champiñones",18]]),
+      platillo(12, "Tacos dorados", [["Pollo deshebrado",40],["Tortilla",12],["Lechuga",10],["Media crema",12],["Queso crema",18]]),
+      platillo(13, "Quesadillas", [["Tortilla",12],["Queso",25],["Jamón",20],["Aguacate",18],["Salsa casera (opcional)",6]]),
+      platillo(14, "Tortas", [["Bolillo",14],["Jamón",20],["Queso para deshebrar",20]]),
+      platillo(15, "Huevo con… (a elegir)", [["Huevo",18],["Tocino",10],["Jamón",10],["Tortilla",12],["Longaniza",12],["Champiñones",10],["Ajo",1],["Queso crema",10],["Cebolla",4],["Tomate",6]]),
+      platillo(16, "Hot cakes", [["Huevos",10],["Mantequilla",10],["Mermelada / lechera / miel o cajeta",14],["Fruta (opcional)",12]]),
+      platillo(17, "Chilaquiles con pollo en salsa roja", [["Totopos",22],["Pollo deshebrado",36],["Salsa roja",8],["Tomate",8],["Chile",4],["Cebolla",5],["Ajo",2],["Crema",12],["Queso",16]]),
+      platillo(18, "Pescado frito", [["Pescado",65],["Tortilla",12],["Lechuga",10],["Tomate",8],["Cebolla",5]]),
+      platillo(19, "Enchiladas con mole de caja", [["Molida o pollo",45],["Tortilla",12],["Queso crema",18],["Media crema",12],["Cebolla blanca",5]]),
+      platillo(20, "Camarón con pasta y brócoli", [["Camarón",50],["Brócoli",10],["Crema",10],["Media crema",10],["Queso",12],["Pan",10]]),
+      platillo(21, "Albóndigas", [["Carne molida",60],["Huevo",6],["Pan molido",8],["Tomate",10],["Cebolla",5],["Ajo",2],["Tortilla",12]])
+    ],
+    /* Semilla de ejemplo: solo entra la primerísima vez, sin fichas
+       guardadas. Ver REGLA DURA junto a normalizarCalendario. */
+    calendario: normalizarCalendario([[1],[5],[3,11,4],[7],[10],[2],[6],[9],[12],[8],[4],[3],[11],[1]])
+  };
+}
+
+var MENU_KEY = "patito-menu-quincenal-v3";
+var MENU_KEYS_ANTERIORES = ["patito-menu-quincenal-v2", "patito-menu-quincenal-v1"];
+function normalizarNombre(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+function menuGuardado(clave){
+  try {
+    var guardado = localStorage.getItem(clave);
+    if (guardado){
+      var datos = JSON.parse(guardado);
+      if (datos && Array.isArray(datos.platillos) && Array.isArray(datos.calendario) && datos.calendario.length === 14) return datos;
+    }
+  } catch (e) {}
+  return null;
+}
+/* Rescata las fichas guardadas aunque el resto del menú guardado viniera
+   incompleto: si hay un calendario de 14 días en alguna clave, ese manda
+   y la semilla de ejemplo jamás lo pisa. */
+function calendarioGuardado(clave){
+  try {
+    var guardado = localStorage.getItem(clave);
+    if (guardado){
+      var datos = JSON.parse(guardado);
+      if (datos && Array.isArray(datos.calendario) && datos.calendario.length === 14) return datos.calendario;
+    }
+  } catch (e) {}
+  return null;
+}
+var menu = (function(){
+  var actual = menuGuardado(MENU_KEY);
+  if (actual) return actual;
+  /* Sin menú completo en la clave actual. La semilla de menuReal() solo
+     aporta las fichas si no hay NINGÚN calendario guardado en ninguna
+     clave (primerísima vez); si lo hay, se conserva tal cual, sin
+     filtrar, reordenar ni completar fichas. */
+  var nuevo = menuReal();
+  var anterior = null;
+  for (var i = 0; i < MENU_KEYS_ANTERIORES.length && !anterior; i++){
+    anterior = menuGuardado(MENU_KEYS_ANTERIORES[i]);
+  }
+  if (anterior){
+    anterior.platillos.forEach(function(p){
+      if (p.numero > 21 && p.nombre && normalizarNombre(p.nombre) !== "platillo nuevo"){
+        nuevo.platillos.push({ numero: p.numero, nombre: p.nombre, rindeDias: null, receta: p.receta || "", ingredientes: p.ingredientes || [] });
+      }
+    });
+    nuevo.platillos.sort(function(a, b){ return a.numero - b.numero; });
+    nuevo.calendario = normalizarCalendario(anterior.calendario);
+  } else {
+    var claves = [MENU_KEY].concat(MENU_KEYS_ANTERIORES);
+    for (var j = 0; j < claves.length; j++){
+      var fichas = calendarioGuardado(claves[j]);
+      if (fichas){ nuevo.calendario = normalizarCalendario(fichas); break; }
+    }
+  }
+  try { localStorage.setItem(MENU_KEY, JSON.stringify(nuevo)); } catch (e) {}
+  return nuevo;
+})();
+/* Básicos de despensa fuera de los platillos: aceite, mayonesa, catsup,
+   sal y azúcar ya estarán en casa (Compras), así que se retiran de
+   las listas de ingredientes de un menú ya guardado, una sola vez. Los
+   totales de platillo, día y quincena se recalculan sin ellos. Si luego
+   alguien agrega uno a mano, se respeta. */
+function esBasicoDespensa(nombre){
+  return /^(aceite|mayonesa|catsup|captus|ketchup|sal|azucar)(\s|$)/.test(normalizarNombre(nombre));
+}
+(function quitarBasicosDePlatillos(){
+  if (menu.basicosFueraDePlatillos) return;
+  menu.platillos.forEach(function(p){
+    p.ingredientes = (p.ingredientes || []).filter(function(x){ return !esBasicoDespensa(x.nombre); });
+  });
+  menu.basicosFueraDePlatillos = true;
+  try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch (e) {}
+})();
+/* Ahora quedan $1,850 por quincena: si el monto editable
+   del menú seguía en el anterior $1,700 sin editar, pasa a $1,850 una
+   sola vez. Un monto distinto anotado a mano se respeta, y si luego
+   vuelven a poner $1,700 a propósito, también se respeta. */
+(function actualizarPresupuesto1850(){
+  if (menu.presupuestoActualizado1850) return;
+  if (typeof menu.presupuestoCents !== "number" || !(menu.presupuestoCents >= 0)) menu.presupuestoCents = 185000;
+  else if (menu.presupuestoCents === 170000) menu.presupuestoCents = 185000;
+  menu.presupuestoActualizado1850 = true;
+  try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch (e) {}
+})();
+/* Precios propuestos: solo llenan ingredientes que estén en $0 en un menú
+   ya guardado; nunca pisan un precio anotado a mano. Se aplica una sola vez
+   (la bandera queda guardada), así que si luego dejan un ingrediente en $0
+   a propósito, se respeta. */
+(function aplicarPreciosPropuestos(){
+  if (typeof menu.presupuestoCents !== "number" || !(menu.presupuestoCents >= 0)) menu.presupuestoCents = 185000;
+  if (menu.preciosPropuestosAplicados) return;
+  var propuestos = {};
+  menuReal().platillos.forEach(function(p){
+    propuestos[p.numero] = {};
+    p.ingredientes.forEach(function(x){ propuestos[p.numero][normalizarNombre(x.nombre)] = x.precioCents; });
+  });
+  menu.platillos.forEach(function(p){
+    var mapa = propuestos[p.numero];
+    if (!mapa) return;
+    (p.ingredientes || []).forEach(function(x){
+      if (!x.precioCents){
+        var precio = mapa[normalizarNombre(x.nombre)];
+        if (typeof precio === "number" && precio > 0) x.precioCents = precio;
+      }
+    });
+  });
+  menu.preciosPropuestosAplicados = true;
+  try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch (e) {}
+})();
+function guardarMenu(){
+  try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); } catch (e) {}
+}
+/* Menú ya guardado: pasa el calendario a desayuno/comida/cena (las fichas
+   que ya estaban quedan en Comida) y deja rindeDias preparado en cada
+   platillo, sin inventar duraciones. */
+menu.calendario = normalizarCalendario(menu.calendario);
+menu.platillos.forEach(function(p){ if (p.rindeDias === undefined) p.rindeDias = null; });
+/* Receta propuesta para cada platillo de un menú ya guardado: se llena una
+   sola vez si está vacía; si luego la editan o la borran, se respeta. */
+if (!menu.recetasPropuestasAplicadas){
+  menu.platillos.forEach(function(p){
+    if (!p.receta && RECETAS_PROPUESTAS[p.numero]) p.receta = RECETAS_PROPUESTAS[p.numero];
+  });
+  menu.recetasPropuestasAplicadas = true;
+}
+guardarMenu();
+var platilloAbierto = null;   // número del platillo en detalle
+var diaSeleccionado = 2;      // miércoles de la semana 1, como el ejemplo
+var momentoSeleccionado = "comida"; // franja que se está editando
+var confirmandoBorrarPlatillo = false;
+
+function platilloPorNumero(numero){
+  for (var i = 0; i < menu.platillos.length; i++) if (menu.platillos[i].numero === numero) return menu.platillos[i];
+  return null;
+}
+function totalPlatillo(p){
+  var t = 0;
+  p.ingredientes.forEach(function(x){ t += x.precioCents || 0; });
+  return t;
+}
+function costoMomento(diaIdx, momentoId){
+  var t = 0;
+  var dia = menu.calendario[diaIdx] || diaVacio();
+  (dia[momentoId] || []).forEach(function(n){
+    var p = platilloPorNumero(n);
+    if (p) t += totalPlatillo(p);
+  });
+  return t;
+}
+function costoDia(diaIdx){
+  var t = 0;
+  MOMENTOS.forEach(function(m){ t += costoMomento(diaIdx, m.id); });
+  return t;
+}
+function fichasDia(diaIdx){
+  var total = 0, dia = menu.calendario[diaIdx] || diaVacio();
+  MOMENTOS.forEach(function(m){ total += (dia[m.id] || []).length; });
+  return total;
+}
+function costoMenuQuincena(){
+  var t = 0, fichas = 0;
+  menu.calendario.forEach(function(dia, diaIdx){
+    fichas += fichasDia(diaIdx);
+    t += costoDia(diaIdx);
+  });
+  return { totalCents: t, fichas: fichas };
+}
+function nombreDia(diaIdx){ return DIAS_SEMANA[diaIdx % 7] + " · día " + (diaIdx + 1); }
+
+function renderMenu(){
+  if (platilloAbierto !== null){
+    var abierto = platilloPorNumero(platilloAbierto);
+    if (abierto){ renderPlatilloDetalle(abierto); return; }
+    platilloAbierto = null;
+  }
+
+  /* Calendario: 2 semanas, lunes a domingo. Cada día es una celda alta
+     separada en tres franjas por color: Desayuno, Comida y Cena. */
+  var calendarioHtml = "";
+  for (var semana = 0; semana < 2; semana++){
+    calendarioHtml += '<p class="semana-lbl">Semana ' + (semana + 1) + '</p><div class="cal">';
+    for (var d = 0; d < 7; d++){
+      var diaIdx = semana * 7 + d;
+      var dia = menu.calendario[diaIdx] || diaVacio();
+      var franjas = MOMENTOS.map(function(m){
+        var fichas = dia[m.id] || [];
+        var contenido;
+        if (fichas.length){
+          contenido = '<span class="fichas">' + fichas.map(function(n){
+            return '<span class="ficha ficha-' + m.id + '">' + n + '</span>';
+          }).join("") + '</span>';
+        } else if (m.id === "comida"){
+          /* Sin comida ese día no se cocina: sobra de la del día anterior. */
+          contenido = '<span class="sobra-ayer">sobra de ayer</span>';
+        } else {
+          contenido = '<span class="mas">+</span>';
+        }
+        var desc = fichas.length
+          ? fichas.map(function(n){ var pl = platilloPorNumero(n); return n + (pl ? " " + pl.nombre : ""); }).join(", ")
+          : (m.id === "comida" ? "sin comida, sobra de ayer" : "sin fichas");
+        var sel = (diaIdx === diaSeleccionado && m.id === momentoSeleccionado) ? " sel" : "";
+        return '<button type="button" class="franja franja-' + m.id + sel + '" data-franja="' + diaIdx + ':' + m.id + '" aria-label="' +
+          esc(nombreDia(diaIdx)) + ', ' + m.nombre + ': ' + esc(desc) + '. Tocar para cambiar las fichas de ' + m.nombre.toLowerCase() + '">' +
+          '<span class="flbl">' + m.nombre + '</span>' + contenido + '</button>';
+      }).join("");
+      var totalDia = fichasDia(diaIdx);
+      var costo = costoDia(diaIdx);
+      var costoHtml = totalDia
+        ? '<span class="dia-costo">' + dinero(costo) + '</span>'
+        : '<span class="dia-costo sin">—</span>';
+      calendarioHtml += '<div class="dia-cel' + (diaIdx === diaSeleccionado ? " sel" : "") + '">' +
+        '<div class="dia-head"><span class="dn">' + DIAS_CORTO[d] + '</span> <span class="dd">' + (diaIdx + 1) + '</span></div>' +
+        franjas + costoHtml + '</div>';
+    }
+    calendarioHtml += '</div>';
+  }
+
+  /* Editor del día y momento seleccionados */
+  var momentoSel = momentoPorId(momentoSeleccionado);
+  var fichasDiaSel = (menu.calendario[diaSeleccionado] || diaVacio())[momentoSeleccionado] || [];
+  var filasDia = fichasDiaSel.length ? fichasDiaSel.map(function(n, i){
+    var pl = platilloPorNumero(n);
+    return '<div class="ficha-row"><span class="ficha ficha-' + momentoSeleccionado + '">' + n + '</span>' +
+      '<span class="info">' + esc(pl ? pl.nombre : "Platillo " + n) + '</span>' +
+      '<span class="precio">' + (pl ? dinero(totalPlatillo(pl)) : "") + '</span>' +
+      '<button type="button" class="quitar-x" data-quitar-ficha="' + i + '" aria-label="Quitar la ficha ' + n + ' de ' + momentoSel.nombre.toLowerCase() + ' de este día">×</button></div>';
+  }).join("") : (momentoSeleccionado === "comida"
+      ? '<p class="small dim" style="margin:.5rem 0 0">Este día no se cocina comida: se come lo que <strong>sobra de ayer</strong>, porque la comida del día anterior se planeó para dos días. No cuesta nada en esta franja. Si sí se va a cocinar, toca un número para poner la ficha.</p>'
+      : '<p class="small dim" style="margin:.5rem 0 0">Todavía no hay fichas de ' + momentoSel.nombre.toLowerCase() + ' este día. Toca un número para agregarla.</p>');
+  var numsBtns = menu.platillos.map(function(pl){
+    return '<button type="button" class="num-btn" data-agregar-ficha="' + pl.numero + '" aria-label="Agregar ficha ' + pl.numero + ', ' + esc(pl.nombre) + ', a ' + momentoSel.nombre.toLowerCase() + '">' + pl.numero + '</button>';
+  }).join("");
+  var momentoTabs = MOMENTOS.map(function(m){
+    var c = costoMomento(diaSeleccionado, m.id);
+    var n = ((menu.calendario[diaSeleccionado] || diaVacio())[m.id] || []).length;
+    var sub = n ? dinero(c) : (m.id === "comida" ? "sobra de ayer" : "sin fichas");
+    return '<button type="button" class="momento-btn m-' + m.id + (m.id === momentoSeleccionado ? " sel" : "") + '" data-momento="' + m.id + '" aria-label="Editar ' + m.nombre.toLowerCase() + ' de este día">' +
+      m.nombre + '<small>' + sub + '</small></button>';
+  }).join("");
+  var editorHtml = '<section class="card editor-dia momento-' + momentoSeleccionado + '" id="editor-dia" aria-label="Fichas del día seleccionado">' +
+    '<h3>' + esc(nombreDia(diaSeleccionado)) + '</h3>' +
+    '<div class="momento-tabs">' + momentoTabs + '</div>' +
+    filasDia +
+    '<div class="res-fila" style="margin-top:.25rem"><span class="etq"><strong>Costo de este día</strong> (desayuno + comida + cena)</span><span class="cifra">' + dinero(costoDia(diaSeleccionado)) + '</span></div>' +
+    '<p class="small dim" style="margin:.875rem 0 0;font-weight:600">Agregar ficha a ' + momentoSel.nombre.toLowerCase() + ' (número de platillo):</p>' +
+    '<div class="nums-grid">' + numsBtns + '</div></section>';
+
+  /* Resumen de la quincena según las fichas puestas, contra lo que queda */
+  var resumenMenu = costoMenuQuincena();
+  var totalFichas = resumenMenu.fichas, sumaQuincena = resumenMenu.totalCents;
+  var presupuesto = menu.presupuestoCents;
+  var diferencia = presupuesto - sumaQuincena;
+  var promedioDia = Math.round(sumaQuincena / 14);
+  var resumenHtml = '<section class="card resumen-menu" aria-label="Resumen quincenal del menú">' +
+    '<h3>Resumen de la quincena</h3>' +
+    '<div class="res-fila"><span class="etq">Costo del menú (' + totalFichas + (totalFichas === 1 ? ' ficha' : ' fichas') + ' en 14 días)</span><span class="cifra">' + dinero(sumaQuincena) + '</span></div>' +
+    '<div class="res-fila"><span class="etq">Promedio por día</span><span class="cifra">' + dinero(promedioDia) + '</span></div>' +
+    '<div class="res-fila"><label class="etq" for="presupuesto-menu">Te quedan para la comida (editable)</label>' +
+      '<span class="pres-input">$<input id="presupuesto-menu" inputmode="decimal" value="' + (presupuesto / 100) + '" aria-label="Dinero que queda para la comida de la quincena, en pesos"></span></div>' +
+    '<div class="res-fila"><span class="etq" id="presupuesto-etq">' + (diferencia >= 0 ? 'Te sobra después del menú' : 'Te pasas del dinero que queda') + '</span>' +
+      '<span class="cifra ' + (diferencia >= 0 ? 'sobra' : 'pasa') + '" id="presupuesto-dif">' + dinero(Math.abs(diferencia)) + '</span></div>' +
+    '<p class="small dim" style="margin:.5rem 0 0">Los precios de los platillos son <strong>propuestos</strong> para 2 personas y se pueden cambiar en cada platillo; todo se recalcula solo. Si lo que te queda cambia, ajusta el monto de arriba. <strong>Lo de despensa ya no cuenta aquí</strong> —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas, leche, pimienta y básicos—: eso va en la pestaña <strong>Compras</strong> y en el Resumen como despensa.</p>' +
+    '</section>';
+
+  /* Lista de platillos por número, con su total */
+  var listaHtml = menu.platillos.map(function(p){
+    return '<li><button type="button" class="plat-btn" data-platillo="' + p.numero + '" aria-label="Abrir platillo ' + p.numero + ', ' + esc(p.nombre) + ', total ' + dinero(totalPlatillo(p)) + '">' +
+      '<span class="plat-num">' + p.numero + '</span>' +
+      '<span class="plat-mid"><b>' + esc(p.nombre) + '</b><span>' + p.ingredientes.length + (p.ingredientes.length === 1 ? " ingrediente fresco" : " ingredientes frescos") + ' · toca para verlos y su receta</span></span>' +
+      '<span class="plat-total"><span>Sin despensa</span><b>' + dinero(totalPlatillo(p)) + '</b></span>' +
+      '</button></li>';
+  }).join("");
+
+  app.innerHTML =
+    '<div class="pt"><h1 class="titulo">Menú quincenal</h1>' +
+    '<p style="margin:.25rem 0 0">Arriba va tu calendario: cada día está separado por color en <strong>desayuno, comida y cena</strong>, cada ficha es el <strong>número de un platillo</strong> y abajo de cada día se ve <strong>cuánto cuesta ese día</strong> sumando los tres momentos. Toca una franja para poner o quitar fichas de ese momento, y toca un platillo de la lista para ver sus ingredientes y precios. Si un día no tiene comida, es porque ese día no se cocina: se come lo que <strong>sobra de ayer</strong>. <strong>Semana 1 y semana 2 quedan fijas como plantilla para todos los meses</strong> y solo cambian si tú las cambias aquí. Todo se guarda en este celular.</p>' +
+    '<div class="leyenda" aria-label="Colores del calendario"><span><i class="lg-desayuno"></i>Desayuno</span><span><i class="lg-comida"></i>Comida</span><span><i class="lg-cena"></i>Cena</span></div>' +
+    calendarioHtml + editorHtml + resumenHtml +
+    '<h2 class="seccion-titulo">Mis platillos</h2>' +
+    '<p class="small dim" style="margin:.125rem 0 0">Cada platillo trae solo <strong>lo fresco que se compra para ese platillo</strong>, con precios propuestos para 2 personas, y una <strong>propuesta de receta</strong>. Lo de despensa ya no cuenta en su total, porque estará en casa desde Compras. Entra a cada platillo para ver ingredientes, receta y el costo de lo que queda.</p>' +
+    '<ul class="platillos">' + listaHtml + '</ul>' +
+    '<button type="button" class="agregar-plat" id="btn-nuevo-platillo">＋ Agregar platillo</button>' +
+    '</div>';
+
+  app.querySelectorAll("[data-franja]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var partes = b.getAttribute("data-franja").split(":");
+      diaSeleccionado = Number(partes[0]);
+      momentoSeleccionado = partes[1];
+      render();
+      var ed = document.getElementById("editor-dia");
+      if (ed) ed.scrollIntoView({ block: "nearest" });
+    });
+  });
+  app.querySelectorAll("[data-momento]").forEach(function(b){
+    b.addEventListener("click", function(){
+      momentoSeleccionado = b.getAttribute("data-momento");
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+  });
+  var presInput = document.getElementById("presupuesto-menu");
+  if (presInput) presInput.addEventListener("input", function(){
+    var cents = parsePesos(presInput.value);
+    if (cents === null || cents < 0) return;
+    menu.presupuestoCents = cents;
+    guardarMenu();
+    var dif = cents - sumaQuincena;
+    var etq = document.getElementById("presupuesto-etq");
+    var difEl = document.getElementById("presupuesto-dif");
+    if (etq) etq.textContent = dif >= 0 ? "Te sobra después del menú" : "Te pasas del dinero que queda";
+    if (difEl){ difEl.textContent = dinero(Math.abs(dif)); difEl.className = "cifra " + (dif >= 0 ? "sobra" : "pasa"); }
+  });
+  app.querySelectorAll("[data-agregar-ficha]").forEach(function(b){
+    b.addEventListener("click", function(){
+      menu.calendario[diaSeleccionado][momentoSeleccionado].push(Number(b.getAttribute("data-agregar-ficha")));
+      guardarMenu(); render();
+      var ed = document.getElementById("editor-dia");
+      if (ed) ed.scrollIntoView({ block: "nearest" });
+    });
+  });
+  app.querySelectorAll("[data-quitar-ficha]").forEach(function(b){
+    b.addEventListener("click", function(){
+      menu.calendario[diaSeleccionado][momentoSeleccionado].splice(Number(b.getAttribute("data-quitar-ficha")), 1);
+      guardarMenu(); render();
+      var ed = document.getElementById("editor-dia");
+      if (ed) ed.scrollIntoView({ block: "nearest" });
+    });
+  });
+  app.querySelectorAll("[data-platillo]").forEach(function(b){
+    b.addEventListener("click", function(){ platilloAbierto = Number(b.getAttribute("data-platillo")); confirmandoBorrarPlatillo = false; render(); });
+  });
+  document.getElementById("btn-nuevo-platillo").addEventListener("click", function(){
+    var siguiente = 1;
+    menu.platillos.forEach(function(p){ if (p.numero >= siguiente) siguiente = p.numero + 1; });
+    menu.platillos.push({ numero: siguiente, nombre: "Platillo nuevo", rindeDias: null, receta: "", ingredientes: [ing("", 0)] });
+    guardarMenu();
+    platilloAbierto = siguiente; confirmandoBorrarPlatillo = false;
+    render();
+    var nombreEl = document.getElementById("plat-nombre");
+    if (nombreEl){ nombreEl.focus(); nombreEl.select(); }
+  });
+}
+
+function renderPlatilloDetalle(p){
+  var filas = p.ingredientes.length ? p.ingredientes.map(function(x, i){
+    return '<div class="ing-row">' +
+      '<input class="ing-nombre" data-ing="' + i + '" maxlength="60" placeholder="Ingrediente" value="' + esc(x.nombre) + '" aria-label="Nombre del ingrediente ' + (i + 1) + '">' +
+      '<input class="ing-precio precio" data-ing="' + i + '" inputmode="decimal" placeholder="$0" value="' + (x.precioCents ? (x.precioCents / 100) : "") + '" aria-label="Precio de ' + esc(x.nombre || ("ingrediente " + (i + 1))) + '">' +
+      '<button type="button" class="quitar-x" data-quitar-ing="' + i + '" aria-label="Borrar ' + esc(x.nombre || ("ingrediente " + (i + 1))) + '">×</button>' +
+      '</div>';
+  }).join("") : '<p class="small dim" style="margin:.75rem 0 0">Todavía no tiene ingredientes. Agrega el primero aquí abajo.</p>';
+
+  var borrarHtml = confirmandoBorrarPlatillo
+    ? '<div style="display:flex;gap:.5rem;align-items:center;margin-top:1.5rem"><span class="small" style="flex:1;font-weight:600">¿Borrar este platillo y sus fichas?</span><button type="button" class="btn-danger" id="plat-borrar-si">Sí, borrar</button><button type="button" class="btn-ghost" id="plat-borrar-no">No</button></div>'
+    : '<button type="button" class="btn-danger-ghost" id="plat-borrar" style="margin-top:1.5rem">Borrar este platillo</button>';
+
+  app.innerHTML =
+    '<div style="padding-top:.75rem">' +
+      '<button type="button" class="volver" id="btn-volver-menu">← Menú quincenal</button>' +
+      '<div class="plat-head"><span class="plat-num">' + p.numero + '</span>' +
+      '<input id="plat-nombre" maxlength="60" value="' + esc(p.nombre) + '" aria-label="Nombre del platillo ' + p.numero + '"></div>' +
+      '<p class="small dim" style="margin:.375rem 0 0">Aquí solo va <strong>lo que se compra para este platillo</strong>, lo fresco. Lo de despensa —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas Saladitas, leche, pimienta, aceite, mayonesa, catsup, sal y azúcar— ya estará en casa desde <strong>Compras</strong>, así que no va en esta lista ni en el costo de abajo; en la receta sí se usa. Los precios son <strong>propuestos</strong> para 2 personas y se cambian aquí mismo, sin guardar: el total se actualiza solo.</p>' +
+      '<h2 class="plat-seccion">Ingredientes que se compran</h2>' +
+      '<div class="ing-cols" style="margin-top:.25rem"><span>Ingrediente</span><span>Precio ($)</span><span></span></div>' +
+      '<div id="ing-lista">' + filas + '</div>' +
+      '<button type="button" class="agregar-plat" id="btn-nuevo-ing">＋ Agregar ingrediente</button>' +
+      '<h2 class="plat-seccion">Propuesta de receta</h2>' +
+      '<p class="small dim" style="margin:0 0 .5rem">Pasos cortos y sencillos. Se puede editar aquí mismo y se guarda solo.</p>' +
+      '<textarea class="receta" id="plat-receta" maxlength="2000" placeholder="Escribe aquí la receta de este platillo, paso a paso." aria-label="Receta propuesta de ' + esc(p.nombre) + '">' + esc(p.receta || "") + '</textarea>' +
+      '<div class="plat-total-big"><span class="lbl">Costo de lo que queda<br><span class="small dim" style="font-family:inherit">(solo lo que no está en Compras)</span></span><span class="val" id="plat-total">' + dinero(totalPlatillo(p)) + '</span></div>' +
+      borrarHtml +
+    '</div>';
+
+  function refrescarTotal(){
+    document.getElementById("plat-total").textContent = dinero(totalPlatillo(p));
+  }
+  document.getElementById("btn-volver-menu").addEventListener("click", function(){ platilloAbierto = null; render(); });
+  document.getElementById("plat-nombre").addEventListener("input", function(ev){
+    p.nombre = ev.target.value;
+    guardarMenu();
+  });
+  document.getElementById("plat-receta").addEventListener("input", function(ev){
+    p.receta = ev.target.value;
+    guardarMenu();
+  });
+  app.querySelectorAll(".ing-nombre").forEach(function(el){
+    el.addEventListener("input", function(){
+      p.ingredientes[Number(el.getAttribute("data-ing"))].nombre = el.value;
+      guardarMenu();
+    });
+  });
+  app.querySelectorAll(".ing-precio").forEach(function(el){
+    el.addEventListener("input", function(){
+      var cents = parsePesos(el.value);
+      p.ingredientes[Number(el.getAttribute("data-ing"))].precioCents = (cents === null || cents < 0) ? 0 : cents;
+      guardarMenu(); refrescarTotal();
+    });
+  });
+  app.querySelectorAll("[data-quitar-ing]").forEach(function(b){
+    b.addEventListener("click", function(){
+      p.ingredientes.splice(Number(b.getAttribute("data-quitar-ing")), 1);
+      guardarMenu(); render();
+    });
+  });
+  document.getElementById("btn-nuevo-ing").addEventListener("click", function(){
+    p.ingredientes.push(ing("", 0));
+    guardarMenu(); render();
+    var nombres = app.querySelectorAll(".ing-nombre");
+    if (nombres.length) nombres[nombres.length - 1].focus();
+  });
+  var btnBorrar = document.getElementById("plat-borrar");
+  if (btnBorrar) btnBorrar.addEventListener("click", function(){ confirmandoBorrarPlatillo = true; render(); });
+  var btnSi = document.getElementById("plat-borrar-si");
+  if (btnSi) btnSi.addEventListener("click", function(){
+    menu.platillos = menu.platillos.filter(function(x){ return x.numero !== p.numero; });
+    menu.calendario = menu.calendario.map(function(dia){
+      MOMENTOS.forEach(function(m){
+        dia[m.id] = dia[m.id].filter(function(n){ return n !== p.numero; });
+      });
+      return dia;
+    });
+    guardarMenu();
+    platilloAbierto = null; confirmandoBorrarPlatillo = false;
+    render();
+  });
+  var btnNo = document.getElementById("plat-borrar-no");
+  if (btnNo) btnNo.addEventListener("click", function(){ confirmandoBorrarPlatillo = false; render(); });
+}
+/* ---------- Resumen con gráfica ---------- */
+function numeroQuincenaEnCurso(){
+  var hoy = new Date();
+  var anio = hoy.getFullYear();
+  if (anio < 2027) return 1;
+  if (anio > 2027) return 24;
+  return hoy.getMonth() * 2 + (hoy.getDate() > 15 ? 2 : 1);
+}
+function barraHtml(etiqueta, cents, maxCents, color){
+  var pct = maxCents > 0 ? Math.min(100, Math.abs(cents) / maxCents * 100) : 0;
+  if (cents !== 0 && pct < 1.5) pct = 1.5;
+  return '<div class="barra-fila"><div class="barra-cab"><span>' + esc(etiqueta) + '</span><b>' + dinero(cents) + '</b></div>' +
+    '<div class="barra-pista"><div class="barra-relleno" style="width:' + pct.toFixed(1) + '%;background:' + color + '"></div></div></div>';
+}
+function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, despensaCents){
+  var sobra = quedan - comidaCents - despensaCents;
+  var maxCents = Math.max(sueldo, apartados, quedan, comidaCents, despensaCents, Math.abs(sobra), 1);
+  return '<section class="card bloque-graf" aria-label="' + esc(titulo) + '">' +
+    '<h2>' + esc(titulo) + '</h2><p class="rango">' + esc(rango) + '</p>' +
+    barraHtml("Sueldo", sueldo, maxCents, "#7c6aae") +
+    barraHtml("Apartados", apartados, maxCents, "#e8873a") +
+    barraHtml("Te quedan", quedan, maxCents, "#2f9e6e") +
+    barraHtml("Comida (menú)", comidaCents, maxCents, "#e64980") +
+    barraHtml("Despensa (compras)", despensaCents, maxCents, "#b07d2b") +
+    barraHtml(sobra >= 0 ? "Te sobra después de comida y despensa" : "Te falta después de comida y despensa", sobra, maxCents, sobra >= 0 ? "#1c9bb5" : "#c92a2a") +
+    '</section>';
+}
+function renderResumen(){
+  var hoja = calcularHoja();
+  var menuQ = costoMenuQuincena();
+  var despensaQ = Math.round(totalesCompra().quincenaCents);
+  var enCurso = numeroQuincenaEnCurso();
+  var proxima = Math.min(24, enCurso + 1);
+  var qCurso = QUINCENAS[enCurso - 1];
+  var qProxima = QUINCENAS[proxima - 1];
+  app.innerHTML =
+    '<div class="pt"><h1 class="titulo">Resumen</h1>' +
+    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
+    bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ) +
+    bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ) +
+    bloqueGrafica("Anual", "Las 24 quincenas de 2027 · comida y despensa anuales estimadas: las de una quincena × 24",
+      config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaQ * 24) +
+    '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
+    '</div>';
+}
+
+/* ---------- Compras: básicos de la casa ---------- */
+/* Lo que ya estará en casa como despensa: no se cuenta en los platillos.
+   Cada producto trae duración de compra, precio propuesto editable y dónde
+   comprarlo. Más adelante los precios se enlazarán a la lista de precios
+   comparados de Alonso; por ahora son propuestos y se cambian a mano. */
+var COMPRA_FRECUENCIAS = [
+  { id: "semanal",    etiqueta: "Cada semana",   porMes: 52 / 12 },
+  { id: "quincenal",  etiqueta: "Cada quincena", porMes: 2 },
+  { id: "mensual",    etiqueta: "Cada mes",      porMes: 1 },
+  { id: "bimestral",  etiqueta: "Cada 2 meses",  porMes: 1 / 2 },
+  { id: "trimestral", etiqueta: "Cada 3 meses",  porMes: 1 / 3 },
+  { id: "semestral",  etiqueta: "Cada 6 meses",  porMes: 1 / 6 },
+  { id: "anual",      etiqueta: "Cada año",      porMes: 1 / 12 }
+];
+var COMPRA_TIENDAS = ["Chedraui", "Soriana", "Walmart", "Mercado", "Farmacia", "Otro"];
+var COMPRA_CATEGORIAS = [
+  { id: "despensa", nombre: "Despensa", detalle: "Lo de cocina que dura: aceite, sal, azúcar y demás básicos." },
+  { id: "limpieza", nombre: "Limpieza y blancos", detalle: "Para la ropa, los trastes y la casa." },
+  { id: "higiene", nombre: "Higiene", detalle: "Papel de baño, toallas femeninas y cuidado personal." },
+  { id: "hogar", nombre: "Cocina y hogar", detalle: "Servilletas, bolsas, fibra y lo demás de diario." }
+];
+function compraItem(nombre, presentacion, categoria, frecuencia, pesos, tienda){
+  return { nombre: nombre, presentacion: presentacion, categoria: categoria,
+           frecuencia: frecuencia, precioCents: Math.round(pesos * 100), tienda: tienda };
+}
+function compraPropuesta(){
+  return [
+    /* Despensa */
+    compraItem("Aceite", "Botella 1 L", "despensa", "mensual", 42, "Chedraui"),
+    compraItem("Mayonesa", "Frasco 390 g", "despensa", "bimestral", 38, "Walmart"),
+    compraItem("Catsup", "Botella 400 g", "despensa", "trimestral", 32, "Chedraui"),
+    compraItem("Sal", "Bolsa 1 kg", "despensa", "trimestral", 14, "Soriana"),
+    compraItem("Azúcar", "Bolsa 1 kg", "despensa", "mensual", 28, "Chedraui"),
+    compraItem("Arroz", "Bolsa 1 kg", "despensa", "mensual", 30, "Chedraui"),
+    compraItem("Frijol", "Bolsa 1 kg", "despensa", "mensual", 42, "Mercado"),
+    compraItem("Lenteja", "Bolsa 500 g", "despensa", "bimestral", 24, "Mercado"),
+    compraItem("Harina para hot cakes", "Paquete 800 g", "despensa", "bimestral", 34, "Chedraui"),
+    compraItem("Pasta para spaghetti", "Paquete 500 g", "despensa", "mensual", 20, "Soriana"),
+    compraItem("Puré de tomate", "2 cajitas", "despensa", "mensual", 24, "Chedraui"),
+    compraItem("Mole de caja", "Vaso 235 g", "despensa", "mensual", 46, "Walmart"),
+    compraItem("Sopa Knorr", "Caja de sobres", "despensa", "mensual", 34, "Soriana"),
+    compraItem("Galletas Saladitas", "Paquete", "despensa", "bimestral", 30, "Walmart"),
+    compraItem("Café soluble", "Frasco 120 g", "despensa", "mensual", 68, "Chedraui"),
+    compraItem("Leche", "Paquete 6 cajas de 1 L", "despensa", "mensual", 150, "Chedraui"),
+    compraItem("Pimienta molida", "Frasquito", "despensa", "trimestral", 24, "Mercado"),
+    /* Limpieza y blancos */
+    compraItem("Detergente para blancos (blanqueador)", "450 g", "limpieza", "bimestral", 54, "Walmart"),
+    compraItem("Detergente para ropa", "Bolsa 1 kg", "limpieza", "mensual", 40, "Chedraui"),
+    compraItem("Suavizante", "Botella 850 ml", "limpieza", "bimestral", 36, "Soriana"),
+    compraItem("Jabón para trastes", "Botella 750 ml", "limpieza", "bimestral", 34, "Chedraui"),
+    compraItem("Cloro", "Botella 1 L", "limpieza", "bimestral", 20, "Soriana"),
+    compraItem("Limpiador multiusos", "Botella 1 L", "limpieza", "bimestral", 28, "Chedraui"),
+    compraItem("Jabón de lavandería", "Barra", "limpieza", "mensual", 16, "Mercado"),
+    compraItem("Escoba", "1 pieza", "limpieza", "trimestral", 52, "Mercado"),
+    compraItem("Trapeador", "1 pieza", "limpieza", "trimestral", 62, "Mercado"),
+    /* Higiene */
+    compraItem("Papel de baño", "Paquete 18 rollos", "higiene", "mensual", 92, "Walmart"),
+    compraItem("Toallas femeninas", "Paquete grande", "higiene", "mensual", 52, "Farmacia"),
+    compraItem("Jabón de baño", "Paquete 4 barras", "higiene", "mensual", 48, "Chedraui"),
+    compraItem("Shampoo", "Botella 400 ml", "higiene", "bimestral", 56, "Walmart"),
+    compraItem("Acondicionador", "Botella 400 ml", "higiene", "bimestral", 52, "Walmart"),
+    compraItem("Pasta dental", "Tubo 100 ml", "higiene", "bimestral", 36, "Farmacia"),
+    compraItem("Cepillos dentales", "Paquete 2 piezas", "higiene", "trimestral", 42, "Farmacia"),
+    compraItem("Desodorante", "2 piezas", "higiene", "bimestral", 84, "Walmart"),
+    compraItem("Crema corporal", "Botella 400 ml", "higiene", "trimestral", 60, "Farmacia"),
+    compraItem("Rastrillos", "Paquete", "higiene", "mensual", 48, "Farmacia"),
+    /* Cocina y hogar */
+    compraItem("Servilletas", "Paquete", "hogar", "mensual", 30, "Soriana"),
+    compraItem("Bolsas para basura", "Paquete", "hogar", "mensual", 36, "Chedraui"),
+    compraItem("Fibra y esponja", "Paquete", "hogar", "mensual", 26, "Walmart"),
+    compraItem("Cerillos o encendedor", "1 pieza", "hogar", "mensual", 14, "Mercado"),
+    compraItem("Toalla de papel para cocina", "2 rollos", "hogar", "mensual", 34, "Chedraui"),
+    compraItem("Papel aluminio", "Rollo", "hogar", "bimestral", 36, "Soriana"),
+    compraItem("Plástico adherente", "Rollo", "hogar", "trimestral", 40, "Walmart")
+  ];
+}
+var COMPRA_KEY = "patito-compra-mensual-v1";
+var compra = (function(){
+  try {
+    var guardado = localStorage.getItem(COMPRA_KEY);
+    if (guardado){
+      var datos = JSON.parse(guardado);
+      if (datos && Array.isArray(datos.productos)) return datos;
+    }
+  } catch (e) {}
+  var nueva = { productos: compraPropuesta() };
+  nueva.productos.forEach(function(x, i){ x.id = i + 1; });
+  try { localStorage.setItem(COMPRA_KEY, JSON.stringify(nueva)); } catch (e) {}
+  return nueva;
+})();
+if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
+if (compra.diaTipo !== "primerDomingo") compra.diaTipo = "dia5";
+if (!Array.isArray(compra.comprasHechas)) compra.comprasHechas = [];
+if (typeof compra.fechaLista !== "string") compra.fechaLista = null;
+var nextCompraId = 1;
+compra.productos.forEach(function(x){ if (x.id >= nextCompraId) nextCompraId = x.id + 1; });
+var confirmandoBorrarCompraId = null;
+
+function guardarCompra(){
+  try { localStorage.setItem(COMPRA_KEY, JSON.stringify(compra)); } catch (e) {}
+}
+/* Lo que ya está en Compras/despensa sale de los platillos de un menú ya
+   guardado, una sola vez: arroz, frijol (también frito), lenteja, harina,
+   pasta/spaghetti, puré de tomate, mole, sopa Knorr, galletas Saladitas,
+   café, pimienta y los básicos, más cualquier producto de la categoría
+   Despensa de la tarjeta Compras de Maestra. Se queda solo lo fresco que
+   se compra para ese platillo, con los precios que ya tuviera anotados.
+   Si luego agregan uno de despensa a mano, se respeta. */
+(function quitarDespensaDePlatillos(){
+  if (menu.despensaFueraDePlatillos) return;
+  var enDespensa = {};
+  compra.productos.forEach(function(x){
+    if (x.categoria === "despensa") enDespensa[normalizarNombre(x.nombre)] = true;
+  });
+  function esDeDespensa(nombre){
+    var n = normalizarNombre(nombre);
+    if (enDespensa[n]) return true;
+    return /^(aceite|mayonesa|catsup|captus|ketchup|sal|azucar|arroz|frijol|lenteja|harina|pasta|spaghetti|pure de tomate|mole|sopa knorr|galletas saladitas|cafe|pimienta|agua)(\s|$|,)/.test(n);
+  }
+  menu.platillos.forEach(function(p){
+    p.ingredientes = (p.ingredientes || []).filter(function(x){ return !esDeDespensa(x.nombre); });
+  });
+  menu.despensaFueraDePlatillos = true;
+  guardarMenu();
+})();
+/* La leche también es compra que se puede almacenar: estará en casa
+   desde Compras, así que sale de los ingredientes y precios de los
+   platillos de un menú ya guardado, una sola vez, sin tocar lo demás
+   (la lechera no es leche y se queda). Y se asegura que la leche esté
+   en la lista de Compras guardada; si ya estaba, se deja como está, y
+   si luego la borran a mano, no vuelve a aparecer sola. */
+(function lecheEnDespensa(){
+  var cambio = false;
+  if (!menu.lecheFueraDePlatillos){
+    menu.platillos.forEach(function(p){
+      p.ingredientes = (p.ingredientes || []).filter(function(x){
+        return !/^leche(\s|$|,)/.test(normalizarNombre(x.nombre));
+      });
+    });
+    menu.lecheFueraDePlatillos = true;
+    guardarMenu();
+  }
+  if (!compra.lecheEnCompras){
+    var yaEsta = compra.productos.some(function(x){
+      return /^leche(\s|$|,)/.test(normalizarNombre(x.nombre));
+    });
+    if (!yaEsta){
+      var leche = compraItem("Leche", "Paquete 6 cajas de 1 L", "despensa", "mensual", 150, "Chedraui");
+      leche.id = nextCompraId++;
+      compra.productos.push(leche);
+      cambio = true;
+    }
+    compra.lecheEnCompras = true;
+    cambio = true;
+  }
+  if (cambio) guardarCompra();
+})();
+function factorPorMes(frecuencia){
+  for (var i = 0; i < COMPRA_FRECUENCIAS.length; i++)
+    if (COMPRA_FRECUENCIAS[i].id === frecuencia) return COMPRA_FRECUENCIAS[i].porMes;
+  return 1;
+}
+function compraMensualDe(x){ return x.precioCents * factorPorMes(x.frecuencia); }
+/* ---------- Calendario de compras: cada producto toca segun su tiempo ---------- */
+var DIAS_LARGO = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function fechaISO(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fechaDesdeISO(iso){
+  var p = String(iso).split("-");
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function hoyFecha(){ var h = new Date(); return new Date(h.getFullYear(), h.getMonth(), h.getDate()); }
+function fechaCompraDelMes(anio, mes){
+  if (compra.diaTipo === "primerDomingo"){
+    var primero = new Date(anio, mes, 1);
+    return new Date(anio, mes, 1 + ((7 - primero.getDay()) % 7));
+  }
+  return new Date(anio, mes, 5);
+}
+/* La proxima compra: si hoy ya paso el dia de compra (o ya se hizo),
+   es la del mes siguiente. Asi la lista siempre muestra la que sigue,
+   con anticipacion, desde el dia siguiente a la compra anterior. */
+function proximaFechaCompra(){
+  var hoy = hoyFecha();
+  for (var i = 0; i < 36; i++){
+    var f = fechaCompraDelMes(hoy.getFullYear(), hoy.getMonth() + i);
+    if (f >= hoy && compra.comprasHechas.indexOf(fechaISO(f)) === -1) return f;
+  }
+  return fechaCompraDelMes(hoy.getFullYear(), hoy.getMonth() + 1);
+}
+function fechaLarga(d){
+  return DIAS_LARGO[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()].toLowerCase() + " de " + d.getFullYear();
+}
+function sumarMeses(d, meses){
+  var dia = d.getDate();
+  var f = new Date(d.getFullYear(), d.getMonth() + meses, 1);
+  var ultimo = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate();
+  f.setDate(Math.min(dia, ultimo));
+  return f;
+}
+/* Cuando vuelve a tocar un producto segun su tiempo y su ultima compra.
+   Sin ultima compra (primera vez) toca en la proxima compra. */
+function fechaTocaProducto(x){
+  if (!x.ultimaCompra) return null;
+  var base = fechaDesdeISO(x.ultimaCompra);
+  switch (x.frecuencia){
+    case "semanal": return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7);
+    case "quincenal": return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 15);
+    case "mensual": return sumarMeses(base, 1);
+    case "bimestral": return sumarMeses(base, 2);
+    case "trimestral": return sumarMeses(base, 3);
+    case "semestral": return sumarMeses(base, 6);
+    case "anual": return sumarMeses(base, 12);
+  }
+  return sumarMeses(base, 1);
+}
+function tocaEnCompra(x, fechaCompra){
+  var toca = fechaTocaProducto(x);
+  return !toca || toca <= fechaCompra;
+}
+/* Primera fecha de compra en la que toca este producto (para Maestra). */
+function siguienteCompraDeProducto(x){
+  var toca = fechaTocaProducto(x);
+  var hoy = hoyFecha();
+  for (var i = 0; i < 48; i++){
+    var f = fechaCompraDelMes(hoy.getFullYear(), hoy.getMonth() + i);
+    if (f < hoy || compra.comprasHechas.indexOf(fechaISO(f)) !== -1) continue;
+    if (!toca || toca <= f) return f;
+  }
+  return proximaFechaCompra();
+}
+/* Cierra una compra: lo palomeado reinicia su cuenta desde esa fecha;
+   lo no palomeado sigue tocando en la siguiente, sin atraso ni castigo. */
+function cerrarCompra(fecha){
+  var iso = fechaISO(fecha);
+  compra.productos.forEach(function(x){
+    if (compra.marcados[x.id]) x.ultimaCompra = iso;
+  });
+  if (compra.comprasHechas.indexOf(iso) === -1) compra.comprasHechas.push(iso);
+  compra.marcados = {};
+  compra.fechaLista = null;
+  guardarCompra();
+}
+/* Si el dia de compra ya paso y habia cosas palomeadas, esa compra ya
+   se hizo: se cierra sola y la lista pasa a la siguiente compra. */
+function revisarCompraPasada(){
+  if (!compra.fechaLista) return;
+  if (compra.fechaLista >= fechaISO(hoyFecha())) return;
+  var hayMarcados = compra.productos.some(function(x){ return compra.marcados[x.id]; });
+  if (hayMarcados) cerrarCompra(fechaDesdeISO(compra.fechaLista));
+  else { compra.fechaLista = null; guardarCompra(); }
+}
+function totalesCompra(){
+  var todo = 0, mensual = 0, porCategoria = {};
+  COMPRA_CATEGORIAS.forEach(function(c){ porCategoria[c.id] = 0; });
+  compra.productos.forEach(function(x){
+    todo += x.precioCents || 0;
+    var m = compraMensualDe(x);
+    mensual += m;
+    if (porCategoria[x.categoria] === undefined) porCategoria[x.categoria] = 0;
+    porCategoria[x.categoria] += m;
+  });
+  return { todoCents: todo, mensualCents: mensual, quincenaCents: mensual / 2, porCategoria: porCategoria };
+}
+function opcionesCompraFrecuencia(sel){
+  return COMPRA_FRECUENCIAS.map(function(f){
+    return '<option value="' + f.id + '"' + (f.id === sel ? " selected" : "") + '>' + f.etiqueta + '</option>';
+  }).join("");
+}
+function opcionesCompraTienda(sel){
+  var tiendas = COMPRA_TIENDAS.slice();
+  if (sel && tiendas.indexOf(sel) === -1) tiendas.push(sel);
+  return tiendas.map(function(t){
+    return '<option value="' + esc(t) + '"' + (t === sel ? " selected" : "") + '>' + esc(t) + '</option>';
+  }).join("");
+}
+function dineroRedondo(cents){ return dinero(Math.round(cents / 100) * 100); }
+function equivCompraHtml(x){
+  return 'Sale a <b>' + dineroRedondo(compraMensualDe(x)) + ' al mes</b> · ' +
+         dineroRedondo(compraMensualDe(x) / 2) + ' por quincena';
+}
+function actualizarTotalesCompra(){
+  var t = totalesCompra();
+  var el;
+  el = document.getElementById("compra-total-todo"); if (el) el.textContent = dinero(t.todoCents);
+  el = document.getElementById("compra-total-mensual"); if (el) el.textContent = dineroRedondo(t.mensualCents);
+  el = document.getElementById("compra-total-quincena"); if (el) el.textContent = dineroRedondo(t.quincenaCents);
+  app.querySelectorAll("[data-cat-subtotal]").forEach(function(nodo){
+    var cat = nodo.getAttribute("data-cat-subtotal");
+    nodo.textContent = dineroRedondo(t.porCategoria[cat] || 0) + " / mes";
+  });
+  compra.productos.forEach(function(x){
+    var nodo = app.querySelector('[data-compra-equiv="' + x.id + '"]');
+    if (nodo) nodo.innerHTML = equivCompraHtml(x);
+    var sig = app.querySelector('[data-compra-siguiente="' + x.id + '"]');
+    if (sig) sig.textContent = fechaLarga(siguienteCompraDeProducto(x));
+  });
+}
+
+function compraEditorHtml(){
+  var t = totalesCompra();
+  var secciones = COMPRA_CATEGORIAS.map(function(cat){
+    var items = compra.productos.filter(function(x){ return x.categoria === cat.id; });
+    var filas = items.length ? items.map(function(x){
+      var borrar = (confirmandoBorrarCompraId === x.id)
+        ? '<div style="display:flex;gap:.5rem;align-items:center;margin-top:.625rem"><span class="small" style="flex:1;font-weight:600">¿Borrar ' + esc(x.nombre || "este producto") + ' de la lista?</span>' +
+          '<button type="button" class="btn-danger" data-compra-borrar-si="' + x.id + '">Sí, borrar</button>' +
+          '<button type="button" class="btn-ghost" data-compra-borrar-no="1">No</button></div>'
+        : '';
+      return '<li class="card compra-item">' +
+        '<div class="compra-top">' +
+          '<input class="inp" data-compra-campo="nombre" data-compra-id="' + x.id + '" maxlength="60" placeholder="Producto" value="' + esc(x.nombre) + '" aria-label="Nombre del producto">' +
+          '<button type="button" class="quitar-x" data-compra-borrar="' + x.id + '" aria-label="Borrar ' + esc(x.nombre || "producto") + '">×</button>' +
+        '</div>' +
+        '<div class="compra-grid">' +
+          '<div><label class="mini-lbl">Presentación</label>' +
+            '<input class="inp" data-compra-campo="presentacion" data-compra-id="' + x.id + '" maxlength="40" placeholder="Ej. 1 kg" value="' + esc(x.presentacion || "") + '" aria-label="Presentación de ' + esc(x.nombre) + '"></div>' +
+          '<div><label class="mini-lbl">Precio ($)</label>' +
+            '<input class="inp precio" data-compra-campo="precio" data-compra-id="' + x.id + '" inputmode="decimal" placeholder="$0" value="' + (x.precioCents ? (x.precioCents / 100) : "") + '" aria-label="Precio propuesto de ' + esc(x.nombre) + '"></div>' +
+        '</div>' +
+        '<div class="compra-grid2">' +
+          '<div><label class="mini-lbl">Duración / se compra</label>' +
+            '<select class="inp" data-compra-campo="frecuencia" data-compra-id="' + x.id + '" aria-label="Cada cuánto se compra ' + esc(x.nombre) + '">' + opcionesCompraFrecuencia(x.frecuencia) + '</select></div>' +
+          '<div><label class="mini-lbl">Dónde comprarlo</label>' +
+            '<select class="inp" data-compra-campo="tienda" data-compra-id="' + x.id + '" aria-label="Dónde comprar ' + esc(x.nombre) + '">' + opcionesCompraTienda(x.tienda) + '</select></div>' +
+        '</div>' +
+        '<p class="compra-equiv" data-compra-equiv="' + x.id + '">' + equivCompraHtml(x) + '</p>' +
+        '<p class="compra-equiv">Toca en la compra del <b data-compra-siguiente="' + x.id + '">' + fechaLarga(siguienteCompraDeProducto(x)) + '</b></p>' +
+        borrar +
+      '</li>';
+    }).join("") : '<li class="card" style="border-style:dashed;text-align:center"><span class="small dim">Sin productos en esta categoría todavía.</span></li>';
+    return '<section aria-label="' + esc(cat.nombre) + '">' +
+      '<div class="cat-cab"><h2>' + esc(cat.nombre) + '</h2>' +
+      '<span class="subtotal"><span>promedio</span><span data-cat-subtotal="' + cat.id + '" style="font-size:1rem;color:var(--text)">' + dineroRedondo(t.porCategoria[cat.id] || 0) + ' / mes</span></span></div>' +
+      '<p class="small dim" style="margin:0">' + esc(cat.detalle) + '</p>' +
+      '<ul class="compra-lista">' + filas + '</ul>' +
+      '<button type="button" class="agregar-compra" data-compra-agregar="' + cat.id + '">＋ Agregar a ' + esc(cat.nombre) + '</button>' +
+    '</section>';
+  }).join("");
+
+  revisarCompraPasada();
+  return '<div style="margin-top:.875rem">' +
+      '<label class="lbl" for="dia-compra-tipo">Día de compra del mes</label>' +
+      '<select class="inp" id="dia-compra-tipo" aria-label="Día de compra del mes">' +
+        '<option value="dia5"' + (compra.diaTipo === "dia5" ? " selected" : "") + '>Día 5 del mes</option>' +
+        '<option value="primerDomingo"' + (compra.diaTipo === "primerDomingo" ? " selected" : "") + '>Primer domingo del mes</option>' +
+      '</select>' +
+      '<p class="small dim" style="margin:.375rem 0 0">Siguiente compra: <strong>' + fechaLarga(proximaFechaCompra()) + '</strong>. La pestaña Compras muestra solo lo que toca en esa compra según el tiempo de cada producto, y se actualiza sola.</p>' +
+    '</div>' +
+    '<section class="card resumen-menu" aria-label="Resumen de Compras">' +
+      '<h3>Resumen de Compras</h3>' +
+      '<div class="res-fila"><span class="etq">Si compras todo de una vez (primera compra)</span><span class="cifra" id="compra-total-todo">' + dinero(t.todoCents) + '</span></div>' +
+      '<div class="res-fila"><span class="etq">Costo promedio al mes, según el tiempo que dura cada cosa</span><span class="cifra" id="compra-total-mensual">' + dineroRedondo(t.mensualCents) + '</span></div>' +
+      '<div class="res-fila"><span class="etq"><strong>Equivalente por quincena (la despensa del Resumen)</strong></span><span class="cifra" id="compra-total-quincena">' + dineroRedondo(t.quincenaCents) + '</span></div>' +
+      '<p class="small dim" style="margin:.5rem 0 0">Lo que dura 2 meses cuenta la mitad cada mes, lo de 3 meses la tercera parte, y así. Apartando el equivalente cada quincena, las compras no pesan de golpe.</p>' +
+    '</section>' +
+    '<div class="card card-dashed" style="margin-top:.875rem">' +
+      '<p style="margin:0">Los precios son <strong>propuestos</strong> de tienda y se pueden cambiar en cada producto, igual que el tiempo y dónde comprarlo. Toda la despensa vive aquí —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas Saladitas, café, pimienta, aceite, mayonesa, catsup, sal y azúcar—, por eso ya no se cuenta en los platillos del menú: en cada platillo solo queda lo fresco que se compra para ese platillo.</p>' +
+      '<p class="small dim" style="margin:.375rem 0 0;font-weight:600">Más adelante estos precios se enlazarán con tu lista de precios comparados, para que cada producto traiga el precio y la tienda más barata.</p>' +
+    '</div>' +
+    secciones +
+    '<p class="small dim" style="margin:1.25rem 0 0">Todo se guarda en este celular. Puedes agregar y borrar productos en cada categoría.</p>';
+}
+
+function bindCompraEditor(){
+  function productoPorId(id){
+    for (var i = 0; i < compra.productos.length; i++) if (compra.productos[i].id === id) return compra.productos[i];
+    return null;
+  }
+  var diaTipoEl = document.getElementById("dia-compra-tipo");
+  if (diaTipoEl) diaTipoEl.addEventListener("change", function(){
+    compra.diaTipo = diaTipoEl.value;
+    compra.fechaLista = null;
+    guardarCompra();
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  });
+  app.querySelectorAll("[data-compra-campo]").forEach(function(el){
+    var evento = (el.tagName === "SELECT") ? "change" : "input";
+    el.addEventListener(evento, function(){
+      var x = productoPorId(Number(el.getAttribute("data-compra-id")));
+      if (!x) return;
+      var campo = el.getAttribute("data-compra-campo");
+      if (campo === "precio"){
+        var cents = parsePesos(el.value);
+        x.precioCents = (cents === null || cents < 0) ? 0 : cents;
+      } else {
+        x[campo] = el.value;
+      }
+      guardarCompra();
+      actualizarTotalesCompra();
+    });
+  });
+  app.querySelectorAll("[data-compra-agregar]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var nuevo = compraItem("Producto nuevo", "", b.getAttribute("data-compra-agregar"), "mensual", 0, "Chedraui");
+      nuevo.id = nextCompraId++;
+      compra.productos.push(nuevo);
+      guardarCompra();
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+      var input = app.querySelector('[data-compra-campo="nombre"][data-compra-id="' + nuevo.id + '"]');
+      if (input){ input.scrollIntoView({ block: "center" }); input.focus(); input.select(); }
+    });
+  });
+  app.querySelectorAll("[data-compra-borrar]").forEach(function(b){
+    b.addEventListener("click", function(){
+      confirmandoBorrarCompraId = Number(b.getAttribute("data-compra-borrar"));
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+  });
+  app.querySelectorAll("[data-compra-borrar-no]").forEach(function(b){
+    b.addEventListener("click", function(){
+      confirmandoBorrarCompraId = null;
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+  });
+  app.querySelectorAll("[data-compra-borrar-si]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-compra-borrar-si"));
+      compra.productos = compra.productos.filter(function(x){ return x.id !== id; });
+      confirmandoBorrarCompraId = null;
+      guardarCompra();
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+  });
+}
+
+
+/* ---------- Compras: solo la lista, para palomear ---------- */
+function renderCompras(){
+  revisarCompraPasada();
+  var fecha = proximaFechaCompra();
+  if (compra.fechaLista !== fechaISO(fecha)){
+    compra.fechaLista = fechaISO(fecha);
+    guardarCompra();
+  }
+  var tocan = compra.productos.filter(function(x){ return tocaEnCompra(x, fecha); });
+  var total = tocan.length;
+  var marcados = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
+  var totalCents = 0, marcadosCents = 0;
+  tocan.forEach(function(x){
+    totalCents += x.precioCents || 0;
+    if (compra.marcados[x.id]) marcadosCents += x.precioCents || 0;
+  });
+  var secciones = COMPRA_CATEGORIAS.map(function(cat){
+    var items = tocan.filter(function(x){ return x.categoria === cat.id; });
+    if (!items.length) return "";
+    var subtotalCat = 0;
+    items.forEach(function(x){ subtotalCat += x.precioCents || 0; });
+    var filas = items.map(function(x){
+      var hecho = !!compra.marcados[x.id];
+      return '<li><label class="check-item' + (hecho ? " hecho" : "") + '">' +
+        '<input type="checkbox" data-check-id="' + x.id + '"' + (hecho ? " checked" : "") +
+          ' aria-label="Marcar ' + esc(x.nombre || "producto") + ' como ya comprado, cuesta ' + dinero(x.precioCents || 0) + '">' +
+        '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
+        (x.presentacion ? '<span class="check-pres">' + esc(x.presentacion) + '</span>' : '') +
+        '</span><span class="check-precio">' + dinero(x.precioCents || 0) + '</span></label></li>';
+    }).join("");
+    return '<section aria-label="' + esc(cat.nombre) + '">' +
+      '<div class="cat-cab"><h2>' + esc(cat.nombre) + '</h2>' +
+      '<span class="subtotal"><span>subtotal</span>' + dinero(subtotalCat) + '</span></div>' +
+      '<p class="small dim" style="margin:0">' + esc(cat.detalle) + '</p>' +
+      '<ul class="check-lista">' + filas + '</ul>' +
+    '</section>';
+  }).join("");
+
+  app.innerHTML =
+    '<div class="pt"><h1 class="titulo">Compras</h1>' +
+    '<p class="siguiente-compra">Siguiente compra: ' + fechaLarga(fecha) + '</p>' +
+    '<p style="margin:.25rem 0 0">Esto es lo que toca comprar esa vez, según el tiempo de cada cosa, con su precio. Palomea cada producto cuando ya lo tengas; los precios y los tiempos se cambian solo en <strong>Maestra</strong>, en la tarjeta <strong>Compras</strong>, y aquí se actualizan solos.</p>' +
+    (total ?
+      '<section class="card compras-total-card" aria-label="Total de esta compra">' +
+        '<p class="etq">Total de esta compra</p>' +
+        '<p class="total" id="compras-total">' + dinero(totalCents) + '</p>' +
+        '<p class="detalle-total">Ya palomeado: <b id="compras-palomeado">' + dinero(marcadosCents) + '</b> · Falta: <b id="compras-falta">' + dinero(totalCents - marcadosCents) + '</b></p>' +
+      '</section>' +
+      '<div class="compras-cab"><span class="avance" id="compras-avance">' + marcados + ' de ' + total + ' comprados</span>' +
+      '<button type="button" class="btn-ghost" id="desmarcar-todo"' + (marcados ? "" : " disabled") + '>Desmarcar todo</button></div>' +
+      secciones +
+      '<button type="button" class="btn-primary" id="ya-se-hizo" style="margin-top:1.5rem"' + (marcados ? "" : " disabled") + '>Ya se hizo esta compra</button>' +
+      '<p class="small dim" style="margin:.5rem 0 0;text-align:center">Al tocarlo, lo palomeado reinicia su cuenta y la lista pasa a la siguiente compra. Lo que no palomees sigue apareciendo en la siguiente, sin atraso.</p>'
+    :
+      '<div class="card" style="margin-top:1.25rem;border-style:dashed;text-align:center"><p style="margin:0;font-size:1.125rem;font-weight:700">Nada toca en esta compra</p>' +
+      '<p class="small dim" style="margin:.375rem 0 0">Todo está surtido por ahora. Cuando algo vuelva a tocar según su tiempo, aparecerá aquí solo.</p></div>'
+    ) +
+    '</div>';
+
+  app.querySelectorAll("[data-check-id]").forEach(function(el){
+    el.addEventListener("change", function(){
+      var id = el.getAttribute("data-check-id");
+      if (el.checked) compra.marcados[id] = true; else delete compra.marcados[id];
+      guardarCompra();
+      var item = el.closest(".check-item");
+      if (item) item.classList.toggle("hecho", el.checked);
+      var n = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
+      var avance = document.getElementById("compras-avance");
+      if (avance) avance.textContent = n + " de " + total + " comprados";
+      var sumaMarcados = 0;
+      tocan.forEach(function(x){ if (compra.marcados[x.id]) sumaMarcados += x.precioCents || 0; });
+      var palomeado = document.getElementById("compras-palomeado");
+      if (palomeado) palomeado.textContent = dinero(sumaMarcados);
+      var falta = document.getElementById("compras-falta");
+      if (falta) falta.textContent = dinero(totalCents - sumaMarcados);
+      var btn = document.getElementById("desmarcar-todo");
+      if (btn) btn.disabled = !n;
+      var yaBtn = document.getElementById("ya-se-hizo");
+      if (yaBtn) yaBtn.disabled = !n;
+    });
+  });
+  var desmarcar = document.getElementById("desmarcar-todo");
+  if (desmarcar) desmarcar.addEventListener("click", function(){
+    compra.marcados = {};
+    guardarCompra();
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  });
+  var yaSeHizo = document.getElementById("ya-se-hizo");
+  if (yaSeHizo) yaSeHizo.addEventListener("click", function(){
+    cerrarCompra(fecha);
+    render();
+  });
+}
+
+/* ---------- Navegación ---------- */
+document.querySelectorAll(".tabbtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    tabActual = b.getAttribute("data-tab");
+    if (tabActual !== "proyeccion") abierta = null;
+    if (tabActual !== "menu") platilloAbierto = null;
+    editandoId = null; confirmandoId = null; confirmandoBorrarCompraId = null;
+    render();
+  });
+});
+render();
+/* ============================================================
+   Sincronización Limitless (patrón Organizador de Gansito):
+   Firebase Realtime Database REST, nodo patito/state,
+   localStorage offline-first. Todo el estado se sincroniza:
+   config (Maestra), menu (fichas, platillos, precios) y
+   compra (lista, palomitas, tiempos). Fusión por sección:
+   gana la sección con marca de tiempo más nueva, así un
+   dispositivo viejo no pisa datos más nuevos de otro.
+   ============================================================ */
+var PATITO_DB_URL = "https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json";
+var PATITO_META_KEY = "patito-sync-meta-v1";
+var patitoMeta = (function(){
+  try {
+    var g = localStorage.getItem(PATITO_META_KEY);
+    if (g){ var d = JSON.parse(g); if (d && typeof d === "object") return { config: d.config||0, menu: d.menu||0, compra: d.compra||0 }; }
+  } catch (e) {}
+  return { config: 0, menu: 0, compra: 0 };
+})();
+var patitoHash = { config: "", menu: "", compra: "" };
+var patitoAplicandoRemoto = false;
+var patitoPushTimer = null;
+var patitoSyncEnCurso = false;
+var patitoRenderPendiente = false;
+
+function patitoSeccion(nombre){
+  return nombre === "config" ? config : (nombre === "menu" ? menu : compra);
+}
+function patitoGuardarLocal(){
+  try {
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    localStorage.setItem(MENU_KEY, JSON.stringify(menu));
+    localStorage.setItem(COMPRA_KEY, JSON.stringify(compra));
+    localStorage.setItem(PATITO_META_KEY, JSON.stringify(patitoMeta));
+  } catch (e) {}
+  patitoHash.config = JSON.stringify(config);
+  patitoHash.menu = JSON.stringify(menu);
+  patitoHash.compra = JSON.stringify(compra);
+}
+function patitoEstadoSync(texto){
+  var el = document.getElementById("patito-sync-estado");
+  if (el) el.textContent = texto;
+}
+function patitoDetectarCambios(){
+  if (patitoAplicandoRemoto) return;
+  var cambio = false;
+  ["config","menu","compra"].forEach(function(nombre){
+    var h = JSON.stringify(patitoSeccion(nombre));
+    if (patitoHash[nombre] && h !== patitoHash[nombre]){
+      patitoMeta[nombre] = Math.max(Date.now(), (patitoMeta[nombre]||0) + 1);
+      cambio = true;
+    }
+    patitoHash[nombre] = h;
+  });
+  if (cambio){
+    patitoGuardarLocal();
+    patitoEstadoSync("Guardando…");
+    if (patitoPushTimer) clearTimeout(patitoPushTimer);
+    patitoPushTimer = setTimeout(function(){ patitoSync(true); }, 800);
+  }
+}
+function patitoAplicarSeccion(nombre, datos){
+  if (nombre === "config"){
+    config = datos;
+    nextId = 4;
+    (config.gastos || []).forEach(function(g){ if (g.id >= nextId) nextId = g.id + 1; });
+  } else if (nombre === "menu"){
+    menu = datos;
+    menu.calendario = normalizarCalendario(menu.calendario);
+    if (platilloAbierto !== null && !platilloPorNumero(platilloAbierto)) platilloAbierto = null;
+  } else {
+    compra = datos;
+    if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
+    if (!Array.isArray(compra.comprasHechas)) compra.comprasHechas = [];
+    nextCompraId = 1;
+    (compra.productos || []).forEach(function(x){ if (x.id >= nextCompraId) nextCompraId = x.id + 1; });
+  }
+}
+function patitoFusionar(remoto){
+  /* Devuelve true si lo local es más nuevo en algo y hay que subir. */
+  var subir = false, aplicado = false;
+  if (!remoto || typeof remoto !== "object"){
+    ["config","menu","compra"].forEach(function(n){
+      if (!patitoMeta[n]) patitoMeta[n] = Date.now();
+    });
+    return true;
+  }
+  var tsRemoto = remoto._ts || {};
+  patitoAplicandoRemoto = true;
+  ["config","menu","compra"].forEach(function(nombre){
+    var tsR = Number(tsRemoto[nombre]) || 0;
+    var tsL = Number(patitoMeta[nombre]) || 0;
+    if (remoto[nombre] && tsR > tsL){
+      patitoAplicarSeccion(nombre, remoto[nombre]);
+      patitoMeta[nombre] = tsR;
+      aplicado = true;
+    } else if (tsL > tsR){
+      subir = true;
+    }
+  });
+  patitoAplicandoRemoto = false;
+  if (aplicado){
+    patitoGuardarLocal();
+    var activo = document.activeElement;
+    var editando = activo && /INPUT|TEXTAREA|SELECT/.test(activo.tagName || "");
+    if (editando) patitoRenderPendiente = true;
+    else { var y = window.scrollY; render(); window.scrollTo(0, y); }
+  }
+  return subir;
+}
+function patitoSync(esPush){
+  if (patitoSyncEnCurso) return;
+  patitoSyncEnCurso = true;
+  fetch(PATITO_DB_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(remoto){
+      var subir = patitoFusionar(remoto);
+      if (!subir && !esPush){ patitoEstadoSync("Guardado ✓"); patitoSyncEnCurso = false; return null; }
+      var cuerpo = { version: 1, config: config, menu: menu, compra: compra,
+                     _ts: { config: patitoMeta.config, menu: patitoMeta.menu, compra: patitoMeta.compra } };
+      return fetch(PATITO_DB_URL, { method: "PUT", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify(cuerpo) })
+        .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(){ patitoGuardarLocal(); patitoEstadoSync("Guardado ✓"); });
+    })
+    .catch(function(){ patitoEstadoSync("Sin conexión · guardado en este equipo"); })
+    .then(function(){ patitoSyncEnCurso = false; });
+}
+(function iniciarSyncPatito(){
+  var pill = document.createElement("div");
+  pill.id = "patito-sync-estado";
+  pill.textContent = "Sincronizando…";
+  pill.setAttribute("style", "position:fixed;top:.5rem;right:.5rem;z-index:60;font-size:.72rem;font-weight:600;" +
+    "color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:9999px;padding:.15rem .6rem;opacity:.92");
+  document.body.appendChild(pill);
+  patitoGuardarLocal();
+  patitoSync(false);
+  setInterval(patitoDetectarCambios, 700);
+  setInterval(function(){ if (!document.hidden) patitoSync(false); }, 5000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) patitoSync(false); });
+  window.addEventListener("focus", function(){ patitoSync(false); });
+  window.addEventListener("online", function(){ patitoSync(true); });
+  document.addEventListener("focusout", function(){
+    if (patitoRenderPendiente){ patitoRenderPendiente = false; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  });
+})();
+
+</script>
+</body>
+</html>
