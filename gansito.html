@@ -126,6 +126,27 @@ main{padding-top:18px}
 .month-day .mini b{color:var(--ink)}.month-day .ok{color:var(--green)}
 .day-detail{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .sync-card{background:linear-gradient(135deg,#e1f0fa,#dff3e7);border-color:#bcd9ea}
+.dishes-card{position:relative;overflow:hidden;color:#fff;border:0;padding:20px}
+.dishes-gansito{background:linear-gradient(135deg,#d94f70,#e4572e)}
+.dishes-sarai{background:linear-gradient(135deg,#7c6bb3,#2f6f9f)}
+.dishes-done{background:linear-gradient(135deg,#2f7d5b,#2a9d8f)}
+.dishes-bubbles{position:absolute;right:8px;top:2px;font-size:2.8rem;opacity:.55;pointer-events:none}
+.dishes-top{display:flex;gap:16px;align-items:center;position:relative}
+.dishes-icon{position:relative;width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.97);display:grid;place-items:center;font-size:3.2rem;flex:0 0 auto;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.dishes-sponge{position:absolute;right:-10px;bottom:-10px;font-size:2rem}
+.dishes-kicker{font-weight:950;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem}
+.dishes-who{font-size:1.05rem;font-weight:800;opacity:.95;margin-top:4px}
+.dishes-name{font-size:clamp(2rem,9vw,2.9rem);font-weight:950;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.dishes-tomorrow{display:inline-block;margin-top:9px;background:rgba(255,255,255,.26);border-radius:999px;padding:6px 13px;font-weight:900}
+.dishes-check{width:100%;margin-top:17px;border:0;border-radius:20px;background:#fff;color:var(--ink);display:flex;align-items:center;gap:14px;padding:16px;font-size:1.32rem;font-weight:950;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.16);position:relative;min-height:78px}
+.dishes-check:active{transform:scale(.985)}
+.dishes-check small{display:block;font-size:.86rem;font-weight:800;color:var(--muted);margin-top:2px}
+.dishes-box{width:48px;height:48px;border-radius:14px;border:4px solid #e8d7bd;background:#fffdf8;display:grid;place-items:center;font-size:1.9rem;font-weight:950;color:#fff;flex:0 0 auto}
+.dishes-check.on{background:var(--green);color:#fff}
+.dishes-check.on small{color:#dff3e7}
+.dishes-check.on .dishes-box{background:#fff;border-color:#fff;color:var(--green)}
+.dishes-party{font-size:2.1rem;flex:0 0 auto}
+@media(max-width:430px){.dishes-icon{width:76px;height:76px;font-size:2.6rem;border-radius:24px}.dishes-check{font-size:1.18rem}}
 @media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{font-size:.64rem;padding:5px 7px;max-width:118px;white-space:normal;text-align:center}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}.month-day{min-height:76px;padding:5px 3px}.month-day .mini{font-size:.62rem}}
 </style>
 </head>
@@ -154,6 +175,7 @@ main{padding-top:18px}
 const DB_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/gansito/state.json';
 const PIN_HASH='5852113af7730ed198c7d19406a4f4f0778eaa6ba2cac034648d9b65322d521f';
 const START_DATE='2026-12-08';
+const DISHES_ANCHOR='2026-12-13'; // domingo 13 dic 2026: Gansito; 14 dic: Saraí (Patito); alternan cada día
 const DUOLINGO_BASE_DEFAULT={days:246,asOf:'2026-12-09',updatedAt:1796946900000};
 const DAY_NAMES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DAY_SHORT=['dom','lun','mar','mié','jue','vie','sáb'];
@@ -186,7 +208,7 @@ function normalizeDuolingoBase(raw){
   if(days===245&&asOf==='2026-12-09'&&updatedAt<DUOLINGO_BASE_DEFAULT.updatedAt)return fallback;
   return {days,asOf,updatedAt};
 }
-function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},routineMarks:{}}}
+function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},routineMarks:{},dishes:{}}}
 function normalizeTombstones(raw){
   const out=emptyTombstones();
   if(!raw||typeof raw!=='object')return out;
@@ -221,7 +243,7 @@ function normalizeRoutineMarks(raw){
 function seedState(){
   return {
     version:2,startDate:START_DATE,_ts:0,
-    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},activity:[],tombstones:emptyTombstones(),
+    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},dishes:{},activity:[],tombstones:emptyTombstones(),
     routine:[
       {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
       {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
@@ -240,6 +262,7 @@ function normalizeState(raw){
   s.duolingo=raw.duolingo&&typeof raw.duolingo==='object'?raw.duolingo:{};
   s.duolingoBase=normalizeDuolingoBase(raw.duolingoBase);
   s.routineMarks=normalizeRoutineMarks(raw.routineMarks);
+  s.dishes=raw.dishes&&typeof raw.dishes==='object'?raw.dishes:{};
   s.tombstones=normalizeTombstones(raw.tombstones);
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
   s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
@@ -347,7 +370,9 @@ function mergeStates(localRaw,remoteRaw){
   out.tasks=tasks.value;
   const marks=mergeRoutineMarks(local.routineMarks,remote.routineMarks,local.tombstones.routineMarks,remote.tombstones.routineMarks);
   out.routineMarks=marks.value;
-  out.tombstones={checkins:check.tombstones,duolingo:duo.tombstones,tasks:tasks.tombstones,routineMarks:marks.tombstones};
+  const dishes=mergeDatedMap(local.dishes,remote.dishes,local.tombstones.dishes,remote.tombstones.dishes);
+  out.dishes=dishes.value;
+  out.tombstones={checkins:check.tombstones,duolingo:duo.tombstones,tasks:tasks.tombstones,routineMarks:marks.tombstones,dishes:dishes.tombstones};
   const routine=mergeById(local.routine,remote.routine,{},{});
   out.routine=routine.value.length?routine.value:seedState().routine;
   out.duolingoBase=(remote.duolingoBase.updatedAt>local.duolingoBase.updatedAt)?remote.duolingoBase:local.duolingoBase;
@@ -364,7 +389,7 @@ function mergeStates(localRaw,remoteRaw){
   return normalizeState(out);
 }
 
-if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,mergeStates,DUOLINGO_BASE_DEFAULT}}
+if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,mergeStates,dishesTurn,dishesDone,DISHES_ANCHOR,DUOLINGO_BASE_DEFAULT}}
 
 let state=seedState();
 let profile=null;
@@ -607,6 +632,38 @@ function upcomingRoutine(days){
   }
   return out;
 }
+function dishesTurn(date){
+  // Ancla fija: 2026-12-13 Gansito, 2026-12-14 Saraí (Patito), alternando.
+  // Sin acumulación: el turno solo depende de la fecha.
+  return ((diffDays(DISHES_ANCHOR,date)%2)+2)%2===0?'gansito':'sarai';
+}
+function dishesDone(date){
+  const mark=(state.dishes||{})[date];
+  return !!(mark&&mark.done);
+}
+function dishesCard(){
+  const today=todayStr();const tomorrow=addDays(today,1);
+  const turn=dishesTurn(today);const done=dishesDone(today);
+  const people={
+    gansito:{name:'Gansito',avatar:'🐣',cls:'dishes-gansito'},
+    sarai:{name:'Saraí (Patito)',avatar:'🦆',cls:'dishes-sarai'}
+  };
+  const p=people[turn];const n=people[dishesTurn(tomorrow)];
+  const btnText=done?'¡Trastes lavados!':(turn==='gansito'?'Ya lavé los trastes':'Saraí ya lavó los trastes');
+  return '<section class="card dishes-card '+p.cls+(done?' dishes-done':'')+'" aria-label="Lavar trastes">'+
+    '<span class="dishes-bubbles" aria-hidden="true">🫧</span>'+
+    '<div class="dishes-top"><div class="dishes-icon" aria-hidden="true">🍽️<span class="dishes-sponge">🧽</span></div>'+
+    '<div class="grow"><div class="dishes-kicker">🧼 Lavar trastes · turno de hoy</div>'+
+    '<div class="dishes-who">Hoy le toca a</div>'+
+    '<div class="dishes-name">'+p.avatar+' '+esc(p.name)+'</div>'+
+    '<span class="dishes-tomorrow">Mañana: '+n.avatar+' '+esc(n.name)+'</span>'+
+    '</div></div>'+
+    '<button type="button" class="dishes-check'+(done?' on':'')+'" data-action="toggle-dishes" aria-pressed="'+(done?'true':'false')+'">'+
+    '<span class="dishes-box" aria-hidden="true">'+(done?'✓':'')+'</span>'+
+    '<span class="grow">'+esc(btnText)+'<small>'+(done?'Toca para desmarcar':'Toca cuando estén lavados')+'</small></span>'+
+    (done?'<span class="dishes-party" aria-hidden="true">🎉</span>':'')+
+    '</button></section>';
+}
 function installCard(){
   return '<section class="card install"><h2>Agregar a mi tablet</h2>'+
     '<p class="muted">Deja Gansito como acceso directo en la pantalla principal. Abre solo esta página.</p>'+
@@ -685,7 +742,7 @@ function renderGansitoHoy(){
   const pendingSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
   const tomorrowSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due===addDays(today,1));
   const upcoming=upcomingRoutine(7).slice(0,8);
-  let html='<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
+  let html=dishesCard()+'<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
     '<div class="grow"><h2>Hoy: '+done+' de '+total+'</h2><p class="muted" style="margin:0">Rutina '+routineDoneCount+'/'+routine.length+' · Duolingo '+(duolingoDone(today)?'hecho':'pendiente')+' · Tareas de hoy '+schoolDone+'/'+schoolToday.length+'</p>'+
     '<div class="bar" style="margin-top:12px"><i style="width:'+pct+'%"></i></div></div></div></section>';
   html+=checkinCard();
@@ -891,7 +948,7 @@ function renderMonitoreo(){
   const rd=routine.filter(r=>routineDone(today,r.id)).length;
   const check=state.checkins[today];
   const schoolPending=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
-  let html='<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
+  let html=dishesCard()+'<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
     '<div class="grid3">'+
     '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
     '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
@@ -1133,6 +1190,16 @@ function handleAction(action,el){
     if(!state.tombstones.routineMarks[today])state.tombstones.routineMarks[today]={};
     if(routineDone(today,id)){delete state.routineMarks[today][id];state.tombstones.routineMarks[today][id]=Date.now();commit('Gansito','desmarcó “'+r.label+'”')}
     else{state.routineMarks[today][id]={done:true,ts:Date.now()};commit('Gansito','marcó “'+r.label+'”')}
+    return;
+  }
+  if(action==='toggle-dishes'){
+    const today=todayStr();const turn=dishesTurn(today);
+    const who=turn==='gansito'?'Gansito':'Saraí (Patito)';
+    const actor=profile==='pollito'?'Pollito':'Gansito';
+    if(!state.dishes)state.dishes={};
+    if(!state.tombstones.dishes)state.tombstones.dishes={};
+    if(dishesDone(today)){delete state.dishes[today];state.tombstones.dishes[today]=Date.now();commit(actor,'desmarcó los trastes de hoy (turno de '+who+')')}
+    else{state.dishes[today]={done:true,ts:Date.now(),turn};commit(actor,'marcó los trastes lavados (turno de '+who+')')}
     return;
   }
   if(action==='copy-summary'){copySummary();return}
