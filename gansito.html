@@ -148,28 +148,6 @@ main{padding-top:18px}
 .dishes-check.on .dishes-box{background:#fff;border-color:#fff;color:var(--green)}
 .dishes-party{font-size:2.1rem;flex:0 0 auto}
 
-.motto{margin-top:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px;text-align:center;font-weight:850;line-height:1.35}
-.laws{padding:0;overflow:hidden}
-.laws summary{list-style:none;cursor:pointer;padding:18px;background:linear-gradient(135deg,#24324a,#2f4a3a);color:#fff}
-.laws summary::-webkit-details-marker{display:none}
-.laws summary .laws-kicker{font-size:.78rem;font-weight:950;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
-.laws summary h2{margin:4px 0 0;font-size:1.22rem;line-height:1.3}
-.laws summary .laws-toggle{display:inline-block;margin-top:10px;background:rgba(255,255,255,.22);border-radius:999px;padding:6px 13px;font-weight:900;font-size:.88rem}
-.laws[open] summary .laws-toggle .open-txt{display:none}
-.laws:not([open]) summary .laws-toggle .close-txt{display:none}
-.laws-body{padding:14px 14px 4px}
-.law{border:2px solid #f5e6d2;border-radius:20px;padding:15px;margin:0 0 12px;background:#fffdf8}
-.law h3{margin:0 0 6px;font-size:1.08rem}
-.law p{margin:0;line-height:1.5}
-.law .law-num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:950;margin-right:8px;vertical-align:-7px}
-
-.theme-now{background:linear-gradient(135deg,#ece7fb,#e1f0fa);border:2px solid #cfc4ef;border-radius:20px;padding:16px;margin:0 0 12px}
-.theme-now h3{margin:0 0 4px;font-size:1.25rem}
-.theme-list{margin:0;padding:0;list-style:none}
-.theme-list li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #f3e7d3}
-.theme-list li:last-child{border-bottom:0}
-.theme-list .when{margin-left:auto;white-space:nowrap}
-.theme-list li.now{background:var(--yellow-soft);border-radius:12px;padding:9px 8px;font-weight:850}
 @media(max-width:430px){.dishes-icon{width:76px;height:76px;font-size:2.6rem;border-radius:24px}.dishes-check{font-size:1.18rem}}
 @media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{font-size:.64rem;padding:5px 7px;max-width:118px;white-space:normal;text-align:center}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}.month-day{min-height:76px;padding:5px 3px}.month-day .mini{font-size:.62rem}}
 </style>
@@ -188,7 +166,6 @@ main{padding-top:18px}
         <button class="exit hidden" id="exitBtn" type="button">Salir</button>
       </div>
     </div>
-    <div class="motto">La élite no se hereda con dinero. Se entrena en la mesa de la casa.</div>
   </header>
   <main id="app" aria-live="polite"></main>
 </div>
@@ -432,17 +409,6 @@ let calendarCursor=todayStr().slice(0,7);
 let selectedCalendarDate=todayStr();
 let swRegistration=null;
 let initialPullDone=false;
-// Estado abierto/cerrado de las secciones desplegables (leyes, tema del mes).
-// Vive fuera del HTML para que el re-render de la sincronización no las cierre:
-// solo se compactan cuando el usuario toca el encabezado.
-const openSections={leyes:false,temas:false};
-function captureOpenSections(){
-  if(typeof document==='undefined')return;
-  document.querySelectorAll('details[data-section]').forEach(el=>{
-    openSections[el.dataset.section]=!!el.open;
-  });
-}
-function sectionOpenAttr(name){return openSections[name]?' open':''}
 
 function loadLocal(){
   try{
@@ -768,67 +734,6 @@ function checkinCard(){
     (c.has?'<div class="actions"><button class="btn orange" data-action="add-task">+ Agregar tarea</button></div>':'')+'</section>';
 }
 
-function lawsCard(){
-  const laws=[
-    ['#d94f70','El consejo familiar','No es «aquí los adultos deciden todo». Te preguntan: «¿Tú qué piensas de esto?» y esperan tu respuesta. No aprendes obediencia: construyes tu voz propia y aprendes a influir.'],
-    ['#e4572e','La pregunta del desayuno','«¿Qué quieres lograr hoy?» No «pórtate bien». Es darte el mando de tu propio día.'],
-    ['#2f6f9f','Una noche para hablar de errores','Sin culpas y sin «te lo dije». Una sola pregunta: «¿En qué me equivoqué y qué aprendí?» Empieza el adulto, hablando de sí mismo. Un error no es un fracaso: es una herramienta.'],
-    ['#7c6bb3','Cada mes, un tema «prohibido»','El dinero, la muerte, la traición, el poder. Sin filtros. Aprender a nombrar lo difícil para no congelarte cuando te toque vivirlo.'],
-    ['#2f7d5b','Una responsabilidad que es solo tuya','No «ayuda a mamá», sino «es tu responsabilidad, tú lo mantienes». Sin recordatorios y sin premios: cuidar lo tuyo porque es tuyo.']
-  ];
-  return '<details class="card laws" data-section="leyes"'+sectionOpenAttr('leyes')+'><summary><span class="laws-kicker">🏛️ Nuestras leyes</span>'+
-    '<h2>Estos rituales familiares están prohibidos en la escuela porque crean a la élite.</h2>'+
-    '<span class="laws-toggle"><span class="open-txt">Ver las 5 leyes ▾</span><span class="close-txt">Cerrar ▴</span></span></summary>'+
-    '<div class="laws-body">'+laws.map((l,i)=>'<article class="law"><h3><span class="law-num" style="background:'+l[0]+'">'+(i+1)+'</span>'+l[1]+'</h3><p>'+l[2]+'</p></article>').join('')+'</div></details>';
-}
-
-const TEMAS_MES=[
-  'El dinero: de dónde viene y a dónde se va',
-  'Decir que no sin sentir culpa',
-  'Las amistades que hacen daño',
-  'El miedo y cómo mirarlo de frente',
-  'El fracaso: caer y levantarse',
-  'Las mentiras y la confianza',
-  'Redes sociales: lo que se ve y lo que no',
-  'El enojo: sentirlo sin explotar',
-  'La envidia y compararse con otros',
-  'El trabajo y el esfuerzo: nadie regala nada',
-  'La muerte y las pérdidas',
-  'El poder: mandar, obedecer e influir',
-  'Deudas y tarjetas: el dinero que no es tuyo',
-  'La traición: cuando alguien rompe la confianza',
-  'Tu cuerpo y los cambios de crecer',
-  'El amor y el respeto: cómo se ve uno sano',
-  'La familia: lo bueno, lo difícil y lo que se hereda',
-  'Las creencias y la religión, con respeto',
-  'La justicia: lo justo y lo injusto en la vida real',
-  'El éxito: qué significa para ti',
-  'La soledad: estar sola sin sentirse sola',
-  'El perdón: perdonar y pedir perdón',
-  'El duelo: cuando se va alguien que quieres, también una mascota',
-  'Tu futuro: decisiones que cambian la vida'
-];
-const TEMAS_START='2026-12'; // diciembre 2026, 24 meses
-function lastSaturdayOfMonth(y,m){const d=new Date(y,m+1,0,12);while(d.getDay()!==6)d.setDate(d.getDate()-1);return fmtDate(d)}
-function temasMes(){
-  const out=[];const start=TEMAS_START.split('-').map(Number);
-  for(let i=0;i<24;i++){
-    const y=start[0]+Math.floor((start[1]-1+i)/12),m=(start[1]-1+i)%12;
-    out.push({tema:TEMAS_MES[i],mes:MONTHS_LONG[m]+' '+y,fecha:lastSaturdayOfMonth(y,m)});
-  }
-  return out;
-}
-function temasCard(){
-  const today=todayStr();const list=temasMes();
-  const current=list.find(t=>t.fecha>=today)||list[list.length-1];
-  const idx=list.indexOf(current);
-  return '<details class="card laws" data-section="temas"'+sectionOpenAttr('temas')+'><summary><span class="laws-kicker">🗓️ Ley 4 · Tema del mes</span>'+
-    '<h2>'+esc(current.tema)+'</h2>'+
-    '<span class="laws-toggle"><span class="open-txt">Hablarlo el '+esc(prettyDateLong(current.fecha))+' · ver los 24 meses ▾</span><span class="close-txt">Cerrar ▴</span></span></summary>'+
-    '<div class="laws-body"><div class="theme-now"><h3>Este mes: '+esc(current.tema)+'</h3>'+
-    '<p style="margin:0">Se habla el <strong>'+esc(prettyDateLong(current.fecha))+'</strong>, el último sábado del mes, con Pollito. Sin filtros y sin «eso lo entenderás de grande».</p></div>'+
-    '<ul class="theme-list">'+list.map((t,i)=>'<li class="'+(i===idx?'now':'')+'"><span class="law-num" style="background:#7c6bb3">'+(i+1)+'</span><span><strong>'+esc(t.tema)+'</strong><br><span class="muted small" style="text-transform:capitalize">'+esc(t.mes)+'</span></span><span class="chip yellow when">'+esc(prettyDate(t.fecha))+'</span></li>').join('')+'</ul></div></details>';
-}
 function renderGansitoHoy(){
   const today=todayStr();
   const routine=routineDue(today);
@@ -841,7 +746,7 @@ function renderGansitoHoy(){
   const pendingSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
   const tomorrowSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due===addDays(today,1));
   const upcoming=upcomingRoutine(7).slice(0,8);
-  let html=lawsCard()+temasCard()+dishesCard()+'<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
+  let html=dishesCard()+'<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
     '<div class="grow"><h2>Hoy: '+done+' de '+total+'</h2><p class="muted" style="margin:0">Rutina '+routineDoneCount+'/'+routine.length+' · Duolingo '+(duolingoDone(today)?'hecho':'pendiente')+' · Tareas de hoy '+schoolDone+'/'+schoolToday.length+'</p>'+
     '<div class="bar" style="margin-top:12px"><i style="width:'+pct+'%"></i></div></div></div></section>';
   html+=checkinCard();
@@ -1047,7 +952,7 @@ function renderMonitoreo(){
   const rd=routine.filter(r=>routineDone(today,r.id)).length;
   const check=state.checkins[today];
   const schoolPending=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
-  let html=lawsCard()+temasCard()+dishesCard()+'<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
+  let html=dishesCard()+'<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
     '<div class="grid3">'+
     '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
     '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
@@ -1094,7 +999,6 @@ function renderActividad(){
 }
 function render(){
   if(typeof document==='undefined')return;
-  captureOpenSections();
   if(!profile){renderLogin();return}
   document.getElementById('heroTitle').textContent=profile==='gansito'?'¡Hola, Gansito!':'Hola, Pollito';
   document.getElementById('heroSub').textContent=prettyDateLong(todayStr());
@@ -1351,10 +1255,6 @@ function init(){
   window.addEventListener('online',()=>syncNow(true));
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
   window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Gansito quedó en tu pantalla principal')});
-  document.addEventListener('toggle',e=>{
-    const el=e.target;
-    if(el&&el.dataset&&el.dataset.section)openSections[el.dataset.section]=!!el.open;
-  },true);
   document.addEventListener('click',e=>{
     const back=e.target.closest('[data-action="modal-back"]');
     if(back&&e.target===back){closeModal();return}
