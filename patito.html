@@ -280,6 +280,17 @@
   .compras-cab{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem}
   .compras-cab .avance{font-size:1.0625rem;font-weight:700}
   .btn-ghost:disabled{opacity:.45}
+  /* Botón "Lo pongo yo": en el otro extremo de la palomita */
+  .check-label{display:flex;align-items:center;gap:.875rem;flex:1;min-width:0;cursor:pointer;min-height:2.75rem}
+  .btn-pongo-yo{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:3.25rem;padding:.375rem .75rem;border-radius:9999px;border:2px solid #1e7a46;background:rgba(47,158,110,.12);color:#14663a;font-size:.9375rem;font-weight:800;line-height:1.15;cursor:pointer}
+  .btn-pongo-yo small{font-size:.6875rem;font-weight:600;color:#1e7a46}
+  .btn-pongo-yo:active{background:rgba(47,158,110,.25)}
+  .pasado-item{border-style:dashed;border-color:rgba(30,122,70,.55);background:rgba(47,158,110,.07);cursor:default}
+  .pasado-item .check-nombre{color:var(--dim)}
+  .pasado-nota{display:block;font-size:.875rem;color:#14663a;font-weight:600;line-height:1.3}
+  .btn-deshacer{flex:none;min-height:3.25rem;padding:.375rem .875rem;border-radius:9999px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.9375rem;font-weight:700;cursor:pointer}
+  .compras-leyenda{margin:.75rem 0 0;padding:.625rem .875rem;border-radius:var(--radius);border:1px dashed rgba(230,73,128,.45);font-size:.9375rem;line-height:1.45}
+  @media (max-width:26rem){ .check-item{gap:.625rem;padding:.75rem} .check-precio{font-size:1.0625rem} .btn-pongo-yo{padding:.375rem .5625rem;font-size:.875rem} }
   /* Maestra: tarjetas Compras y Gastos fijos */
   .maestra-card{margin-top:1.25rem}
   .maestra-h{font-family:"Caveat","Segoe Script",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
@@ -417,17 +428,51 @@ function etiquetaCompraFrecuencia(id){
     if (COMPRA_FRECUENCIAS[i].id === id) return COMPRA_FRECUENCIAS[i].etiqueta.toLowerCase();
   return id;
 }
+/* "Lo pongo yo": si Alonso pone el dinero o compra algo, ese producto
+   no sale de la quincena de Patito esta ocasión y pasa a su siguiente
+   ocasión según su tiempo. Queda anotado en compra.pasados por id:
+   { quincena, fecha, ultimaAnterior }. La hojita de esa quincena ya no
+   lo cuenta (sube el sobrante y la cadena se recalcula), la siguiente
+   ocasión vuelve a contar normal, y se puede deshacer mientras la
+   compra de esa ocasión sigue siendo la próxima. */
+function pasadoDe(x){
+  var pasados = (typeof compra !== "undefined" && compra && compra.pasados) || {};
+  var r = pasados[x.id];
+  return (r && typeof r === "object") ? r : null;
+}
 function comprasDeQuincena(numero){
-  var items = [], totalCents = 0;
+  var items = [], itemsPasados = [], totalCents = 0, totalPasadosCents = 0;
   compra.productos.forEach(function(x){
     var periodo = COMPRA_PERIODO_QUINCENAS[x.frecuencia] || 2;
     if ((numero - 1) % periodo !== 0) return;
     var veces = (x.frecuencia === "semanal") ? 2 : 1;
     var totalItem = (x.precioCents || 0) * veces;
+    var pasado = pasadoDe(x);
+    if (pasado && pasado.quincena === numero){
+      itemsPasados.push({ producto: x, veces: veces, totalCents: totalItem });
+      totalPasadosCents += totalItem;
+      return;
+    }
     items.push({ producto: x, veces: veces, totalCents: totalItem });
     totalCents += totalItem;
   });
-  return { items: items, totalCents: totalCents };
+  return { items: items, totalCents: totalCents, itemsPasados: itemsPasados, totalPasadosCents: totalPasadosCents };
+}
+/* Lo puesto por Alonso en una quincena, prorrateado como la gráfica:
+   la leche mensual de $150 cuenta $75 por quincena en el Resumen, así
+   que al ponerla él la despensa de esa quincena baja esos $75 ahí. */
+function pasadosProrrateadosCents(numero){
+  var suma = 0;
+  compra.productos.forEach(function(x){
+    var pasado = pasadoDe(x);
+    if (pasado && pasado.quincena === numero) suma += compraMensualDe(x) / 2;
+  });
+  return Math.round(suma);
+}
+function pasadosTotalCents(){
+  var suma = 0;
+  compra.productos.forEach(function(x){ if (pasadoDe(x)) suma += x.precioCents || 0; });
+  return suma;
 }
 
 /* ---------- Sobrante que pasa de quincena en quincena ----------
@@ -589,15 +634,18 @@ function renderHoja(q, hoja){
   queda += cad.entraCents;
   var lisVida = [
     { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
-    { concepto: "Compras (despensa)", detalle: comprasQ.items.length
+    { concepto: "Compras (despensa)", detalle: (comprasQ.items.length
         ? "lo que toca esta quincena · " + comprasQ.items.length + (comprasQ.items.length === 1 ? " producto" : " productos")
-        : "nada toca comprar esta quincena",
+        : "nada toca comprar esta quincena") +
+        (comprasQ.itemsPasados.length
+          ? " · " + dinero(comprasQ.totalPasadosCents) + " lo pone Alonso y no sale de esta quincena"
+          : ""),
       apartado: comprasQ.totalCents }
   ].map(renglonHtml).join("");
   var sobra = queda;
 
   var desgloseHtml = "";
-  if (comprasQ.items.length){
+  if (comprasQ.items.length || comprasQ.itemsPasados.length){
     var filas = comprasQ.items.map(function(it){
       var x = it.producto;
       var detalleProd = etiquetaCompraFrecuencia(x.frecuencia) +
@@ -607,10 +655,16 @@ function renderHoja(q, hoja){
         '<small>' + esc(detalleProd) + '</small></span>' +
         '<span class="precio-prod">' + dinero(it.totalCents) + '</span></li>';
     }).join("");
+    var filasPasadas = comprasQ.itemsPasados.map(function(it){
+      var x = it.producto;
+      return '<li><span class="prod">' + esc(x.nombre || "Producto") +
+        '<small>lo pone Alonso esta vez · no sale de esta quincena · vuelve a contar la próxima ocasión</small></span>' +
+        '<span class="precio-prod" style="color:#14663a">−' + dinero(it.totalCents) + '</span></li>';
+    }).join("");
     desgloseHtml =
       '<details class="desglose-compras">' +
         '<summary>Qué toca comprar esta quincena (' + comprasQ.items.length + (comprasQ.items.length === 1 ? ' producto' : ' productos') + ' · ' + dinero(comprasQ.totalCents) + ')</summary>' +
-        '<ul class="desglose">' + filas + '</ul>' +
+        '<ul class="desglose">' + filas + filasPasadas + '</ul>' +
       '</details>';
   }
 
@@ -659,7 +713,7 @@ function renderHoja(q, hoja){
         '<div class="final-row"><span class="lbl">' + (sobra >= 0 ? "Te sobra:" : "Te falta:") + '</span>' +
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
         pasarHtml +
-        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas.</p>' +
+        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas. Lo que Alonso ponga con el botón “Lo pongo yo” en Compras no sale de esta quincena y vuelve a contar en su próxima ocasión.</p>' +
       '</article>' +
     '</div>';
   document.getElementById("btn-volver").addEventListener("click", function(){ abierta = null; render(); });
@@ -1456,17 +1510,22 @@ function renderResumen(){
   var cadena = calcularCadenaSobrantes();
   var enCurso = numeroQuincenaEnCurso();
   var proxima = Math.min(24, enCurso + 1);
+  /* Lo que Alonso ponga ("Lo pongo yo") baja la despensa de esa
+     quincena en la gráfica y el total anual, al momento. */
+  var despensaCurso = Math.max(0, despensaQ - pasadosProrrateadosCents(enCurso));
+  var despensaProxima = Math.max(0, despensaQ - pasadosProrrateadosCents(proxima));
+  var despensaAnual = Math.max(0, despensaQ * 24 - pasadosTotalCents());
   var qCurso = QUINCENAS[enCurso - 1];
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Resumen</h1>' +
     '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
     bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ, cadena[enCurso - 1].entraCents) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaCurso, cadena[enCurso - 1].entraCents) +
     bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ, cadena[proxima - 1].entraCents) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaProxima, cadena[proxima - 1].entraCents) +
     bloqueGrafica("Anual", "Las 24 quincenas de 2027 · comida y despensa anuales estimadas: las de una quincena × 24",
-      config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaQ * 24) +
+      config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaAnual) +
     '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
 }
@@ -1562,6 +1621,7 @@ var compra = (function(){
   return nueva;
 })();
 if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
+if (!compra.pasados || typeof compra.pasados !== "object") compra.pasados = {};
 if (compra.diaTipo !== "primerDomingo") compra.diaTipo = "dia5";
 if (!Array.isArray(compra.comprasHechas)) compra.comprasHechas = [];
 if (typeof compra.fechaLista !== "string") compra.fechaLista = null;
@@ -1703,6 +1763,33 @@ function siguienteCompraDeProducto(x){
   }
   return proximaFechaCompra();
 }
+/* Pasado activo: Alonso lo puso para la compra que sigue; cuando llega
+   su siguiente ocasión vuelve a tocar normal en la lista. */
+function pasadoActivo(x, fechaCompra){
+  var pasado = pasadoDe(x);
+  return !!pasado && pasado.fecha === fechaISO(fechaCompra);
+}
+function pasarProducto(x, fechaCompra){
+  if (!compra.pasados || typeof compra.pasados !== "object") compra.pasados = {};
+  compra.pasados[x.id] = {
+    quincena: numeroQuincenaEnCurso(),
+    fecha: fechaISO(fechaCompra),
+    ultimaAnterior: x.ultimaCompra || null
+  };
+  /* Como si ya se hubiera comprado en esa fecha: su cuenta reinicia y
+     vuelve a tocar en su siguiente ocasión según su tiempo. */
+  x.ultimaCompra = fechaISO(fechaCompra);
+  delete compra.marcados[x.id];
+  guardarCompra();
+}
+function deshacerPasado(x){
+  var pasado = pasadoDe(x);
+  if (!pasado) return;
+  if (pasado.ultimaAnterior) x.ultimaCompra = pasado.ultimaAnterior;
+  else delete x.ultimaCompra;
+  delete compra.pasados[x.id];
+  guardarCompra();
+}
 /* Cierra una compra: lo palomeado reinicia su cuenta desde esa fecha;
    lo no palomeado sigue tocando en la siguiente, sin atraso ni castigo. */
 function cerrarCompra(fecha){
@@ -1800,6 +1887,9 @@ function compraEditorHtml(){
         '</div>' +
         '<p class="compra-equiv" data-compra-equiv="' + x.id + '">' + equivCompraHtml(x) + '</p>' +
         '<p class="compra-equiv">Toca en la compra del <b data-compra-siguiente="' + x.id + '">' + fechaLarga(siguienteCompraDeProducto(x)) + '</b></p>' +
+        (pasadoActivo(x, proximaFechaCompra())
+          ? '<p class="compra-equiv" style="color:#14663a;font-weight:700">Lo pone Alonso esta vez: no se cuenta en la quincena ' + pasadoDe(x).quincena + ' y vuelve a contar en la compra del ' + fechaLarga(siguienteCompraDeProducto(x)) + '.</p>'
+          : '') +
         borrar +
       '</li>';
     }).join("") : '<li class="card" style="border-style:dashed;text-align:center"><span class="small dim">Sin productos en esta categoría todavía.</span></li>';
@@ -1917,14 +2007,18 @@ function renderCompras(){
     compra.fechaLista = fechaISO(fecha);
     guardarCompra();
   }
-  var tocan = compra.productos.filter(function(x){ return tocaEnCompra(x, fecha); });
+  var pasados = compra.productos.filter(function(x){ return pasadoActivo(x, fecha); });
+  var tocan = compra.productos.filter(function(x){
+    return tocaEnCompra(x, fecha) && !pasadoActivo(x, fecha);
+  });
   var total = tocan.length;
   var marcados = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
-  var totalCents = 0, marcadosCents = 0;
+  var totalCents = 0, marcadosCents = 0, pasadosCents = 0;
   tocan.forEach(function(x){
     totalCents += x.precioCents || 0;
     if (compra.marcados[x.id]) marcadosCents += x.precioCents || 0;
   });
+  pasados.forEach(function(x){ pasadosCents += x.precioCents || 0; });
   var secciones = COMPRA_CATEGORIAS.map(function(cat){
     var items = tocan.filter(function(x){ return x.categoria === cat.id; });
     if (!items.length) return "";
@@ -1932,12 +2026,15 @@ function renderCompras(){
     items.forEach(function(x){ subtotalCat += x.precioCents || 0; });
     var filas = items.map(function(x){
       var hecho = !!compra.marcados[x.id];
-      return '<li><label class="check-item' + (hecho ? " hecho" : "") + '">' +
+      return '<li><div class="check-item' + (hecho ? " hecho" : "") + '">' +
+        '<label class="check-label">' +
         '<input type="checkbox" data-check-id="' + x.id + '"' + (hecho ? " checked" : "") +
-          ' aria-label="Marcar ' + esc(x.nombre || "producto") + ' como ya comprado, cuesta ' + dinero(x.precioCents || 0) + '">' +
+          ' aria-label="Marcar ' + esc(x.nombre || "producto") + ' como ya comprado con dinero de la quincena, cuesta ' + dinero(x.precioCents || 0) + '">' +
         '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
         (x.presentacion ? '<span class="check-pres">' + esc(x.presentacion) + '</span>' : '') +
-        '</span><span class="check-precio">' + dinero(x.precioCents || 0) + '</span></label></li>';
+        '</span></label><span class="check-precio">' + dinero(x.precioCents || 0) + '</span>' +
+        '<button type="button" class="btn-pongo-yo" data-pasar-id="' + x.id + '" aria-label="Lo pongo yo: ' + esc(x.nombre || "producto") + ' no sale de la quincena y pasa a la próxima vez">Lo pongo yo<small>pasa a la próxima vez</small></button>' +
+        '</div></li>';
     }).join("");
     return '<section aria-label="' + esc(cat.nombre) + '">' +
       '<div class="cat-cab"><h2>' + esc(cat.nombre) + '</h2>' +
@@ -1946,22 +2043,42 @@ function renderCompras(){
       '<ul class="check-lista">' + filas + '</ul>' +
     '</section>';
   }).join("");
+  var seccionPasados = pasados.length ?
+    '<section aria-label="Lo pongo yo esta vez">' +
+      '<div class="cat-cab"><h2>Lo pongo yo esta vez</h2>' +
+      '<span class="subtotal"><span>no sale de la quincena</span>' + dinero(pasadosCents) + '</span></div>' +
+      '<p class="small dim" style="margin:0">Esto ya quedó cubierto por Alonso: no se cuenta en esta quincena y vuelve a contar en su próxima ocasión.</p>' +
+      '<ul class="check-lista">' + pasados.map(function(x){
+        return '<li><div class="check-item pasado-item">' +
+          '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
+          '<span class="pasado-nota">Vuelve en la compra del ' + fechaLarga(siguienteCompraDeProducto(x)) + '</span></span>' +
+          '<span class="check-precio" style="color:#14663a">−' + dinero(x.precioCents || 0) + '</span>' +
+          '<button type="button" class="btn-deshacer" data-deshacer-pasado="' + x.id + '" aria-label="Deshacer: que ' + esc(x.nombre || "producto") + ' sí se cuente en esta quincena">Deshacer</button>' +
+          '</div></li>';
+      }).join("") + '</ul>' +
+    '</section>' : "";
 
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Compras</h1>' +
     '<p class="siguiente-compra">Siguiente compra: ' + fechaLarga(fecha) + '</p>' +
-    '<p style="margin:.25rem 0 0">Esto es lo que toca comprar esa vez, según el tiempo de cada cosa, con su precio. Palomea cada producto cuando ya lo tengas; los precios y los tiempos se cambian solo en <strong>Maestra</strong>, en la tarjeta <strong>Compras</strong>, y aquí se actualizan solos.</p>' +
-    (total ?
+    '<p style="margin:.25rem 0 0">Esto es lo que toca comprar esa vez, según el tiempo de cada cosa, con su precio. Los precios y los tiempos se cambian solo en <strong>Maestra</strong>, en la tarjeta <strong>Compras</strong>, y aquí se actualizan solos.</p>' +
+    '<p class="compras-leyenda"><strong>Palomita ✓</strong> = ya se compró con dinero de la quincena, sigue contando. ' +
+    '<strong style="color:#14663a">Lo pongo yo</strong> = lo pone Alonso, no sale de la quincena y pasa a la próxima vez; la proyección y la gráfica se actualizan solas.</p>' +
+    ((total || pasados.length) ?
       '<section class="card compras-total-card" aria-label="Total de esta compra">' +
-        '<p class="etq">Total de esta compra</p>' +
+        '<p class="etq">Total de esta compra (sale de la quincena)</p>' +
         '<p class="total" id="compras-total">' + dinero(totalCents) + '</p>' +
-        '<p class="detalle-total">Ya palomeado: <b id="compras-palomeado">' + dinero(marcadosCents) + '</b> · Falta: <b id="compras-falta">' + dinero(totalCents - marcadosCents) + '</b></p>' +
+        '<p class="detalle-total">Ya palomeado: <b id="compras-palomeado">' + dinero(marcadosCents) + '</b>' +
+        (pasados.length ? ' · Lo pongo yo: <b style="color:#14663a">' + dinero(pasadosCents) + '</b>' : '') +
+        ' · Falta: <b id="compras-falta">' + dinero(totalCents - marcadosCents) + '</b></p>' +
       '</section>' +
-      '<div class="compras-cab"><span class="avance" id="compras-avance">' + marcados + ' de ' + total + ' comprados</span>' +
+      '<div class="compras-cab"><span class="avance" id="compras-avance">' + marcados + ' de ' + total + ' comprados' +
+      (pasados.length ? ' · ' + pasados.length + ' puesto' + (pasados.length === 1 ? '' : 's') + ' por mí' : '') + '</span>' +
       '<button type="button" class="btn-ghost" id="desmarcar-todo"' + (marcados ? "" : " disabled") + '>Desmarcar todo</button></div>' +
       secciones +
+      seccionPasados +
       '<button type="button" class="btn-primary" id="ya-se-hizo" style="margin-top:1.5rem"' + (marcados ? "" : " disabled") + '>Ya se hizo esta compra</button>' +
-      '<p class="small dim" style="margin:.5rem 0 0;text-align:center">Al tocarlo, lo palomeado reinicia su cuenta y la lista pasa a la siguiente compra. Lo que no palomees sigue apareciendo en la siguiente, sin atraso.</p>'
+      '<p class="small dim" style="margin:.5rem 0 0;text-align:center">Al tocarlo, lo palomeado reinicia su cuenta y la lista pasa a la siguiente compra. Lo que no palomees sigue apareciendo en la siguiente, sin atraso. Lo que pongas tú ya reinició su cuenta y vuelve en su próxima ocasión.</p>'
     :
       '<div class="card" style="margin-top:1.25rem;border-style:dashed;text-align:center"><p style="margin:0;font-size:1.125rem;font-weight:700">Nada toca en esta compra</p>' +
       '<p class="small dim" style="margin:.375rem 0 0">Todo está surtido por ahora. Cuando algo vuelva a tocar según su tiempo, aparecerá aquí solo.</p></div>'
@@ -1977,7 +2094,8 @@ function renderCompras(){
       if (item) item.classList.toggle("hecho", el.checked);
       var n = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
       var avance = document.getElementById("compras-avance");
-      if (avance) avance.textContent = n + " de " + total + " comprados";
+      if (avance) avance.textContent = n + " de " + total + " comprados" +
+        (pasados.length ? " · " + pasados.length + " puesto" + (pasados.length === 1 ? "" : "s") + " por mí" : "");
       var sumaMarcados = 0;
       tocan.forEach(function(x){ if (compra.marcados[x.id]) sumaMarcados += x.precioCents || 0; });
       var palomeado = document.getElementById("compras-palomeado");
@@ -1988,6 +2106,28 @@ function renderCompras(){
       if (btn) btn.disabled = !n;
       var yaBtn = document.getElementById("ya-se-hizo");
       if (yaBtn) yaBtn.disabled = !n;
+    });
+  });
+  app.querySelectorAll("[data-pasar-id]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-pasar-id"));
+      var x = compra.productos.filter(function(y){ return y.id === id; })[0];
+      if (!x) return;
+      pasarProducto(x, fecha);
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+  });
+  app.querySelectorAll("[data-deshacer-pasado]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-deshacer-pasado"));
+      var x = compra.productos.filter(function(y){ return y.id === id; })[0];
+      if (!x) return;
+      deshacerPasado(x);
+      var y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
     });
   });
   var desmarcar = document.getElementById("desmarcar-todo");
@@ -2089,6 +2229,7 @@ function patitoAplicarSeccion(nombre, datos){
   } else {
     compra = datos;
     if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
+    if (!compra.pasados || typeof compra.pasados !== "object") compra.pasados = {};
     if (!Array.isArray(compra.comprasHechas)) compra.comprasHechas = [];
     nextCompraId = 1;
     (compra.productos || []).forEach(function(x){ if (x.id >= nextCompraId) nextCompraId = x.id + 1; });
