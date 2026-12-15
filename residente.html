@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Residente Digital · Limitless</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,550&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4efe4;--card:#fbf8f1;--ink:#2a2520;--ink-soft:#5a5247;--line:#ddd3bf;--clay:#b5603a;--clay-soft:rgba(181,96,58,.12);--ok:#4e9a52;--bad:#b54434;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:650;line-height:1.12}
+h1 em,h2 em{font-style:italic;color:var(--clay)}
+a{color:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:1.1rem 1rem 5.5rem}
+.back{display:inline-flex;gap:.35rem;align-items:center;text-decoration:none;font-weight:700;font-size:.86rem;color:var(--ink-soft);margin-bottom:1rem}
+.kicker{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
+header.top{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.1rem}
+header.top h1{font-size:clamp(2rem,5vw,3.2rem)}
+.sub{color:var(--ink-soft);max-width:46rem}
+.status{display:inline-flex;align-items:center;gap:.45rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.42rem .8rem;font-size:.84rem;font-weight:700}
+.dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--ink-soft)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.wait{background:var(--clay)}
+.layout{display:grid;gap:1rem}
+nav.tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .1rem .6rem;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.tab.active{background:var(--clay);border-color:var(--clay);color:#fbf8f1}
+.board{display:grid;gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem}
+.card h2{font-size:1.35rem;margin-bottom:.35rem}
+.muted{color:var(--ink-soft);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.85rem}
+.stat .n{font-family:"Fraunces",serif;font-size:1.55rem;font-weight:650}
+.stat .l{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.8rem 0}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:.58rem 1rem;font:inherit;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#fbf8f1}
+.btn.danger{color:var(--bad)}
+.btn:active{transform:translateY(1px)}
+.search{flex:1 1 180px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.58rem 1rem;font:inherit;color:var(--ink)}
+.items{display:grid;gap:.75rem}
+.item{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:.85rem}
+.item-head{display:flex;gap:.7rem;align-items:flex-start;justify-content:space-between}
+.item-title{font-weight:800;font-size:1.02rem;overflow-wrap:anywhere}
+.fields{display:grid;gap:.28rem;margin-top:.55rem}
+.field{display:flex;gap:.6rem;justify-content:space-between;border-top:1px dashed var(--line);padding-top:.28rem;font-size:.92rem}
+.field b{color:var(--ink-soft);font-weight:700;text-transform:capitalize}
+.field span{text-align:right;overflow-wrap:anywhere;white-space:pre-wrap}
+.item-actions{display:flex;gap:.45rem;flex:0 0 auto}
+.small{padding:.35rem .7rem;font-size:.84rem}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:1rem;color:var(--ink-soft);text-align:center}
+form.grid{display:grid;gap:.75rem}
+label{display:grid;gap:.3rem;font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:.65rem .8rem;font:inherit;color:var(--ink);text-transform:none;letter-spacing:0}
+textarea{min-height:5rem;resize:vertical}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:0;width:min(680px,calc(100vw - 2rem));max-height:calc(100vh - 2rem)}
+dialog::backdrop{background:rgba(42,37,32,.45)}
+.dlg-body{padding:1.1rem;overflow:auto;max-height:calc(100vh - 2rem)}
+.dlg-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+.login{max-width:520px;margin:6vh auto}
+.login .card{padding:1.4rem}
+.login h1{font-size:2.4rem;margin:.3rem 0}
+.stack{display:grid;gap:.8rem;margin-top:1rem}
+.or{text-align:center;color:var(--ink-soft);font-size:.85rem;font-weight:700}
+.error{background:rgba(181,68,52,.1);border:1px solid rgba(181,68,52,.35);color:var(--bad);border-radius:12px;padding:.75rem .9rem;font-weight:700}
+.notice{background:var(--clay-soft);border:1px solid rgba(181,96,58,.35);border-radius:12px;padding:.75rem .9rem}
+pre.tree{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.82rem;max-height:70vh;overflow:auto}
+.hidden{display:none!important}
+footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
+@media(min-width:768px){
+  .wrap{padding:1.4rem 1.4rem 4rem}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .items{grid-template-columns:repeat(2,1fr)}
+  form.grid{grid-template-columns:repeat(2,1fr)}
+  form.grid .wide{grid-column:1/-1}
+}
+@media(min-width:1100px){
+  .layout{grid-template-columns:230px 1fr;align-items:start}
+  nav.tabs{position:sticky;top:1rem;flex-direction:column;overflow:visible;padding:0}
+  .tab{text-align:left;border-radius:12px}
+  .items{grid-template-columns:repeat(3,1fr)}
+  .board.cols{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1600px){body{font-size:18px}.wrap{max-width:1700px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="negocios.html">‹ Negocios · Limitless Systems</a>
+
+  <section id="loginView" class="login hidden">
+    <div class="card">
+      <div class="kicker">Control de obra</div>
+      <h1>Residente <em>Digital</em></h1>
+      <p class="sub">Tu app de antes, de vuelta en Limitless. Inicia sesión con la misma cuenta de Google que usabas para que aparezcan tus datos guardados: clientes, costos, materiales, asistencia, adelantos y todo lo demás que haya en tu documento.</p>
+      <div class="stack">
+        <button class="btn primary" id="googleBtn" type="button">Entrar con Google</button>
+        <div class="or">o con correo y contraseña</div>
+        <form id="emailForm" class="stack" style="margin-top:0">
+          <label>Correo<input type="email" id="email" autocomplete="email" required></label>
+          <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+        <div id="loginError" class="error hidden"></div>
+        <p class="muted">Tus datos viven en tu Firebase (proyecto Residente Digital, documento app/estado). Sin sesión, Firebase no deja leerlos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <header class="top">
+      <div>
+        <div class="kicker">Control de obra · Negocios</div>
+        <h1>Residente <em>Digital</em></h1>
+        <p class="sub">Clientes y obras, costos, materiales, asistencia y adelantos. Todo lo que estaba guardado en tu documento, completo, con sus subcarpetas.</p>
+      </div>
+      <div style="display:grid;gap:.5rem;justify-items:end">
+        <span class="status"><span class="dot wait" id="syncDot"></span><span id="syncText">Conectando…</span></span>
+        <button class="btn small" id="logoutBtn" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+    <div class="layout">
+      <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+      <main id="main"></main>
+    </div>
+    <footer>Datos en tu Firebase · Residente Digital · app/estado. Al guardar se conserva el documento completo, incluidos los campos que esta pantalla no edita.</footer>
+  </section>
+</div>
+
+<dialog id="editor">
+  <div class="dlg-body">
+    <h2 id="editorTitle">Editar</h2>
+    <p class="muted" id="editorHint"></p>
+    <form id="editorForm" class="grid" style="margin-top:1rem"></form>
+    <div class="dlg-actions">
+      <button class="btn" id="cancelEdit" type="button">Cancelar</button>
+      <button class="btn primary" id="saveEdit" type="button">Guardar</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDpHG8pVfHSEHqCc8Z5Ohqonyi2xTmhHB0",
+  authDomain: "residente-digital-29a57.firebaseapp.com",
+  projectId: "residente-digital-29a57",
+  storageBucket: "residente-digital-29a57.firebasestorage.app",
+  messagingSenderId: "1062748233910",
+  appId: "1:1062748233910:web:eb0b0357e4b02d659e8617"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const docRef = doc(db, "app", "estado");
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Number(n || 0).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const titleCase = s => String(s).replace(/[_-]+/g," ").replace(/\b\w/g, c => c.toUpperCase());
+
+// Secciones conocidas del control de obra. Si el documento trae otras llaves,
+// se agregan solas como secciones: nada de lo guardado queda fuera.
+const KNOWN = [
+  {key:"clientes", label:"Clientes / Obras", fields:["nombre","obra","direccion","telefono","presupuesto","estado","notas"]},
+  {key:"costos", label:"Costos", fields:["fecha","concepto","categoria","monto","obra","notas"]},
+  {key:"materiales", label:"Materiales", fields:["fecha","material","cantidad","unidad","costoUnitario","total","proveedor","obra","notas"]},
+  {key:"asistencia", label:"Asistencia", fields:["fecha","trabajador","entrada","salida","horas","pagoDia","notas"]},
+  {key:"adelantos", label:"Adelantos", fields:["fecha","persona","concepto","monto","notas"]},
+  {key:"empresa", label:"Empresa", fields:["nombre","contacto","direccion","telefono","logo"]}
+];
+const MONEY_KEYS = ["monto","total","costo","precio","importe","presupuesto","pago","pagodia","saldo","cantidadtotal"];
+
+let user = null;
+let fullDoc = {};       // documento completo tal como vive en Firestore
+let state = {};         // fullDoc.state completo, con todas sus llaves y subcarpetas
+let activeTab = "resumen";
+let searchText = "";
+let unsub = null;
+let saving = false;
+
+function setSync(kind, text){
+  $("#syncDot").className = "dot " + kind;
+  $("#syncText").textContent = text;
+}
+function showLoginError(msg){
+  const e = $("#loginError"); e.textContent = msg; e.classList.remove("hidden");
+}
+
+$("#googleBtn").addEventListener("click", async () => {
+  $("#loginError").classList.add("hidden");
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(err){ showLoginError("No se pudo entrar con Google: " + friendlyAuthError(err)); }
+});
+$("#emailForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("#loginError").classList.add("hidden");
+  try { await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#password").value); }
+  catch(err){ showLoginError("No se pudo entrar: " + friendlyAuthError(err)); }
+});
+$("#logoutBtn").addEventListener("click", () => signOut(auth));
+function friendlyAuthError(err){
+  const c = err && err.code || "";
+  if(c.includes("popup-closed")) return "cerraste la ventana de Google antes de terminar.";
+  if(c.includes("unauthorized-domain")) return "este dominio no está autorizado en Firebase Authentication. Hay que agregar villarrealaaav-svg.github.io en Authentication → Configuración → Dominios autorizados.";
+  if(c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "correo o contraseña no coinciden con la cuenta registrada.";
+  if(c.includes("operation-not-allowed")) return "ese método de acceso no está activado en Firebase Authentication.";
+  return (err && err.message) || "error desconocido.";
+}
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  if(unsub){ unsub(); unsub = null; }
+  if(!u){
+    $("#loginView").classList.remove("hidden");
+    $("#appView").classList.add("hidden");
+    return;
+  }
+  $("#loginView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  setSync("wait", "Leyendo tu documento completo…");
+  unsub = onSnapshot(docRef, snap => {
+    if(saving) return;
+    if(snap.exists()){
+      fullDoc = snap.data() || {};
+      state = isObj(fullDoc.state) ? fullDoc.state : {};
+      setSync("ok", "Datos cargados · " + (user.email || ""));
+    } else {
+      fullDoc = {}; state = {};
+      setSync("wait", "Documento vacío: se crea al guardar");
+    }
+    render();
+  }, err => {
+    setSync("bad", "Sin permiso para leer");
+    $("#main").innerHTML = `<div class="card"><h2>No pude leer tus datos</h2>
+      <p class="muted">Entraste como ${esc(user.email || "")}, pero las reglas de Firestore no dejaron leer el documento app/estado (${esc(err.code || err.message)}).</p>
+      <p class="muted" style="margin-top:.6rem">Lo más probable: la app vieja entraba con otra cuenta. Cierra sesión y entra con la cuenta de siempre, o ajusta las reglas de Firestore para permitir a tu correo leer y escribir app/estado.</p></div>`;
+    $("#tabs").innerHTML = "";
+  });
+});
+
+// ---------- estructura dinámica: todas las llaves reales del state ----------
+function sections(){
+  const list = [{key:"resumen", label:"Resumen", type:"resumen"}];
+  const seen = new Set(["resumen"]);
+  for(const k of KNOWN){
+    list.push({...k, type: Array.isArray(state[k.key]) ? "list" : (isObj(state[k.key]) ? "object" : (k.key==="empresa" ? "object" : "list"))});
+    seen.add(k.key);
+  }
+  for(const key of Object.keys(state)){
+    if(seen.has(key) || key === "appName") continue;
+    const v = state[key];
+    list.push({key, label:titleCase(key), type: Array.isArray(v) ? "list" : (isObj(v) ? "object" : "scalar"), fields:[]});
+    seen.add(key);
+  }
+  list.push({key:"__todo", label:"Todo el documento", type:"tree"});
+  return list;
+}
+function itemsOf(key){
+  const v = state[key];
+  if(Array.isArray(v)) return v;
+  if(isObj(v)) return Object.entries(v).map(([id, val]) => isObj(val) ? {__id:id, ...val} : {__id:id, valor:val});
+  return [];
+}
+function itemTitle(item, fallback){
+  if(!isObj(item)) return String(item ?? fallback);
+  for(const k of ["nombre","obra","concepto","material","trabajador","persona","cliente","titulo","descripcion","fecha","__id"])
+    if(item[k] !== undefined && item[k] !== "") return String(item[k]);
+  return fallback;
+}
+function numericTotal(items){
+  let total = 0, found = false;
+  for(const it of items){
+    if(!isObj(it)) continue;
+    for(const [k,v] of Object.entries(it)){
+      if(MONEY_KEYS.includes(k.toLowerCase().replace(/[^a-z]/g,"")) && isFinite(Number(v)) && v !== ""){
+        total += Number(v); found = true; break;
+      }
+    }
+  }
+  return found ? total : null;
+}
+function scalarFields(item){
+  if(!isObj(item)) return [["valor", item]];
+  return Object.entries(item).filter(([k]) => k !== "__id");
+}
+function fieldValueHtml(v){
+  if(Array.isArray(v)) return esc(v.length + " registro(s) en subcarpeta");
+  if(isObj(v)) return esc(Object.keys(v).length + " campo(s) en subcarpeta");
+  if(v === true) return "Sí"; if(v === false) return "No";
+  return esc(v === "" || v == null ? "—" : v);
+}
+
+function render(){
+  const secs = sections();
+  if(!secs.some(s => s.key === activeTab)) activeTab = "resumen";
+  $("#tabs").innerHTML = secs.map(s =>
+    `<button class="tab ${s.key===activeTab?"active":""}" data-tab="${esc(s.key)}" type="button">${esc(s.label)}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    activeTab = b.dataset.tab; searchText = ""; render();
+  }));
+  const sec = secs.find(s => s.key === activeTab);
+  if(sec.type === "resumen") renderResumen(secs);
+  else if(sec.type === "tree") renderTree();
+  else if(sec.type === "object") renderObject(sec);
+  else if(sec.type === "scalar") renderScalar(sec);
+  else renderList(sec);
+}
+
+function renderResumen(secs){
+  const cards = secs.filter(s => !["resumen","__todo"].includes(s.key)).map(s => {
+    let n = "—", l = s.label;
+    if(s.type === "list"){ const items = itemsOf(s.key); const t = numericTotal(items);
+      n = items.length; if(t !== null) l += " · " + money(t); }
+    else if(s.type === "object"){ n = Object.keys(isObj(state[s.key]) ? state[s.key] : {}).length; l += " campos"; }
+    else { n = state[s.key] === "" || state[s.key] == null ? "—" : String(state[s.key]).slice(0,18); }
+    return `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`;
+  }).join("");
+  const costos = numericTotal(itemsOf("costos"));
+  const materiales = numericTotal(itemsOf("materiales"));
+  const adelantos = numericTotal(itemsOf("adelantos"));
+  $("#main").innerHTML = `
+    <div class="board cols">
+      <div class="card"><h2>Resumen de <em>obra</em></h2>
+        <p class="muted">Todo lo que trae tu documento guardado, sección por sección. Toca una pestaña para ver y editar cada parte.</p>
+        <div class="stats" style="margin-top:1rem">${cards || '<div class="empty">Documento sin secciones todavía.</div>'}</div>
+      </div>
+      <div class="card"><h2>Dinero <em>registrado</em></h2>
+        <div class="fields">
+          <div class="field"><b>Costos</b><span>${costos===null?"sin registros":money(costos)}</span></div>
+          <div class="field"><b>Materiales</b><span>${materiales===null?"sin registros":money(materiales)}</span></div>
+          <div class="field"><b>Adelantos</b><span>${adelantos===null?"sin registros":money(adelantos)}</span></div>
+        </div>
+        <p class="muted" style="margin-top:.8rem">Si tu documento trae más secciones abajo o en subcarpetas, aparecen solas en las pestañas y en “Todo el documento”.</p>
+      </div>
+    </div>`;
+}
+
+function renderList(sec){
+  const all = itemsOf(sec.key);
+  const q = searchText.trim().toLowerCase();
+  const items = q ? all.filter(it => JSON.stringify(it).toLowerCase().includes(q)) : all;
+  const total = numericTotal(all);
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>${esc(sec.label)}</h2>
+      <p class="muted">${all.length} registro(s)${total!==null ? " · total " + money(total) : ""}</p>
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Buscar en ${esc(sec.label.toLowerCase())}…" value="${esc(searchText)}">
+        <button class="btn primary" id="addBtn" type="button">+ Agregar</button>
+      </div>
+      <div class="items">
+        ${items.length ? items.map(it => itemHtml(sec, it, all.indexOf(it))).join("") : '<div class="empty">Sin registros todavía. Agrega el primero con el botón.</div>'}
+      </div>
+    </div>`;
+  $("#search").addEventListener("input", e => { searchText = e.target.value; const pos = e.target.selectionStart; renderList(sec); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); });
+  $("#addBtn").addEventListener("click", () => openEditor(sec, null));
+  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEditor(sec, Number(b.dataset.edit))));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => deleteItem(sec, Number(b.dataset.del))));
+}
+function itemHtml(sec, item, idx){
+  const fields = scalarFields(item);
+  return `<article class="item">
+    <div class="item-head">
+      <div class="item-title">${esc(itemTitle(item, sec.label + " " + (idx+1)))}</div>
+      <div class="item-actions">
+        <button class="btn small" data-edit="${idx}" type="button">Editar</button>
+        <button class="btn small danger" data-del="${idx}" type="button">Borrar</button>
+      </div>
+    </div>
+    <div class="fields">${fields.map(([k,v]) => `<div class="field"><b>${esc(titleCase(k))}</b><span>${fieldValueHtml(v)}</span></div>`).join("")}</div>
+  </article>`;
+}
+
+function renderObject(sec){
+  const obj = isObj(state[sec.key]) ? state[sec.key] : {};
+  $("#main").innerHTML = `
+    <div class="card"><h2>${esc(sec.label)}</h2>
+      <p class="muted">Datos guardados de esta sección, con sus subcarpetas.</p>
+      <div class="fields" style="margin-top:.8rem">
+        ${Object.entries(obj).length ? Object.entries(obj).map(([k,v]) => `<div class="field"><b>${esc(titleCase(k))}</b><span>${fieldValueHtml(v)}</span></div>`).join("") : '<div class="empty">Sin datos todavía.</div>'}
+      </div>
+      <div class="toolbar"><span></span><button class="btn primary" id="editObj" type="button">Editar ${esc(sec.label.toLowerCase())}</button></div>
+    </div>`;
+  $("#editObj").addEventListener("click", () => openObjectEditor(sec));
+}
+function renderScalar(sec){
+  $("#main").innerHTML = `<div class="card"><h2>${esc(sec.label)}</h2>
+    <p class="muted" style="margin:.6rem 0">${esc(state[sec.key] ?? "—")}</p>
+    <button class="btn primary" id="editScalar" type="button">Editar</button></div>`;
+  $("#editScalar").addEventListener("click", () => openScalarEditor(sec));
+}
+function renderTree(){
+  $("#main").innerHTML = `<div class="card"><h2>Todo el <em>documento</em></h2>
+    <p class="muted">El state completo tal como vive en Firestore, con todo lo de abajo y cada subcarpeta. Solo lectura aquí; se edita desde cada sección y al guardar no se pierde nada.</p>
+    <pre class="tree" style="margin-top:1rem">${esc(JSON.stringify(state, null, 2))}</pre></div>`;
+}
+
+// ---------- editor genérico, conserva campos no editados ----------
+let editorCtx = null;
+function fieldInput(name, value){
+  const isNum = typeof value === "number" || /monto|total|costo|precio|importe|presupuesto|pago|cantidad|horas/i.test(name);
+  const isDate = /fecha/i.test(name);
+  const long = /nota|descripcion|direccion/i.test(name) || (typeof value === "string" && value.length > 60);
+  const type = isDate ? "date" : (isNum ? "number" : "text");
+  const step = isNum ? ' step="any" inputmode="decimal"' : "";
+  const val = value == null ? "" : String(value);
+  const input = long
+    ? `<textarea name="${esc(name)}">${esc(val)}</textarea>`
+    : `<input name="${esc(name)}" type="${type}"${step} value="${esc(val)}">`;
+  return `<label class="${long?"wide":""}">${esc(titleCase(name))}${input}</label>`;
+}
+function collectForm(form, template){
+  const out = {};
+  for(const [k, old] of Object.entries(template)){
+    const el = form.elements.namedItem(k);
+    if(!el){ out[k] = old; continue; }
+    let v = el.value;
+    if(typeof old === "number" || el.type === "number") v = v === "" ? "" : Number(v);
+    out[k] = v;
+  }
+  return out;
+}
+function openDialog(title, hint, fieldsHtml, onSave){
+  $("#editorTitle").textContent = title;
+  $("#editorHint").textContent = hint || "";
+  $("#editorForm").innerHTML = fieldsHtml;
+  editorCtx = onSave;
+  $("#editor").showModal();
+}
+$("#cancelEdit").addEventListener("click", () => $("#editor").close());
+$("#saveEdit").addEventListener("click", async () => {
+  if(!editorCtx) return;
+  const ok = await editorCtx($("#editorForm"));
+  if(ok) $("#editor").close();
+});
+
+function templateFor(sec, item){
+  const base = {};
+  const keys = new Set(sec.fields || []);
+  if(isObj(item)) Object.keys(item).filter(k => k !== "__id").forEach(k => keys.add(k));
+  if(!keys.size) ["fecha","concepto","monto","notas"].forEach(k => keys.add(k));
+  for(const k of keys){
+    const v = isObj(item) ? item[k] : undefined;
+    if(isObj(v) || Array.isArray(v)) continue; // subcarpetas: se conservan, no se editan aquí
+    base[k] = v === undefined ? "" : v;
+  }
+  return base;
+}
+function openEditor(sec, idx){
+  const all = itemsOf(sec.key);
+  const item = idx === null ? null : all[idx];
+  const tpl = templateFor(sec, item);
+  openDialog((item ? "Editar " : "Agregar ") + sec.label.toLowerCase(),
+    item && Object.values(item).some(v => isObj(v) || Array.isArray(v)) ? "Este registro trae subcarpetas: se conservan tal cual al guardar." : "",
+    Object.entries(tpl).map(([k,v]) => fieldInput(k, v)).join(""),
+    async form => {
+      const data = collectForm(form, tpl);
+      const arr = Array.isArray(state[sec.key]) ? [...state[sec.key]] : null;
+      if(arr){
+        if(item) arr[idx] = {...item, ...data}; else arr.push(data);
+        state = {...state, [sec.key]: arr};
+      } else if(isObj(state[sec.key])){
+        const obj = {...state[sec.key]};
+        if(item && item.__id) obj[item.__id] = {...obj[item.__id], ...data};
+        else obj["r" + Date.now()] = data;
+        state = {...state, [sec.key]: obj};
+      } else {
+        state = {...state, [sec.key]: [data]};
+      }
+      return save();
+    });
+}
+function openObjectEditor(sec){
+  const obj = isObj(state[sec.key]) ? state[sec.key] : {};
+  const tpl = {};
+  const keys = new Set([...(sec.fields || []), ...Object.keys(obj)]);
+  for(const k of keys){ const v = obj[k]; if(isObj(v) || Array.isArray(v)) continue; tpl[k] = v === undefined ? "" : v; }
+  openDialog("Editar " + sec.label.toLowerCase(), "Las subcarpetas de esta sección se conservan tal cual.",
+    Object.entries(tpl).map(([k,v]) => fieldInput(k, v)).join(""),
+    async form => { state = {...state, [sec.key]: {...obj, ...collectForm(form, tpl)}}; return save(); });
+}
+function openScalarEditor(sec){
+  openDialog("Editar " + sec.label.toLowerCase(), "",
+    fieldInput(sec.key, state[sec.key] ?? ""),
+    async form => { state = {...state, [sec.key]: form.elements.namedItem(sec.key).value}; return save(); });
+}
+async function deleteItem(sec, idx){
+  const all = itemsOf(sec.key);
+  const item = all[idx];
+  if(!confirm("¿Borrar “" + itemTitle(item, "este registro") + "” de " + sec.label + "?")) return;
+  if(Array.isArray(state[sec.key])){
+    const arr = [...state[sec.key]]; arr.splice(idx, 1);
+    state = {...state, [sec.key]: arr};
+  } else if(isObj(state[sec.key]) && item && item.__id){
+    const obj = {...state[sec.key]}; delete obj[item.__id];
+    state = {...state, [sec.key]: obj};
+  }
+  await save();
+}
+
+// Guarda el documento COMPLETO: fullDoc y state enteros, sin tirar campos.
+async function save(){
+  saving = true;
+  setSync("wait", "Guardando…");
+  try{
+    const payload = {...fullDoc, by: user.email || fullDoc.by || "", state};
+    await setDoc(docRef, payload);
+    fullDoc = payload;
+    setSync("ok", "Guardado ✓ · " + (user.email || ""));
+    render();
+    return true;
+  }catch(err){
+    setSync("bad", "No se pudo guardar");
+    alert("No se pudo guardar en Firebase: " + (err.code || err.message) + "\nTus datos anteriores no se tocaron.");
+    return false;
+  }finally{ saving = false; }
+}
+</script>
+</body>
+</html>
