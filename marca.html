@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit de marca · Limitless</title>
+<meta name="theme-color" content="#1F2E45">
+<style>
+:root{--terracota:#B5573A;--crema:#F5EDE0;--verde:#2F4A3A;--marino:#1F2E45;--cafe:#5A3E2B;--card:#fffaf0;--line:#e2d5bd}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--crema);color:var(--marino);font-family:Arial,Helvetica,sans-serif;line-height:1.5;min-height:100dvh}
+.wrap{max-width:620px;margin:0 auto;padding:0 1.1rem 3rem}
+header{padding:1.6rem 0 1rem}
+.back{display:inline-block;font-size:.8rem;font-weight:700;color:var(--cafe);text-decoration:none;margin-bottom:1rem}
+.kicker{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--terracota);font-weight:700}
+h1{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.05;color:var(--marino);margin-top:.4rem}
+.sub{color:var(--cafe);font-size:.92rem;margin-top:.5rem}
+.firma{font-family:"Segoe Script","Brush Script MT",cursive;font-size:1.5rem;color:var(--terracota);margin-top:.6rem}
+.sync{font-size:.75rem;color:var(--verde);font-weight:700;margin-top:.7rem}
+h2{font-size:1.25rem;color:var(--cafe);margin:2rem 0 .8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.15rem;margin-bottom:.85rem;box-shadow:0 2px 10px -4px rgba(31,46,69,.18)}
+.card h3{font-size:1.08rem;color:var(--marino)}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--verde);border-radius:999px;padding:.18rem .6rem;margin-bottom:.5rem}
+.tag.terra{background:var(--terracota)} .tag.cafe{background:var(--cafe)} .tag.marino{background:var(--marino)}
+p,li{font-size:.92rem} ul{padding-left:1.15rem;margin-top:.4rem}
+.edit{outline:none;border-radius:8px;padding:.15rem .3rem;margin:-.15rem -.3rem}
+.edit:focus{background:#fff;box-shadow:0 0 0 2px var(--terracota)}
+.hint{font-size:.75rem;color:var(--cafe);opacity:.85}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.swatch{border-radius:14px;padding:1rem .9rem;min-height:104px;cursor:pointer;border:1px solid rgba(31,46,69,.15);display:flex;flex-direction:column;justify-content:flex-end}
+.swatch b{font-size:.95rem}.swatch span{font-size:.8rem;opacity:.9}.swatch small{font-size:.72rem;opacity:.85}
+.btn{display:inline-block;background:var(--terracota);color:#fff;border:0;border-radius:999px;padding:.55rem 1rem;font:700 .85rem Arial;cursor:pointer;margin-top:.7rem}
+.btn:active{transform:scale(.98)} .btn.verde{background:var(--verde)}
+.tpl{white-space:pre-wrap;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:.85rem;font-size:.9rem;margin-top:.5rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);background:var(--marino);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--cafe);font-size:.8rem;margin-top:2rem}
+a{color:var(--terracota);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="back" href="negocios.html">‹ Negocios · Limitless</a>
+<div class="kicker">Kit de marca</div>
+<h1>Alejandro Villarreal</h1>
+<p class="sub edit" data-key="lema" contenteditable="true">Arquitecto y emprendedor · Villahermosa, Tabasco. Limitless Systems: todo en un lugar.</p>
+<div class="firma">Alejandro Villarreal</div>
+<div class="sync" id="sync">Guardado ✓</div>
+<p class="hint">Toca cualquier texto para editarlo. Se guarda solo y se sincroniza entre tus equipos. Toca un color para copiar su código.</p>
+</header>
+
+<h2>🎨 Paleta</h2>
+<div class="colors" id="colors"></div>
+<div class="card"><h3>Cómo se usa</h3>
+<p class="edit" data-key="uso-paleta" contenteditable="true">Fondo crema, títulos en azul marino o café, botones y acentos en terracota, verde oscuro para estados positivos y encabezados de tabla. En documentos y cotizaciones: fondo blanco o crema, encabezado marino, total destacado en terracota. En redes: crema de fondo, foto limpia y un solo acento de color por pieza.</p></div>
+
+<h2>✍️ Tipografía y voz</h2>
+<div class="card"><h3>Arial — base de todo</h3>
+<p style="font-size:1.15rem">Títulos, textos, tablas, cotizaciones y planos en Arial.</p>
+<p class="firma">Segoe Script — solo firmas y títulos especiales</p></div>
+<div class="card"><h3>Tono de voz</h3>
+<ul class="edit" data-key="tono" contenteditable="true"><li>Directo, claro y sin rodeos. Profesional, sin relleno.</li><li>Cercano, sin slang ni muletillas en mensajes a clientes.</li><li>Cifras, costos y conclusiones siempre destacados.</li><li>Tablas completas, con el concepto tal cual.</li></ul></div>
+
+<h2>🏢 Negocios</h2>
+<div id="negocios"></div>
+
+<h2>📋 Plantillas para copiar</h2>
+<div id="plantillas"></div>
+
+<footer>Kit de marca · Alejandro Villarreal · Limitless Systems</footer>
+</div>
+<div class="toast" id="toast">Copiado ✓</div>
+<script>
+const COLORS=[
+["Terracota","#B5573A","Primario / acento, botones","#fff"],
+["Crema","#F5EDE0","Fondo","#1F2E45"],
+["Verde oscuro","#2F4A3A","Secundario, positivo","#fff"],
+["Azul marino","#1F2E45","Texto / contraste","#fff"],
+["Café","#5A3E2B","Alterno cálido, títulos","#fff"]];
+const NEGOCIOS=[
+["Melamina TAB","terra","Taller de muebles de melamina","Cocinas, closets, muebles a medida, pegado de lambrín, muebles de baño y de TV.","Calle tres 209, Colonia Reforma, CP 86098, Villahermosa, Tab.\nTel. 993 251 0738 · melaminaalv@gmail.com\nInstagram: @melamina.tab","Terracota como acento sobre crema; fotos del trabajo terminado, antes y después."],
+["Nexo Láser","marino","Corte y grabado láser","Corte láser, grabado, piezas y letreros a medida.","Contacto: por definir","Azul marino y terracota; piezas sobre fondo crema, detalle del corte."],
+["Arte Más Suculento","verde","Objetos decorativos de concreto y suculentas","Macetas, table decor, velas y aromas, accesorios y mascotas. Venta en línea.","arte-mas-suculento.vercel.app","Verde oscuro y crema; luz natural, fondo limpio."],
+["Presupuestos de obra","cafe","Cuantificación y presupuestos de obra","Cuantificación, despiece y presupuestos para constructores y arquitectos.","Contacto: por definir","Café y marino; tablas claras, cifras destacadas, Arial."],
+["Limitless Systems","terra","App hub personal","Ecosistema personal y de negocios: finanzas, casa, negocios y aprendizaje en un solo lugar.","villarrealaaav-svg.github.io/limitless","La paleta completa; crema de fondo, terracota en acciones."]];
+const PLANTILLAS=[
+["Presentación corta","Soy Alejandro Villarreal, arquitecto y emprendedor en Villahermosa. Trabajo muebles a medida con Melamina TAB, corte láser con Nexo Láser, piezas de concreto con Arte Más Suculento y presupuestos de obra. Todo con la misma regla: trabajo bien hecho y números claros."],
+["Mensaje para cliente","Hola, [nombre]. Soy Alejandro, de Melamina TAB. Te comparto la propuesta de [proyecto]: incluye [alcance]. El total es de $[monto]. Si te funciona, agendamos la visita para medidas y definimos fecha de entrega. Quedo atento."],
+["Pie de cotización","Cotización válida por 15 días. Precios en pesos mexicanos. Anticipo del 50% para iniciar y 50% contra entrega. Cualquier cambio al alcance se cotiza por separado.\nAlejandro Villarreal · Melamina TAB · 993 251 0738"],
+["Publicación Instagram · Melamina Tab","Cocina a medida terminada en Villahermosa. 📐\nDiseño, fabricación e instalación por Melamina TAB.\n¿Quieres la tuya? Escríbenos por mensaje o al 993 251 0738.\n#MelaminaTab #Villahermosa #CocinasAMedida #MueblesAMedida"]];
+const FB="https://mi-horario-3746e-default-rtdb.firebaseio.com/marca/state.json";
+let state={fields:{},ts:0};
+try{state=JSON.parse(localStorage.getItem("marca-state")||"{}");state.fields=state.fields||{}}catch(e){}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+function copy(txt){navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast("Copiado ✓")).catch(()=>toast(txt))}
+document.getElementById("colors").innerHTML=COLORS.map(c=>
+`<div class="swatch" data-hex="${c[1]}" style="background:${c[1]};color:${c[3]}"><b>${c[0]}</b><span>${c[1]}</span><small>${c[2]} · toca para copiar</small></div>`).join("");
+document.querySelectorAll(".swatch").forEach(el=>el.onclick=()=>copy(el.dataset.hex));
+document.getElementById("negocios").innerHTML=NEGOCIOS.map((n,i)=>`
+<div class="card"><span class="tag ${n[1]}">${n[2]}</span><h3>${n[0]}</h3>
+<p class="edit" data-key="neg${i}-serv" contenteditable="true">${esc(n[3])}</p>
+<p class="edit" data-key="neg${i}-contacto" contenteditable="true" style="white-space:pre-wrap;margin-top:.5rem">${esc(n[4])}</p>
+<p class="hint edit" data-key="neg${i}-uso" contenteditable="true" style="margin-top:.5rem">Uso: ${esc(n[5])}</p></div>`).join("");
+document.getElementById("plantillas").innerHTML=PLANTILLAS.map((p,i)=>`
+<div class="card"><h3>${p[0]}</h3><div class="tpl edit" data-key="tpl${i}" contenteditable="true">${esc(p[1])}</div>
+<button class="btn" data-copy="${i}">Copiar plantilla</button></div>`).join("");
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+  const el=document.querySelector(`[data-key="tpl${b.dataset.copy}"]`);copy(el.innerText.trim())});
+function apply(){document.querySelectorAll(".edit").forEach(el=>{
+  const v=state.fields[el.dataset.key];
+  if(v!=null&&document.activeElement!==el)el.innerHTML=v})}
+let pushT=null;
+function save(){
+  state.ts=Date.now();
+  localStorage.setItem("marca-state",JSON.stringify(state));
+  document.getElementById("sync").textContent="Guardando…";
+  clearTimeout(pushT);
+  pushT=setTimeout(()=>fetch(FB,{method:"PUT",body:JSON.stringify(state)})
+    .then(()=>document.getElementById("sync").textContent="Guardado ✓")
+    .catch(()=>document.getElementById("sync").textContent="Sin conexión · guardado en este equipo"),700);
+}
+document.addEventListener("input",e=>{
+  const el=e.target.closest(".edit");if(!el)return;
+  state.fields[el.dataset.key]=el.innerHTML;save();
+});
+function pull(){
+  fetch(FB+"?t="+Date.now()).then(r=>r.json()).then(remote=>{
+    if(remote&&remote.fields&&(remote.ts||0)>(state.ts||0)){
+      state=remote;localStorage.setItem("marca-state",JSON.stringify(state));apply();
+    }else if(!remote){save()}
+    document.getElementById("sync").textContent="Guardado ✓";
+  }).catch(()=>document.getElementById("sync").textContent="Sin conexión · guardado en este equipo");
+}
+apply();pull();
+setInterval(pull,8000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+</script>
+</body>
+</html>
