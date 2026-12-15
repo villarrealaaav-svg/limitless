@@ -450,11 +450,52 @@ function pasadoDe(x){
   var r = pasados[x.id];
   return (r && typeof r === "object") ? r : null;
 }
+/* "Se empieza a comprar desde": hay cosas que ya tienen en casa y no
+   se compran desde el primer mes. Cada producto puede traer
+   desdeQuincena (1 a 24); sin ese dato empieza desde el inicio, como
+   siempre, y ninguna cifra actual se mueve. Antes de su inicio no se
+   cuenta en ninguna hojita ni en la lista de Compras; desde su inicio
+   sigue su ritmo según su tiempo, contando desde esa quincena. Si algo
+   se rompe o se acaba antes, en Maestra se adelanta el inicio a la
+   siguiente quincena con un toque y todo se recalcula solo. */
+function desdeQuincenaDe(x){
+  var n = Math.round(Number(x && x.desdeQuincena));
+  return isFinite(n) ? Math.min(24, Math.max(1, n)) : 1;
+}
+function tocaEnQuincena(x, numero){
+  var desde = desdeQuincenaDe(x);
+  if (numero < desde) return false;
+  var periodo = COMPRA_PERIODO_QUINCENAS[x.frecuencia] || 2;
+  return (numero - desde) % periodo === 0;
+}
+/* Lo que aún no empieza, prorrateado como la gráfica: mientras no
+   llega su quincena de inicio, su parte no cuenta en el Resumen. */
+function noIniciadosProrrateadosCents(numero){
+  var suma = 0;
+  compra.productos.forEach(function(x){
+    if (numero < desdeQuincenaDe(x)) suma += compraMensualDe(x) / 2;
+  });
+  return Math.round(suma);
+}
+/* En el anual se descuentan las ocasiones que ya no se compran por
+   empezar después: ocasiones desde el inicio contra las de siempre. */
+function noIniciadosTotalAnualCents(){
+  var suma = 0;
+  compra.productos.forEach(function(x){
+    var desde = desdeQuincenaDe(x);
+    if (desde <= 1) return;
+    var periodo = COMPRA_PERIODO_QUINCENAS[x.frecuencia] || 2;
+    var veces = (x.frecuencia === "semanal") ? 2 : 1;
+    var ocasionesSiempre = Math.floor(23 / periodo) + 1;
+    var ocasionesDesde = Math.floor((24 - desde) / periodo) + 1;
+    suma += Math.max(0, ocasionesSiempre - ocasionesDesde) * (x.precioCents || 0) * veces;
+  });
+  return suma;
+}
 function comprasDeQuincena(numero){
   var items = [], itemsPasados = [], totalCents = 0, totalPasadosCents = 0;
   compra.productos.forEach(function(x){
-    var periodo = COMPRA_PERIODO_QUINCENAS[x.frecuencia] || 2;
-    if ((numero - 1) % periodo !== 0) return;
+    if (!tocaEnQuincena(x, numero)) return;
     var veces = (x.frecuencia === "semanal") ? 2 : 1;
     var totalItem = (x.precioCents || 0) * veces;
     var pasado = pasadoDe(x);
@@ -822,7 +863,7 @@ function renderMaestra(){
       '</section>' +
       '<section aria-label="Compras" class="card maestra-card">' +
         '<h2 class="maestra-h">Compras</h2>' +
-        '<p class="small dim" style="margin:.125rem 0 0">Aquí se modifican los <strong>precios</strong> y el <strong>tiempo</strong> (cada cuánto se compra) de cada producto, y se aplican solos al escribir. La pestaña Compras muestra la lista con el precio de cada producto y el total visible de la siguiente compra, solo para palomear; si agregas o borras un producto aquí, aparece o desaparece allá, y el prorrateo y las gráficas se recalculan al instante.</p>' +
+        '<p class="small dim" style="margin:.125rem 0 0">Aquí se modifican los <strong>precios</strong>, el <strong>tiempo</strong> (cada cuánto se compra) y <strong>desde cuándo se empieza a comprar</strong> cada producto —si ya lo tienen en casa, se programa para después y no se cuenta hasta esa quincena—, y se aplican solos al escribir. La pestaña Compras muestra la lista con el precio de cada producto y el total visible de la siguiente compra, solo para palomear; si agregas o borras un producto aquí, aparece o desaparece allá, y el prorrateo y las gráficas se recalculan al instante.</p>' +
         compraEditorHtml() +
       '</section>' +
     '</div>';
@@ -1545,9 +1586,9 @@ function renderResumen(){
   var proxima = Math.min(24, enCurso + 1);
   /* Lo que Alonso ponga ("Lo pongo yo") baja la despensa de esa
      quincena en la gráfica y el total anual, al momento. */
-  var despensaCurso = Math.max(0, despensaQ - pasadosProrrateadosCents(enCurso));
-  var despensaProxima = Math.max(0, despensaQ - pasadosProrrateadosCents(proxima));
-  var despensaAnual = Math.max(0, despensaQ * 24 - pasadosTotalCents());
+  var despensaCurso = Math.max(0, despensaQ - pasadosProrrateadosCents(enCurso) - noIniciadosProrrateadosCents(enCurso));
+  var despensaProxima = Math.max(0, despensaQ - pasadosProrrateadosCents(proxima) - noIniciadosProrrateadosCents(proxima));
+  var despensaAnual = Math.max(0, despensaQ * 24 - pasadosTotalCents() - noIniciadosTotalAnualCents());
   var qCurso = QUINCENAS[enCurso - 1];
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
@@ -1782,7 +1823,25 @@ function fechaTocaProducto(x){
   }
   return sumarMeses(base, 1);
 }
+/* Quincena de la proyección a la que cae una fecha de compra real. */
+function quincenaDeFecha(f){
+  if (f.getFullYear() < 2027) return 1;
+  if (f.getFullYear() > 2027) return 24;
+  return f.getMonth() * 2 + (f.getDate() > 15 ? 2 : 1);
+}
+function yaEmpezoEnFecha(x, fechaCompra){
+  return quincenaDeFecha(fechaCompra) >= desdeQuincenaDe(x);
+}
+/* Primera fecha de compra ya con el producto iniciado (para Maestra). */
+function primeraCompraDesdeInicio(x){
+  for (var i = 0; i < 36; i++){
+    var f = fechaCompraDelMes(2027, i);
+    if (yaEmpezoEnFecha(x, f)) return f;
+  }
+  return proximaFechaCompra();
+}
 function tocaEnCompra(x, fechaCompra){
+  if (!yaEmpezoEnFecha(x, fechaCompra)) return false;
   var toca = fechaTocaProducto(x);
   return !toca || toca <= fechaCompra;
 }
@@ -1793,6 +1852,7 @@ function siguienteCompraDeProducto(x){
   for (var i = 0; i < 48; i++){
     var f = fechaCompraDelMes(hoy.getFullYear(), hoy.getMonth() + i);
     if (f < hoy || compra.comprasHechas.indexOf(fechaISO(f)) !== -1) continue;
+    if (!yaEmpezoEnFecha(x, f)) continue;
     if (!toca || toca <= f) return f;
   }
   return proximaFechaCompra();
@@ -1862,6 +1922,13 @@ function opcionesCompraFrecuencia(sel){
     return '<option value="' + f.id + '"' + (f.id === sel ? " selected" : "") + '>' + f.etiqueta + '</option>';
   }).join("");
 }
+function opcionesDesdeQuincena(sel){
+  var html = '<option value="1"' + (sel === 1 ? " selected" : "") + '>Desde el inicio (quincena 1)</option>';
+  for (var q = 2; q <= 24; q++){
+    html += '<option value="' + q + '"' + (sel === q ? " selected" : "") + '>Desde la quincena ' + q + ' (' + QUINCENAS[q - 1].rango + ')</option>';
+  }
+  return html;
+}
 function opcionesCompraTienda(sel){
   var tiendas = COMPRA_TIENDAS.slice();
   if (sel && tiendas.indexOf(sel) === -1) tiendas.push(sel);
@@ -1919,6 +1986,18 @@ function compraEditorHtml(){
           '<div><label class="mini-lbl">Dónde comprarlo</label>' +
             '<select class="inp" data-compra-campo="tienda" data-compra-id="' + x.id + '" aria-label="Dónde comprar ' + esc(x.nombre) + '">' + opcionesCompraTienda(x.tienda) + '</select></div>' +
         '</div>' +
+        '<div style="margin-top:.5rem"><label class="mini-lbl">Se empieza a comprar desde</label>' +
+          '<select class="inp" data-compra-campo="desdeQuincena" data-compra-id="' + x.id + '" aria-label="Desde cuándo se empieza a comprar ' + esc(x.nombre) + '">' + opcionesDesdeQuincena(desdeQuincenaDe(x)) + '</select></div>' +
+        '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">' +
+          '<button type="button" class="btn-ghost" data-desde-mover="' + x.id + ':-1"' + (desdeQuincenaDe(x) <= 1 ? " disabled" : "") + ' aria-label="Adelantar una quincena el inicio de ' + esc(x.nombre) + '">← Una quincena antes</button>' +
+          '<button type="button" class="btn-ghost" data-desde-mover="' + x.id + ':1"' + (desdeQuincenaDe(x) >= 24 ? " disabled" : "") + ' aria-label="Atrasar una quincena el inicio de ' + esc(x.nombre) + '">Una quincena después →</button>' +
+          (desdeQuincenaDe(x) > numeroQuincenaEnCurso() + 1
+            ? '<button type="button" class="btn-ghost" style="color:#14663a;font-weight:700" data-desde-siguiente="' + x.id + '" aria-label="Se rompió o se acabó: comprar ' + esc(x.nombre) + ' desde la siguiente quincena">Se rompió / se acabó: desde la siguiente quincena</button>'
+            : '') +
+        '</div>' +
+        (desdeQuincenaDe(x) > 1
+          ? '<p class="compra-equiv" style="font-weight:700">Ya lo tienen en casa: no se cuenta hasta la quincena ' + desdeQuincenaDe(x) + ' (' + QUINCENAS[desdeQuincenaDe(x) - 1].rango + '). Primera compra: ' + fechaLarga(primeraCompraDesdeInicio(x)) + '.</p>'
+          : '') +
         '<p class="compra-equiv" data-compra-equiv="' + x.id + '">' + equivCompraHtml(x) + '</p>' +
         '<p class="compra-equiv">Toca en la compra del <b data-compra-siguiente="' + x.id + '">' + fechaLarga(siguienteCompraDeProducto(x)) + '</b></p>' +
         (pasadoActivo(x, proximaFechaCompra())
@@ -1983,11 +2062,40 @@ function bindCompraEditor(){
       if (campo === "precio"){
         var cents = parsePesos(el.value);
         x.precioCents = (cents === null || cents < 0) ? 0 : cents;
+      } else if (campo === "desdeQuincena"){
+        var desde = Math.min(24, Math.max(1, Math.round(Number(el.value)) || 1));
+        if (desde <= 1) delete x.desdeQuincena; else x.desdeQuincena = desde;
+        guardarCompra();
+        var yDesde = window.scrollY;
+        render();
+        window.scrollTo(0, yDesde);
+        return;
       } else {
         x[campo] = el.value;
       }
       guardarCompra();
       actualizarTotalesCompra();
+    });
+  });
+  function fijarDesde(x, desde){
+    desde = Math.min(24, Math.max(1, Math.round(desde) || 1));
+    if (desde <= 1) delete x.desdeQuincena; else x.desdeQuincena = desde;
+    guardarCompra();
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+  app.querySelectorAll("[data-desde-mover]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var partes = b.getAttribute("data-desde-mover").split(":");
+      var x = productoPorId(Number(partes[0]));
+      if (x) fijarDesde(x, desdeQuincenaDe(x) + Number(partes[1]));
+    });
+  });
+  app.querySelectorAll("[data-desde-siguiente]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var x = productoPorId(Number(b.getAttribute("data-desde-siguiente")));
+      if (x) fijarDesde(x, numeroQuincenaEnCurso() + 1);
     });
   });
   app.querySelectorAll("[data-compra-agregar]").forEach(function(b){
