@@ -90,6 +90,7 @@ main{padding-top:18px}
 .tab{border:0;background:transparent;border-radius:16px;padding:8px 2px;color:var(--muted);font-weight:850;font-size:.78rem}
 .tab span{display:block;font-size:1.25rem;line-height:1.1}
 .tab.active{background:var(--pink-soft);color:var(--pink-dark)}
+.tab-link{display:block;text-decoration:none;text-align:center;background:var(--yellow-soft);color:#8a5a00}
 .modal-back{position:fixed;inset:0;background:rgba(36,50,74,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:min(760px,100%);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:22px;box-shadow:var(--shadow)}
 .sheet h2{margin:0 0 16px}
@@ -716,7 +717,8 @@ function renderTabs(){
     :[['monitoreo','👀','Monitoreo'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
   const nav=document.getElementById('tabs');
   nav.classList.remove('hidden');
-  nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
+  nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+
+    '<a class="tab tab-link" href="./patito.html" aria-label="Abrir la app Proyección de Patito" title="Proyección de Patito"><span>🦆</span>Patito</a>';
 }
 function checkinCard(){
   const today=todayStr();const c=state.checkins[today];
