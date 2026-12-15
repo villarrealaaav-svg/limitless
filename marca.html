@@ -427,6 +427,104 @@ pre.code{background:var(--ink);color:#f4efe4;border-radius:var(--r-md);padding:1
 #splash-overlay.exit img{animation:splashOut .45s cubic-bezier(.36,0,.66,-.56) forwards}
 @keyframes splashIn{from{opacity:0;transform:scale(.72) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes splashOut{from{opacity:1;transform:scale(1) rotate(0)}to{opacity:0;transform:scale(.72) rotate(18deg)}}
+
+/* ===== adaptación automática por ancho de pantalla =====
+   Regla permanente: celular = columna única; tablet = board de dos columnas;
+   laptop / proyección / HDMI = board multicolumna con índice lateral.
+   La navegación ocupa su propio espacio y nunca tapa contenido. */
+:root{--r-md:12px;--r-lg:14px}
+html{scroll-padding-top:1rem}
+body{overflow-x:hidden}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 1rem 4.5rem}
+.hero p{max-width:680px}
+.ley p{max-width:82ch}
+.s-sub{max-width:72ch}
+section{scroll-margin-top:1rem;min-width:0}
+img,svg,video{max-width:100%}
+.toc{position:static;float:none;width:auto;margin:1rem 0 1.5rem;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:.85rem;font-size:.8rem}
+.toc summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-size:.68rem}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:'+';font-size:1rem;line-height:1;color:var(--clay)}
+.toc details[open] summary::after{content:'−'}
+.toc-links{display:grid;grid-template-columns:1fr 1fr;gap:.15rem;margin-top:.65rem}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:.48rem .55rem;border-radius:8px;
+  transition:.15s;font-weight:500}
+.toc a:hover,.toc a:focus-visible{background:var(--clay-pale);color:var(--clay);outline:none}
+.responsive-board{display:grid;grid-template-columns:1fr;gap:.8rem;margin-top:1.2rem}
+.responsive-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.15rem}
+.responsive-card .range{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--clay);font-weight:700}
+.responsive-card strong{display:block;font-family:var(--font-d);font-size:1.25rem;margin:.35rem 0}
+.responsive-card p{font-size:.88rem;color:var(--ink-soft);line-height:1.6}
+.responsive-rule{margin-top:.9rem;background:var(--clay-pale);border:1px solid var(--line);
+  border-left:5px solid var(--clay);border-radius:12px;padding:1rem 1.1rem;color:var(--ink-soft)}
+.responsive-rule strong{color:var(--ink)}
+
+/* Celular: una columna, índice colapsable en el flujo */
+@media(max-width:767px){
+  .wrap{padding:0 1rem 4rem}
+  .hero{padding:2.6rem 0 2rem}
+  .hero h1{font-size:clamp(2.35rem,13vw,3.4rem)}
+  .s-title{font-size:1.65rem}
+  .pillars,.comp-grid,.comp-2,.g2,.g3,.do-dont,.kanban,.form-row{grid-template-columns:1fr!important}
+  .palette-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q-table,.data-table,.st-table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .token-box,pre.code{max-width:100%;overflow-x:auto}
+}
+
+/* Tablet: board de dos columnas e índice en el flujo, sin flotar */
+@media(min-width:768px) and (max-width:1099px){
+  html{font-size:17px}
+  .wrap{max-width:1120px;padding:0 2rem 5rem}
+  .toc-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .responsive-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .responsive-card:last-child{grid-column:1/-1}
+  .palette-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .spec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .comp-2,.g2,.do-dont{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Laptop, pantalla grande, proyección y HDMI: board ancho + índice lateral fijo en su columna */
+@media(min-width:1100px){
+  html{font-size:17px}
+  .wrap{max-width:1680px;display:grid;grid-template-columns:232px minmax(0,1fr);
+    column-gap:clamp(2rem,3vw,3.5rem);padding:0 clamp(2rem,3vw,4rem) 6rem}
+  .hero{grid-column:1/-1}
+  .toc{grid-column:1;grid-row:2/span 80;position:sticky;top:1.5rem;align-self:start;
+    max-height:calc(100vh - 3rem);overflow-y:auto;margin:2.6rem 0 0;padding:1rem}
+  .wrap>:not(.hero):not(.toc){grid-column:2;min-width:0}
+  .toc-links{grid-template-columns:1fr}
+  .toc a{padding:.4rem .5rem}
+  .hero p{max-width:780px}
+  .ley p{max-width:92ch}
+  section{padding-top:3.5rem}
+  .pillars{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .responsive-board{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .palette-main{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+  .spec-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .comp-2,.g2,.do-dont{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Proyección / pantallas muy anchas: tipografía y board un poco más grandes */
+@media(min-width:1600px){
+  html{font-size:18px}
+  .wrap{max-width:1860px;grid-template-columns:252px minmax(0,1fr)}
+  .hero h1{font-size:clamp(4rem,5vw,5.6rem)}
+  .s-title{font-size:2.15rem}
+  .pillars{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .palette-main{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+}
+@media(min-width:2200px){
+  html{font-size:19px}
+  .wrap{max-width:2060px}
+}
+@media print{.toc{display:none!important}.wrap{display:block;max-width:none}}
+
 </style></head><body>
 <div class="wrap">
 <header class="hero">
@@ -435,9 +533,9 @@ pre.code{background:var(--ink);color:#f4efe4;border-radius:var(--r-md);padding:1
 <p>Kit de marca y guía de diseño completa: filosofía, paleta, tipografía, componentes, patrones extendidos y splash AV Limitless, unificados en una sola herramienta.</p><div class="hero-meta"><div><span class="lbl">Familia tipográfica</span><span class="val">Fraunces + Hanken Grotesk</span></div><div><span class="lbl">Acento</span><span class="val">Terracota · #b5603a</span></div><div><span class="lbl">Estilo</span><span class="val">Orgánico · Editorial · Cálido</span></div></div>
 <div class="ley"><div class="k">⚖️ Ley de diseño de Alonso</div>
 <h2>Esta guía manda siempre</h2>
-<p>Todo artefacto, HTML, app, documento o diseño que haga Muse sigue esta identidad, <strong>aunque no sea para Alonso</strong>, a menos que él diga otra cosa o indique otra identidad. Sin excepciones por defecto: paleta paper/clay, Fraunces + Hanken Grotesk, radios generosos, un solo acento y las reglas de esta página.</p></div>
+<p>Todo artefacto, HTML, app, documento o diseño que haga Muse sigue esta identidad, <strong>aunque no sea para Alonso</strong>, a menos que él diga otra cosa o indique otra identidad. Sin excepciones por defecto: paleta paper/clay, Fraunces + Hanken Grotesk, radios generosos, un solo acento y las reglas de esta página. <strong>Todo se adapta solo al ancho de pantalla:</strong> celular en columna única, tablet en board de dos columnas y laptop/proyección en board multicolumna, con el índice o navegación sin tapar contenido.</p></div>
 </header>
-<nav class="toc"><div class="toc-title">Índice</div><a href="#filosofia">Filosofía</a><a href="#paleta">Paleta</a><a href="#tipografia">Tipografía</a><a href="#componentes">Componentes</a><a href="#espaciado">Espaciado</a><a href="#reglas">Reglas de uso</a><a href="#tokens">Tokens CSS</a><a href="#ext-notas">Notas / Idiomas</a><a href="#ext-cotizaciones">Cotizaciones</a><a href="#ext-proyectos">Proyectos</a><a href="#ext-formularios">Formularios</a><a href="#ext-estados">Estados</a><a href="#ext-tablas">Tablas</a><a href="#ext-branding">Branding</a><a href="#ext-reglas">Reglas universales</a><a href="#splash-av">Splash AV</a></nav>
+<nav class="toc" aria-label="Índice"><details id="toc-details" open><summary>Índice</summary><div class="toc-links"><a href="#filosofia">Filosofía</a><a href="#adaptable">Adaptación automática</a><a href="#paleta">Paleta</a><a href="#tipografia">Tipografía</a><a href="#componentes">Componentes</a><a href="#espaciado">Espaciado</a><a href="#reglas">Reglas de uso</a><a href="#tokens">Tokens CSS</a><a href="#ext-notas">Notas / Idiomas</a><a href="#ext-cotizaciones">Cotizaciones</a><a href="#ext-proyectos">Proyectos</a><a href="#ext-formularios">Formularios</a><a href="#ext-estados">Estados</a><a href="#ext-tablas">Tablas</a><a href="#ext-branding">Branding</a><a href="#ext-reglas">Reglas universales</a><a href="#splash-av">Splash AV</a></div></details></nav>
 <div class="parte">Parte I · Guía visual base</div>
 <section id="filosofia">
   <div class="s-title">Filosofía <em>de diseño</em></div>
@@ -461,7 +559,7 @@ pre.code{background:var(--ink);color:#f4efe4;border-radius:var(--r-md);padding:1
     <div class="pillar">
       <div class="icon">↑</div>
       <strong>Mobile-first</strong>
-      <p>El layout base es columna única. El desktop añade espacio, no rompe la estructura.</p>
+      <p>El layout base es columna única en celular; en tablet y pantalla grande se reacomoda solo en board, sin romper la estructura.</p>
     </div>
     <div class="pillar">
       <div class="icon">—</div>
@@ -474,6 +572,29 @@ pre.code{background:var(--ink);color:#f4efe4;border-radius:var(--r-md);padding:1
       <p>La terracota (#b5603a) es el único color de énfasis fuerte. No hay dos CTAs.</p>
     </div>
   </div>
+</section>
+
+<section id="adaptable">
+  <div class="s-title">Adaptación <em>automática</em></div>
+  <p class="s-sub">Toda app, artefacto o HTML se acopla solo al dispositivo y al ancho de pantalla disponible. No se diseña para un solo tamaño: Alonso usa celular, tablet, laptop y pantallas por HDMI o proyección.</p>
+  <div class="responsive-board">
+    <article class="responsive-card">
+      <div class="range">Celular · hasta 767 px</div>
+      <strong>Columna única</strong>
+      <p>Contenido en una columna, botones y textos legibles, índice colapsable dentro del flujo. Nada flota encima del contenido.</p>
+    </article>
+    <article class="responsive-card">
+      <div class="range">Tablet · 768–1099 px</div>
+      <strong>Board de dos columnas</strong>
+      <p>Las tarjetas se acomodan en dos columnas donde encaja y el índice se reparte en el flujo, sin tapar tarjetas ni texto.</p>
+    </article>
+    <article class="responsive-card">
+      <div class="range">Laptop / proyección · 1100 px o más</div>
+      <strong>Board multicolumna</strong>
+      <p>Se aprovecha el ancho con varias columnas, índice lateral fijo en su propia columna y tipografía un poco mayor en pantallas muy anchas.</p>
+    </article>
+  </div>
+  <p class="responsive-rule"><strong>Regla:</strong> el índice y cualquier navegación ocupan su propio espacio en todos los tamaños; nunca tapan contenido. La adaptación se hace por ancho de pantalla con media queries, sin depender del nombre del dispositivo.</p>
 </section>
 <section id="paleta">
   <div class="s-title">Paleta <em>de color</em></div>
@@ -1312,5 +1433,11 @@ pre.code{background:var(--ink);color:#f4efe4;border-radius:var(--r-md);padding:1
 function replaySplash(){var o=document.getElementById('splash-overlay');o.classList.remove('exit');o.classList.add('on');
 var img=o.querySelector('img');img.style.animation='none';void img.offsetWidth;img.style.animation='';
 setTimeout(function(){o.classList.add('exit');setTimeout(function(){o.classList.remove('on','exit')},600)},2500)}
+(function(){var d=document.getElementById('toc-details');if(!d||!window.matchMedia)return;
+var mq=window.matchMedia('(max-width:767px)');
+function syncToc(){d.open=!mq.matches}
+syncToc();
+if(mq.addEventListener)mq.addEventListener('change',syncToc);else if(mq.addListener)mq.addListener(syncToc);
+})();
 </script>
 </body></html>
