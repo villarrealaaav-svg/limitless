@@ -60,12 +60,10 @@ dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);bord
 dialog::backdrop{background:rgba(42,37,32,.45)}
 .dlg-body{padding:1.1rem;overflow:auto;max-height:calc(100vh - 2rem)}
 .dlg-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
-.login{max-width:520px;margin:6vh auto}
-.login .card{padding:1.4rem}
-.login h1{font-size:2.4rem;margin:.3rem 0}
-.stack{display:grid;gap:.8rem;margin-top:1rem}
-.or{text-align:center;color:var(--ink-soft);font-size:.85rem;font-weight:700}
 .error{background:rgba(181,68,52,.1);border:1px solid rgba(181,68,52,.35);color:var(--bad);border-radius:12px;padding:.75rem .9rem;font-weight:700}
+.steps{display:grid;gap:.55rem;margin:.9rem 0 .9rem 1.2rem}
+.steps li{padding-left:.2rem}
+pre.rules{white-space:pre;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.85rem;line-height:1.5}
 .notice{background:var(--clay-soft);border:1px solid rgba(181,96,58,.35);border-radius:12px;padding:.75rem .9rem}
 pre.tree{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.82rem;max-height:70vh;overflow:auto}
 .hidden{display:none!important}
@@ -91,26 +89,8 @@ footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
 <div class="wrap">
   <a class="back" href="negocios.html">‹ Negocios · Limitless Systems</a>
 
-  <section id="loginView" class="login hidden">
-    <div class="card">
-      <div class="kicker">Control de obra</div>
-      <h1>Residente <em>Digital</em></h1>
-      <p class="sub">Tu app de antes, de vuelta en Limitless. Inicia sesión con la misma cuenta de Google que usabas para que aparezcan tus datos guardados: clientes, costos, materiales, asistencia, adelantos y todo lo demás que haya en tu documento.</p>
-      <div class="stack">
-        <button class="btn primary" id="googleBtn" type="button">Entrar con Google</button>
-        <div class="or">o con correo y contraseña</div>
-        <form id="emailForm" class="stack" style="margin-top:0">
-          <label>Correo<input type="email" id="email" autocomplete="email" required></label>
-          <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
-          <button class="btn" type="submit">Entrar</button>
-        </form>
-        <div id="loginError" class="error hidden"></div>
-        <p class="muted">Tus datos viven en tu Firebase (proyecto Residente Digital, documento app/estado). Sin sesión, Firebase no deja leerlos.</p>
-      </div>
-    </div>
-  </section>
 
-  <section id="appView" class="hidden">
+  <section id="appView">
     <header class="top">
       <div>
         <div class="kicker">Control de obra · Negocios</div>
@@ -119,7 +99,6 @@ footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
       </div>
       <div style="display:grid;gap:.5rem;justify-items:end">
         <span class="status"><span class="dot wait" id="syncDot"></span><span id="syncText">Conectando…</span></span>
-        <button class="btn small" id="logoutBtn" type="button">Cerrar sesión</button>
       </div>
     </header>
     <div class="layout">
@@ -144,7 +123,6 @@ footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -156,7 +134,6 @@ const firebaseConfig = {
   appId: "1:1062748233910:web:eb0b0357e4b02d659e8617"
 };
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const db = getFirestore(app);
 const docRef = doc(db, "app", "estado");
 
@@ -178,7 +155,6 @@ const KNOWN = [
 ];
 const MONEY_KEYS = ["monto","total","costo","precio","importe","presupuesto","pago","pagodia","saldo","cantidadtotal"];
 
-let user = null;
 let fullDoc = {};       // documento completo tal como vive en Firestore
 let state = {};         // fullDoc.state completo, con todas sus llaves y subcarpetas
 let activeTab = "resumen";
@@ -190,61 +166,75 @@ function setSync(kind, text){
   $("#syncDot").className = "dot " + kind;
   $("#syncText").textContent = text;
 }
-function showLoginError(msg){
-  const e = $("#loginError"); e.textContent = msg; e.classList.remove("hidden");
-}
-
-$("#googleBtn").addEventListener("click", async () => {
-  $("#loginError").classList.add("hidden");
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch(err){ showLoginError("No se pudo entrar con Google: " + friendlyAuthError(err)); }
-});
-$("#emailForm").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  $("#loginError").classList.add("hidden");
-  try { await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#password").value); }
-  catch(err){ showLoginError("No se pudo entrar: " + friendlyAuthError(err)); }
-});
-$("#logoutBtn").addEventListener("click", () => signOut(auth));
-function friendlyAuthError(err){
-  const c = err && err.code || "";
-  if(c.includes("popup-closed")) return "cerraste la ventana de Google antes de terminar.";
-  if(c.includes("unauthorized-domain")) return "este dominio no está autorizado en Firebase Authentication. Hay que agregar villarrealaaav-svg.github.io en Authentication → Configuración → Dominios autorizados.";
-  if(c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "correo o contraseña no coinciden con la cuenta registrada.";
-  if(c.includes("operation-not-allowed")) return "ese método de acceso no está activado en Firebase Authentication.";
-  return (err && err.message) || "error desconocido.";
-}
-
-onAuthStateChanged(auth, u => {
-  user = u;
-  if(unsub){ unsub(); unsub = null; }
-  if(!u){
-    $("#loginView").classList.remove("hidden");
-    $("#appView").classList.add("hidden");
-    return;
+const RULES_TEXT = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /app/estado {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
-  $("#loginView").classList.add("hidden");
-  $("#appView").classList.remove("hidden");
+}`;
+
+function showRulesHelp(contexto){
+  setSync("bad", "Firebase no deja entrar sin sesión");
+  $("#tabs").innerHTML = "";
+  $("#main").innerHTML = `<div class="card">
+    <h2>Falta abrir la puerta en <em>Firebase</em></h2>
+    <p class="muted">Ya no hay login: la app abre directo. Pero Firebase todavía no deja ${contexto} tus datos sin sesión. Es un solo ajuste, una sola vez, en la consola de Firebase:</p>
+    <ol class="steps">
+      <li>Abre <b>console.firebase.google.com</b> y entra al proyecto <b>Residente Digital</b>.</li>
+      <li>En el menú de la izquierda, dale clic a <b>Firestore</b>.</li>
+      <li>Arriba, dale clic a la pestaña <b>Reglas</b>.</li>
+      <li>Borra todo lo que haya en el cuadro y pega esto tal cual:</li>
+    </ol>
+    <pre class="rules" id="rulesText">${esc(RULES_TEXT)}</pre>
+    <div class="toolbar">
+      <button class="btn" id="copyRules" type="button">Copiar reglas</button>
+      <button class="btn primary" id="retryBtn" type="button">Ya las publiqué · Reintentar</button>
+    </div>
+    <ol class="steps" start="5">
+      <li>Dale clic al botón <b>Publicar</b> en Firebase.</li>
+      <li>Regresa aquí y dale <b>Reintentar</b>. Tus datos aparecen solos.</li>
+    </ol>
+    <p class="notice">Ojo, tal cual: con estas reglas, cualquiera que tenga el link de la app puede ver y cambiar este documento. Es el precio de quitar el login. Todo lo demás de tu Firebase sigue cerrado.</p>
+  </div>`;
+  $("#copyRules").addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(RULES_TEXT); $("#copyRules").textContent = "Copiado ✓"; }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($("#rulesText")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  });
+  $("#retryBtn").addEventListener("click", () => startListening());
+}
+
+function startListening(){
+  if(unsub){ unsub(); unsub = null; }
   setSync("wait", "Leyendo tu documento completo…");
   unsub = onSnapshot(docRef, snap => {
     if(saving) return;
     if(snap.exists()){
       fullDoc = snap.data() || {};
       state = isObj(fullDoc.state) ? fullDoc.state : {};
-      setSync("ok", "Datos cargados · " + (user.email || ""));
+      setSync("ok", "Datos cargados ✓");
     } else {
       fullDoc = {}; state = {};
       setSync("wait", "Documento vacío: se crea al guardar");
     }
     render();
   }, err => {
-    setSync("bad", "Sin permiso para leer");
-    $("#main").innerHTML = `<div class="card"><h2>No pude leer tus datos</h2>
-      <p class="muted">Entraste como ${esc(user.email || "")}, pero las reglas de Firestore no dejaron leer el documento app/estado (${esc(err.code || err.message)}).</p>
-      <p class="muted" style="margin-top:.6rem">Lo más probable: la app vieja entraba con otra cuenta. Cierra sesión y entra con la cuenta de siempre, o ajusta las reglas de Firestore para permitir a tu correo leer y escribir app/estado.</p></div>`;
-    $("#tabs").innerHTML = "";
+    if((err.code || "").includes("permission-denied")) showRulesHelp("leer");
+    else {
+      setSync("bad", "No pude leer tus datos");
+      $("#tabs").innerHTML = "";
+      $("#main").innerHTML = `<div class="card"><h2>No pude leer tus <em>datos</em></h2>
+        <p class="muted">Firebase respondió: ${esc(err.code || err.message || "error desconocido")}. Revisa tu conexión y reintenta.</p>
+        <div class="toolbar"><span></span><button class="btn primary" id="retryBtn" type="button">Reintentar</button></div></div>`;
+      $("#retryBtn").addEventListener("click", () => startListening());
+    }
   });
-});
+}
+startListening();
 
 // ---------- estructura dinámica: todas las llaves reales del state ----------
 function sections(){
@@ -511,15 +501,20 @@ async function save(){
   saving = true;
   setSync("wait", "Guardando…");
   try{
-    const payload = {...fullDoc, by: user.email || fullDoc.by || "", state};
+    const payload = {...fullDoc, state};
     await setDoc(docRef, payload);
     fullDoc = payload;
-    setSync("ok", "Guardado ✓ · " + (user.email || ""));
+    setSync("ok", "Guardado ✓");
     render();
     return true;
   }catch(err){
     setSync("bad", "No se pudo guardar");
-    alert("No se pudo guardar en Firebase: " + (err.code || err.message) + "\nTus datos anteriores no se tocaron.");
+    if((err.code || "").includes("permission-denied")){
+      alert("Firebase no dejó guardar sin sesión.\nTus datos anteriores no se tocaron.\nTe muestro los pasos para abrir las reglas.");
+      showRulesHelp("guardar");
+    } else {
+      alert("No se pudo guardar en Firebase: " + (err.code || err.message) + "\nTus datos anteriores no se tocaron.");
+    }
     return false;
   }finally{ saving = false; }
 }
