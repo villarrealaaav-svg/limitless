@@ -148,6 +148,8 @@ main{padding-top:18px}
 .dishes-check.on .dishes-box{background:#fff;border-color:#fff;color:var(--green)}
 .dishes-party{font-size:2.1rem;flex:0 0 auto}
 
+.vacation{background:linear-gradient(135deg,#fff3d6,#ffe3ec)}
+.vacation h2{margin:0}
 @media(max-width:430px){.dishes-icon{width:76px;height:76px;font-size:2.6rem;border-radius:24px}.dishes-check{font-size:1.18rem}}
 @media(max-width:430px){.hero{padding:22px 18px 26px}.avatar{width:54px;height:54px}.avatar img{width:47px;height:47px}.exit{padding:8px 10px}.sync{font-size:.64rem;padding:5px 7px;max-width:118px;white-space:normal;text-align:center}.task,.routine{align-items:flex-start}.check{width:42px;height:42px}.month-day{min-height:76px;padding:5px 3px}.month-day .mini{font-size:.62rem}}
 </style>
@@ -159,7 +161,7 @@ main{padding-top:18px}
       <div class="avatar"><img src="gansito-icon.svg" alt=""></div>
       <div class="grow">
         <h1 id="heroTitle">Organizador de Gansito</h1>
-        <p id="heroSub">Tarea, rutina y Duolingo</p>
+        <p id="heroSub">Tarea de escuela, rutina y Duolingo</p>
       </div>
       <div class="hero-actions">
         <span class="sync" id="syncStatus">Guardado en este equipo</span>
@@ -210,6 +212,19 @@ function normalizeDuolingoBase(raw){
   if(days===245&&asOf==='2026-12-09'&&updatedAt<DUOLINGO_BASE_DEFAULT.updatedAt)return fallback;
   return {days,asOf,updatedAt};
 }
+function normalizeVacation(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const from=String(raw.from||''),to=String(raw.to||'');
+  const updatedAt=Number(raw.updatedAt)||0;
+  if(!from&&!to)return updatedAt?{from:'',to:'',updatedAt}:null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return null;
+  if(fmtDate(parseDate(from))!==from||fmtDate(parseDate(to))!==to)return null;
+  return {from,to,updatedAt};
+}
+function vacationOn(date,vac){
+  const v=vac===undefined?(typeof state!=='undefined'?state.vacation:null):vac;
+  return !!(v&&v.from&&v.to&&date>=v.from&&date<=v.to);
+}
 function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},routineMarks:{},dishes:{}}}
 function normalizeTombstones(raw){
   const out=emptyTombstones();
@@ -245,7 +260,7 @@ function normalizeRoutineMarks(raw){
 function seedState(){
   return {
     version:2,startDate:START_DATE,_ts:0,
-    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},dishes:{},activity:[],tombstones:emptyTombstones(),
+    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},dishes:{},vacation:null,activity:[],tombstones:emptyTombstones(),
     routine:[
       {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
       {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
@@ -265,6 +280,7 @@ function normalizeState(raw){
   s.duolingoBase=normalizeDuolingoBase(raw.duolingoBase);
   s.routineMarks=normalizeRoutineMarks(raw.routineMarks);
   s.dishes=raw.dishes&&typeof raw.dishes==='object'?raw.dishes:{};
+  s.vacation=normalizeVacation(raw.vacation);
   s.tombstones=normalizeTombstones(raw.tombstones);
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
   s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
@@ -378,6 +394,7 @@ function mergeStates(localRaw,remoteRaw){
   const routine=mergeById(local.routine,remote.routine,{},{});
   out.routine=routine.value.length?routine.value:seedState().routine;
   out.duolingoBase=(remote.duolingoBase.updatedAt>local.duolingoBase.updatedAt)?remote.duolingoBase:local.duolingoBase;
+  out.vacation=((remote.vacation&&remote.vacation.updatedAt)||0)>=((local.vacation&&local.vacation.updatedAt)||0)?remote.vacation:local.vacation;
   const seen=new Set();out.activity=[];
   for(const a of [...(local.activity||[]),...(remote.activity||[])]){
     if(!a)continue;
@@ -391,7 +408,7 @@ function mergeStates(localRaw,remoteRaw){
   return normalizeState(out);
 }
 
-if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,mergeStates,dishesTurn,dishesDone,DISHES_ANCHOR,DUOLINGO_BASE_DEFAULT}}
+if(typeof module!=='undefined'&&module.exports){module.exports={seedState,normalizeState,normalizeDuolingoBase,duolingoStreak,isDue,nextDue,nextDates,freqLabel,addDays,diffDays,mergeStates,normalizeVacation,vacationOn,dishesTurn,dishesDone,DISHES_ANCHOR,DUOLINGO_BASE_DEFAULT}}
 
 let state=seedState();
 let profile=null;
@@ -568,11 +585,11 @@ function pendingSummary(){
   const today=todayStr();const check=state.checkins[today];
   const routine=routineDue(today).filter(r=>!routineDone(today,r.id));
   const school=state.tasks.filter(t=>t.status!=='hechas'&&t.due<=today);
-  const parts=[];
-  if(!check)parts.push('falta el check-in');
+  const parts=[];const vac=vacationOn(today);
+  if(!check&&!vac)parts.push('falta el check-in de tarea de escuela');
   if(!duolingoDone(today))parts.push('falta Duolingo (racha '+duolingoStreak()+')');
   if(routine.length)parts.push('rutina: '+routine.map(r=>r.short||r.label).join(', '));
-  if(school.length)parts.push(school.length+' tarea(s) escolar(es)');
+  if(school.length&&!vac)parts.push(school.length+' tarea(s) de escuela por entregar');
   return parts;
 }
 function checkScheduledNotifications(force){
@@ -691,7 +708,7 @@ function taskCard(t,canEdit){
   const statuses=[['por_hacer','Por hacer'],['haciendo','Haciendo'],['hechas','Hechas']];
   return '<article class="task '+(t.status==='hechas'?'done':'')+'">'+
     '<div class="iconbox c-lav">📘</div><div class="grow">'+
-    '<strong>'+esc(t.subject||'Tarea')+'</strong><div>'+esc(t.text)+'</div>'+
+    '<strong>'+esc(t.subject||'Tarea de escuela')+'</strong><div>'+esc(t.text)+'</div>'+
     '<span class="chip '+(t.due<=today&&t.status!=='hechas'?'yellow':'')+'">'+esc(dueLabel)+'</span>'+
     (t.priority?'<span class="chip pink">'+esc(t.priority)+'</span>':'')+
     (t.notes?'<div class="small muted" style="margin-top:6px">'+esc(t.notes)+'</div>':'')+
@@ -707,31 +724,51 @@ function renderLogin(){
   document.getElementById('tabs').classList.add('hidden');
   document.getElementById('app').innerHTML=
     '<section class="card"><h2>¿Quién va a entrar?</h2><p class="muted">Gansito entra directo. Pollito usa su PIN.</p>'+
-    '<button class="profile-card" data-action="enter-gansito"><span class="profile-icon" style="background:var(--pink-soft)">🐣</span><span><strong>Gansito</strong><span class="muted">Mi tarea, mi rutina y Duolingo</span></span></button>'+
+    '<button class="profile-card" data-action="enter-gansito"><span class="profile-icon" style="background:var(--pink-soft)">🐣</span><span><strong>Gansito</strong><span class="muted">Mi tarea de escuela, mi rutina y Duolingo</span></span></button>'+
     '<div style="height:12px"></div>'+
     '<button class="profile-card" data-action="enter-pollito"><span class="profile-icon" style="background:var(--blue-soft)">🐥</span><span><strong>Pollito</strong><span class="muted">Monitoreo y programación de la rutina</span></span></button></section>'+
     installCard();
 }
 function renderTabs(){
   const tabs=profile==='gansito'
-    ?[['hoy','🏠','Hoy'],['tareas','📘','Tareas'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
+    ?[['hoy','🏠','Hoy'],['tareas','📘','Tarea de escuela'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
     :[['monitoreo','👀','Monitoreo'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
   const nav=document.getElementById('tabs');
   nav.classList.remove('hidden');
   nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+
     '<a class="tab tab-link" href="./patito.html" aria-label="Abrir la app Proyección de Patito" title="Proyección de Patito"><span>🦆</span>Patito</a>';
 }
+function vacationCard(){
+  const v=state.vacation;const today=todayStr();const on=vacationOn(today);
+  let status='';
+  if(v&&v.from&&v.to){
+    status=on?'<span class="chip green">🏖️ Hoy está de vacaciones</span>'
+      :today<v.from?'<span class="chip yellow">Salen el '+esc(prettyDate(v.from))+'</span>'
+      :'<span class="chip">Ya regresó el '+esc(prettyDate(v.to))+'</span>';
+  }
+  return '<section class="card vacation"><div class="row"><div class="iconbox c-sun" style="width:56px;height:56px;font-size:1.8rem">🏖️</div>'+
+    '<div class="grow"><h2>Vacaciones</h2><p class="muted" style="margin:3px 0">Pon de qué fecha sale y qué fecha regresa. Esos días no tendrá tarea de escuela.</p>'+status+'</div></div>'+
+    '<div class="grid2" style="margin-top:12px">'+
+    '<div class="field"><label for="vacFrom">Sale de vacaciones</label><input id="vacFrom" type="date" value="'+esc(v&&v.from?v.from:'')+'"></div>'+
+    '<div class="field"><label for="vacTo">Regresa</label><input id="vacTo" type="date" value="'+esc(v&&v.to?v.to:'')+'"></div></div>'+
+    '<div class="actions"><button class="btn green" data-action="save-vacation">Guardar vacaciones</button>'+
+    (v&&v.from?'<button class="btn secondary" data-action="clear-vacation">Quitar vacaciones</button>':'')+'</div></section>';
+}
 function checkinCard(){
   const today=todayStr();const c=state.checkins[today];
+  if(vacationOn(today)){
+    return '<section class="card"><div class="row"><div class="iconbox c-sun" style="width:56px;height:56px;font-size:1.8rem">🏖️</div><div class="grow"><h2>Vacaciones: sin tarea de escuela</h2>'+
+      '<p class="muted" style="margin:0">Del '+esc(prettyDate(state.vacation.from))+' al '+esc(prettyDate(state.vacation.to))+' no se pide tarea de escuela.</p></div></div></section>';
+  }
   if(!c){
-    return '<section class="card"><h2>¿Hay tarea hoy?</h2><div class="grid2">'+
+    return '<section class="card"><h2>¿Hay tarea de escuela hoy?</h2><div class="grid2">'+
       '<button class="big-choice" style="background:var(--orange)" data-action="checkin" data-value="yes">Sí hay</button>'+
       '<button class="big-choice" style="background:var(--green)" data-action="checkin" data-value="no">No hay</button></div></section>';
   }
-  return '<section class="card"><div class="row"><div class="grow"><h2>'+(c.has?'Sí hay tarea hoy':'No hay tarea hoy')+'</h2>'+
+  return '<section class="card"><div class="row"><div class="grow"><h2>'+(c.has?'Sí hay tarea de escuela hoy':'No hay tarea de escuela hoy')+'</h2>'+
     '<p class="muted" style="margin:0">Respuesta guardada.</p></div>'+
     '<button class="btn secondary smallbtn" data-action="change-checkin">Me equivoqué / Cambiar respuesta</button></div>'+
-    (c.has?'<div class="actions"><button class="btn orange" data-action="add-task">+ Agregar tarea</button></div>':'')+'</section>';
+    (c.has?'<div class="actions"><button class="btn orange" data-action="add-task">+ Agregar tarea de escuela</button></div>':'')+'</section>';
 }
 
 function renderGansitoHoy(){
@@ -747,8 +784,9 @@ function renderGansitoHoy(){
   const tomorrowSchool=schoolTasks().filter(t=>t.status!=='hechas'&&t.due===addDays(today,1));
   const upcoming=upcomingRoutine(7).slice(0,8);
   let html=dishesCard()+'<section class="card"><div class="progress-wrap"><div class="ring" style="--pct:'+pct+'"><div>'+pct+'%</div></div>'+
-    '<div class="grow"><h2>Hoy: '+done+' de '+total+'</h2><p class="muted" style="margin:0">Rutina '+routineDoneCount+'/'+routine.length+' · Duolingo '+(duolingoDone(today)?'hecho':'pendiente')+' · Tareas de hoy '+schoolDone+'/'+schoolToday.length+'</p>'+
+    '<div class="grow"><h2>Hoy: '+done+' de '+total+'</h2><p class="muted" style="margin:0">Rutina '+routineDoneCount+'/'+routine.length+' · Duolingo '+(duolingoDone(today)?'hecho':'pendiente')+' · Tarea de escuela de hoy '+schoolDone+'/'+schoolToday.length+'</p>'+
     '<div class="bar" style="margin-top:12px"><i style="width:'+pct+'%"></i></div></div></div></section>';
+  html+=vacationCard();
   html+=checkinCard();
   html+='<section class="card"><h2>Rutina de hoy · '+routineDoneCount+'/'+routine.length+'</h2>'+
     '<p class="muted">Solo aparece lo que toca hoy.</p>'+
@@ -768,7 +806,7 @@ function renderGansitoHoy(){
 }
 function renderTareas(){
   const groups=[['por_hacer','Por hacer'],['haciendo','Haciendo'],['hechas','Hechas']];
-  let html='<section class="card"><div class="row"><div class="grow"><h2>Mis tareas</h2><p class="muted" style="margin:0">Agrega cada tarea con su fecha de entrega.</p></div>'+
+  let html=vacationCard()+'<section class="card"><div class="row"><div class="grow"><h2>Mis tareas de escuela</h2><p class="muted" style="margin:0">Agrega cada tarea de escuela con su fecha de entrega.</p></div>'+
     '<button class="btn orange" data-action="add-task">+ Agregar</button></div></section>';
   for(const g of groups){
     const list=schoolTasks().filter(t=>t.status===g[0]);
@@ -814,10 +852,10 @@ function renderSemana(){
     html+='<div class="weekday-card '+(date===todayStr()?'today':'')+'"><div class="row"><strong class="grow">'+esc(prettyDateLong(date))+'</strong>'+
       (date===todayStr()?'<span class="chip yellow">Hoy</span>':'')+'</div>'+
       '<div style="margin-top:7px">'+
-      (check?'<span class="chip '+(check.has?'pink':'green')+'">'+(check.has?'Con tarea':'Sin tarea')+'</span>':'')+
+      (vacationOn(date)?'<span class="chip yellow">🏖️ Vacaciones</span>':check?'<span class="chip '+(check.has?'pink':'green')+'">'+(check.has?'Con tarea de escuela':'Sin tarea de escuela')+'</span>':'')+
       (duolingoDone(date)?'<span class="chip green">Duolingo ✓</span>':'')+
       routine.map(r=>'<span class="chip '+(routineDone(date,r.id)?'green':'')+'">'+esc(r.icon||'')+' '+esc(r.short||r.label)+(routineDone(date,r.id)?' ✓':'')+'</span>').join('')+
-      school.map(t=>'<span class="chip lav">📘 '+esc(t.subject||'Tarea')+(t.status==='hechas'?' ✓':'')+'</span>').join('')+
+      school.map(t=>'<span class="chip lav">📘 '+esc(t.subject||'Tarea de escuela')+(t.status==='hechas'?' ✓':'')+'</span>').join('')+
       (!check&&!duolingoDone(date)&&!routine.length&&!school.length?'<span class="muted small">Nada programado</span>':'')+
       '</div></div>';
   }
@@ -853,11 +891,11 @@ function pollitoAlerts(){
   const check=state.checkins[today];
   const routine=routineDue(today);const routinePending=routine.filter(r=>!routineDone(today,r.id));
   const schoolPending=state.tasks.filter(t=>t.status!=='hechas'&&t.due<=today);
-  const pending=[];
-  if(!check)pending.push('falta el check-in de tarea');
+  const pending=[];const vac=vacationOn(today);
+  if(!check&&!vac)pending.push('falta el check-in de tarea de escuela');
   if(!duolingoDone(today))pending.push('falta Duolingo');
   if(routinePending.length)pending.push('rutina pendiente: '+routinePending.map(r=>r.short||r.label).join(', '));
-  if(schoolPending.length)pending.push(schoolPending.length+' tarea(s) escolar(es) por entregar');
+  if(schoolPending.length&&!vac)pending.push(schoolPending.length+' tarea(s) de escuela por entregar');
   if(!pending.length)return '<div class="alert good">Todo marcado por hoy. Sin pendientes.</div>';
   let when='Aviso interno de las 3:00 p. m.';
   if(hour<15)when='Check-in programado a las 3:00 p. m.';
@@ -873,10 +911,10 @@ function summaryText(){
   const ws=weekStart(today);
   const rs=routineStats(ws,addDays(ws,6));const ds=duolingoStats(ws,addDays(ws,6));const ss=schoolStats(ws,addDays(ws,6));
   return 'Gansito · '+prettyDateLong(today)+'\n'+
-    'Check-in: '+(check?(check.has?'sí hay tarea':'no hay tarea'):'sin responder')+'\n'+
+    'Check-in: '+(vacationOn(today)?'vacaciones, sin tarea de escuela':(check?(check.has?'sí hay tarea de escuela':'no hay tarea de escuela'):'sin responder'))+'\n'+
     'Rutina hoy: '+rd+'/'+routine.length+'\n'+
     'Duolingo hoy: '+(duolingoDone(today)?'hecho':'pendiente')+' · racha '+duolingoStreak()+'\n'+
-    'Tareas escolares por entregar: '+schoolPending.length+'\n'+
+    'Tareas de escuela por entregar: '+(vacationOn(today)?0:schoolPending.length)+'\n'+
     'Semana: rutina '+(rs.pct===null?'—':rs.pct+'%')+', Duolingo '+(ds.pct===null?'—':ds.pct+'%')+', escuela '+(ss.pct===null?'—':ss.pct+'%');
 }
 
@@ -905,7 +943,7 @@ function renderMonthCalendar(){
     const inMonth=monthKey(date)===key;
     cells+='<button type="button" class="month-day '+(inMonth?'':'out')+(date===todayStr()?' today':'')+(date===selectedCalendarDate?' selected':'')+'" data-action="calendar-day" data-date="'+date+'" aria-label="'+esc(prettyDateLong(date))+'">'+
       '<span class="dnum">'+parseDate(date).getDate()+'</span>'+
-      '<span class="mini">'+(sum.check?(sum.check.has?'📘 con tarea':'✓ sin tarea'):'— check-in')+'</span>'+
+      '<span class="mini">'+(vacationOn(date)?'🏖️ vacaciones':(sum.check?(sum.check.has?'📘 con tarea de escuela':'✓ sin tarea de escuela'):'— check-in'))+'</span>'+
       '<span class="mini '+(sum.duolingo?'ok':'')+'">🦉 '+(sum.duolingo?'✓':'·')+'</span>'+
       '<span class="mini">💗 <b>'+sum.routineDoneCount+'/'+sum.routine.length+'</b></span>'+
       '<span class="mini">📚 <b>'+sum.schoolDone+'/'+sum.school.length+'</b></span>'+
@@ -913,12 +951,12 @@ function renderMonthCalendar(){
   }
   const sel=daySummary(selectedCalendarDate);
   const detail='<div class="day-detail"><h3>'+esc(prettyDateLong(selectedCalendarDate))+'</h3>'+
-    '<p style="margin:6px 0"><span class="chip '+(sel.check?(sel.check.has?'pink':'green'):'')+'">Check-in: '+(sel.check?(sel.check.has?'sí hay tarea':'no hay tarea'):'sin responder')+'</span>'+
+    '<p style="margin:6px 0">'+(vacationOn(selectedCalendarDate)?'<span class="chip yellow">🏖️ Vacaciones: sin tarea de escuela</span>':'<span class="chip '+(sel.check?(sel.check.has?'pink':'green'):'')+'">Check-in: '+(sel.check?(sel.check.has?'sí hay tarea de escuela':'no hay tarea de escuela'):'sin responder')+'</span>')+
     '<span class="chip '+(sel.duolingo?'green':'')+'">Duolingo: '+(sel.duolingo?'hecho':'no marcado')+'</span>'+
     '<span class="chip">Rutina: '+sel.routineDoneCount+'/'+sel.routine.length+'</span>'+
     '<span class="chip lav">Escuela: '+sel.schoolDone+'/'+sel.school.length+'</span></p>'+
     (sel.routine.length?'<div>'+sel.routine.map(r=>'<span class="chip '+(routineDone(selectedCalendarDate,r.id)?'green':'')+'">'+esc(r.icon||'')+' '+esc(r.short||r.label)+(routineDone(selectedCalendarDate,r.id)?' ✓':'')+'</span>').join('')+'</div>':'<p class="small muted">Sin rutina programada.</p>')+
-    (sel.school.length?sel.school.map(t=>taskCard(t,false)).join(''):'<p class="small muted">Sin tareas escolares con entrega ese día.</p>')+
+    (sel.school.length?sel.school.map(t=>taskCard(t,false)).join(''):'<p class="small muted">Sin tareas de escuela con entrega ese día.</p>')+
     '</div>';
   return '<section class="card"><div class="month-head">'+
     '<button class="iconbtn" data-action="calendar-prev" aria-label="Mes anterior">‹</button>'+
@@ -952,16 +990,16 @@ function renderMonitoreo(){
   const rd=routine.filter(r=>routineDone(today,r.id)).length;
   const check=state.checkins[today];
   const schoolPending=schoolTasks().filter(t=>t.status!=='hechas'&&t.due<=today);
-  let html=dishesCard()+'<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
+  let html=dishesCard()+vacationCard()+'<section class="card"><h2>Monitoreo de hoy</h2>'+pollitoAlerts()+
     '<div class="grid3">'+
-    '<div class="stat"><span class="muted small">Check-in</span><strong>'+(check?(check.has?'Sí hay':'No hay'):'Sin responder')+'</strong><span class="small muted">Tarea de hoy</span></div>'+
+    '<div class="stat"><span class="muted small">Check-in</span><strong>'+(vacationOn(today)?'🏖️ Vacaciones':(check?(check.has?'Sí hay':'No hay'):'Sin responder'))+'</strong><span class="small muted">Tarea de escuela de hoy</span></div>'+
     '<div class="stat"><span class="muted small">Rutina</span><strong>'+rd+'/'+routine.length+'</strong><span class="small muted">Solo lo que toca hoy</span></div>'+
     '<div class="stat"><span class="muted small">Duolingo</span><strong>'+(duolingoDone(today)?'Hecho':'Pendiente')+'</strong><span class="small muted">Racha '+duolingoStreak()+' día(s)</span></div>'+
     '</div><div class="actions"><button class="btn blue" data-action="copy-summary">Copiar resumen</button><button class="btn secondary" data-action="edit-duolingo-base">Corregir racha</button></div></section>';
   html+=syncCard();
   html+=renderMonthCalendar();
   html+='<section class="card"><h2>Rutina de hoy</h2>'+(routine.length?routine.map(r=>routineCard(r,today,false)).join(''):'<div class="empty">Hoy no toca rutina.</div>')+'</section>';
-  html+='<section class="card"><h2>Tareas escolares por entregar</h2>'+(schoolPending.length?schoolPending.map(t=>taskCard(t,false)).join(''):'<div class="empty">Nada por entregar.</div>')+'</section>';
+  html+='<section class="card"><h2>Tareas de escuela por entregar</h2>'+(schoolPending.length?schoolPending.map(t=>taskCard(t,false)).join(''):'<div class="empty">Nada por entregar.</div>')+'</section>';
   html+=installCard();
   return html;
 }
@@ -981,7 +1019,7 @@ function routineManageCard(r){
     '</div></div></div>';
 }
 function renderRutinaPollito(){
-  let html='<section class="card"><div class="row"><div class="grow"><h2>Rutina programada</h2><p class="muted" style="margin:0">Solo Pollito agrega, cambia o quita estas tareas.</p></div>'+
+  let html='<section class="card"><div class="row"><div class="grow"><h2>Rutina programada</h2><p class="muted" style="margin:0">Solo Pollito agrega, cambia o quita estas rutinas.</p></div>'+
     '<button class="btn" data-action="add-routine">+ Agregar</button></div></section>';
   for(const group of [['active','Activas'],['paused','Pausadas'],['removed','Quitadas']]){
     const list=sortedRoutine().filter(r=>r.status===group[0]);
@@ -1060,20 +1098,20 @@ function openDuolingoBaseForm(){
 }
 function openTaskForm(task){
   const t=task||{subject:'',text:'',due:todayStr(),priority:'Normal',notes:''};
-  openModal('<h2>'+(task?'Editar tarea':'Agregar tarea')+'</h2><form id="taskForm">'+
+  openModal('<h2>'+(task?'Editar tarea de escuela':'Agregar tarea de escuela')+'</h2><form id="taskForm">'+
     '<div class="field"><label>Materia</label><input name="subject" list="subjects" value="'+esc(t.subject)+'" required placeholder="Matemáticas, Español…">'+
     '<datalist id="subjects"><option value="Matemáticas"><option value="Español"><option value="Ciencias"><option value="Historia"><option value="Geografía"><option value="Inglés"><option value="Artes"><option value="Educación física"></datalist></div>'+
-    '<div class="field"><label>¿Qué hay que hacer?</label><textarea name="text" required placeholder="Escribe la tarea">'+esc(t.text)+'</textarea></div>'+
+    '<div class="field"><label>¿Qué hay que hacer?</label><textarea name="text" required placeholder="Escribe la tarea de escuela">'+esc(t.text)+'</textarea></div>'+
     '<div class="grid2"><div class="field"><label>Fecha de entrega</label><input name="due" type="date" value="'+esc(t.due)+'" required></div>'+
     '<div class="field"><label>Prioridad</label><select name="priority">'+['Normal','Importante','Urgente'].map(p=>'<option '+(t.priority===p?'selected':'')+'>'+p+'</option>').join('')+'</select></div></div>'+
     '<div class="field"><label>Notas</label><textarea name="notes" placeholder="Página, material, indicaciones…">'+esc(t.notes||'')+'</textarea></div>'+
-    '<div class="actions"><button class="btn orange" type="submit">Guardar tarea</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+    '<div class="actions"><button class="btn orange" type="submit">Guardar tarea de escuela</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
   document.getElementById('taskForm').addEventListener('submit',e=>{
     e.preventDefault();
     const f=new FormData(e.target);
     const values={subject:String(f.get('subject')).trim(),text:String(f.get('text')).trim(),due:String(f.get('due')),priority:String(f.get('priority')),notes:String(f.get('notes')).trim()};
-    if(task){Object.assign(task,values,{updatedAt:Date.now()});closeModal();commit('Gansito','editó una tarea de '+values.subject)}
-    else{state.tasks.push(Object.assign({id:uid('t'),status:'por_hacer',createdAt:Date.now(),updatedAt:Date.now()},values));closeModal();tab='tareas';commit('Gansito','agregó una tarea de '+values.subject)}
+    if(task){Object.assign(task,values,{updatedAt:Date.now()});closeModal();commit('Gansito','editó una tarea de escuela de '+values.subject)}
+    else{state.tasks.push(Object.assign({id:uid('t'),status:'por_hacer',createdAt:Date.now(),updatedAt:Date.now()},values));closeModal();tab='tareas';commit('Gansito','agregó una tarea de escuela de '+values.subject)}
   });
 }
 function routinePreviewFromForm(form){
@@ -1167,20 +1205,28 @@ function handleAction(action,el){
   if(action==='checkin'){
     const has=el.dataset.value==='yes';
     state.checkins[todayStr()]={has,ts:Date.now()};
-    commit('Gansito',has?'respondió que sí hay tarea':'respondió que no hay tarea');return;
+    commit('Gansito',has?'respondió que sí hay tarea de escuela':'respondió que no hay tarea de escuela');return;
   }
-  if(action==='change-checkin'){const d=todayStr();delete state.checkins[d];state.tombstones.checkins[d]=Date.now();commit('Gansito','corrigió su respuesta de tarea');return}
+  if(action==='change-checkin'){const d=todayStr();delete state.checkins[d];state.tombstones.checkins[d]=Date.now();commit('Gansito','corrigió su respuesta de tarea de escuela');return}
+  if(action==='save-vacation'){
+    const from=document.getElementById('vacFrom').value,to=document.getElementById('vacTo').value;
+    if(!from||!to){toast('Pon la fecha de salida y la de regreso');return}
+    if(from>to){toast('La fecha de regreso debe ser después de la salida');return}
+    state.vacation={from,to,updatedAt:Date.now()};
+    commit(profile==='pollito'?'Pollito':'Gansito','puso vacaciones del '+prettyDate(from)+' al '+prettyDate(to));return;
+  }
+  if(action==='clear-vacation'){state.vacation={from:'',to:'',updatedAt:Date.now()};commit(profile==='pollito'?'Pollito':'Gansito','quitó las vacaciones');return}
   if(action==='add-task'){openTaskForm(null);return}
   if(action==='edit-task'){openTaskForm(state.tasks.find(t=>t.id===id));return}
   if(action==='delete-task'){
     const t=state.tasks.find(x=>x.id===id);
-    if(t&&confirm('¿Borrar esta tarea de '+t.subject+'?')){state.tasks=state.tasks.filter(x=>x.id!==id);state.tombstones.tasks[id]=Date.now();commit('Gansito','borró una tarea de '+t.subject)}
+    if(t&&confirm('¿Borrar esta tarea de escuela de '+t.subject+'?')){state.tasks=state.tasks.filter(x=>x.id!==id);state.tombstones.tasks[id]=Date.now();commit('Gansito','borró una tarea de escuela de '+t.subject)}
     return;
   }
   if(action==='task-status'){
     const t=state.tasks.find(x=>x.id===id);if(!t)return;
     t.status=el.dataset.status;t.updatedAt=Date.now();t.completedAt=t.status==='hechas'?Date.now():null;
-    commit('Gansito','movió una tarea de '+t.subject+' a '+el.textContent.trim());return;
+    commit('Gansito','movió una tarea de escuela de '+t.subject+' a '+el.textContent.trim());return;
   }
   if(action==='toggle-duolingo'){
     const today=todayStr();
