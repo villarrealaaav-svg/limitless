@@ -83,6 +83,19 @@
   .final-row .val{font-family:"Caveat",cursive;font-size:42px;font-weight:700;line-height:1}
   .final-row .val.sobra{color:#1e7a46}
   .final-row .val.falta{color:#c92a2a}
+  /* Hojita: sobrante que entra y sobrante que pasa a la siguiente */
+  .sobrante-val{color:#1e7a46}
+  ul.renglones li.sobrante-ajuste-li{display:block;padding:4px 0 10px}
+  .sobrante-ajuste{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+  .sobrante-ajuste label{font-size:13px;font-weight:600;color:#6d6875}
+  .sobrante-ajuste .peso-input{display:inline-flex;align-items:center;gap:.25rem;font-weight:800}
+  .sobrante-ajuste input{width:7rem;border:1px solid rgba(35,41,70,.3);border-radius:.5rem;background:#fff;color:#232946;font-family:inherit;font-size:1rem;font-weight:700;text-align:right;padding:.375rem .5rem;min-height:2.5rem}
+  .btn-hoja{border-radius:9999px;border:1.5px solid #c2255c;background:transparent;color:#c2255c;font-size:.875rem;font-weight:700;padding:.375rem .875rem;min-height:2.5rem}
+  .btn-hoja:disabled{opacity:.45}
+  .pasar-box{margin-top:1rem;border:1.5px dashed rgba(30,122,70,.55);border-radius:8px;padding:.75rem .875rem;background:rgba(47,158,68,.07)}
+  .pasar-box h4{font-family:"Caveat",cursive;font-size:26px;font-weight:700;line-height:1.1;margin:0;color:#1e7a46}
+  .pasar-box p{margin:.375rem 0 0;font-size:.9375rem}
+  .pasar-box .sobrante-ajuste{margin-top:.625rem}
   .qder b.sobra{color:#1e7a46}
   .qder b.falta{color:#c92a2a}
   @media (prefers-color-scheme: dark){ .qder b.sobra{color:#69db7c} .qder b.falta{color:#ff8787} }
@@ -362,6 +375,7 @@ var config = (function(){
   return {
     sueldoCents: 300000,
     ahorroPct: 10,
+    sobrantes: {},
     gastos: [
       { id: 1, nombre: "Pasaje", montoCents: 35000, frecuencia: "semanal" },
       { id: 2, nombre: "Telmex", montoCents: 15000, frecuencia: "mensual" },
@@ -370,6 +384,9 @@ var config = (function(){
   };
 })();
 config.gastos.forEach(function(g){ if (g.id >= nextId) nextId = g.id + 1; });
+/* Ajustes del sobrante por quincena: { "3": { entraManualCents, pasarCents } }.
+   Arranca vacío sin pisar datos guardados; se sincroniza dentro de config. */
+if (!config.sobrantes || typeof config.sobrantes !== "object") config.sobrantes = {};
 var tabActual = "proyeccion";
 var abierta = null; // número de quincena abierta
 var editandoId = null;
@@ -413,6 +430,65 @@ function comprasDeQuincena(numero){
   return { items: items, totalCents: totalCents };
 }
 
+/* ---------- Sobrante que pasa de quincena en quincena ----------
+   Si una quincena sobra, ese sobrante entra sumando a la siguiente
+   ("Sobrante de la quincena pasada"), como libreta de organigastos,
+   para cubrir las quincenas donde falta. Si falta, no se pasa deuda:
+   la siguiente arranca en $0. Por quincena se puede ajustar a mano
+   cuánto entra (entraManualCents) y cuánto se pasa a la siguiente
+   (pasarCents; sin ajuste pasa todo, y lo que no pasa queda anotado
+   como apartado para otra cosa). La cadena se recalcula sola con
+   cualquier cambio de fichas, precios, compras o ajustes. */
+function ajusteSobrante(numero){
+  var a = config.sobrantes && config.sobrantes[numero];
+  return (a && typeof a === "object") ? a : {};
+}
+function calcularCadenaSobrantes(){
+  var hoja = calcularHoja();
+  var menuQ = costoMenuQuincena();
+  var entraAutoCents = 0;
+  var cadena = [];
+  for (var numero = 1; numero <= 24; numero++){
+    var comprasQ = comprasDeQuincena(numero);
+    var ajuste = ajusteSobrante(numero);
+    var entraManualCents = (typeof ajuste.entraManualCents === "number" && isFinite(ajuste.entraManualCents))
+      ? Math.max(0, Math.round(ajuste.entraManualCents)) : null;
+    var entraCents = entraManualCents !== null ? entraManualCents : entraAutoCents;
+    var sobraCents = hoja.quedanCents + entraCents - menuQ.totalCents - comprasQ.totalCents;
+    var disponibleCents = Math.max(0, sobraCents);
+    var pasarManualCents = (typeof ajuste.pasarCents === "number" && isFinite(ajuste.pasarCents))
+      ? Math.max(0, Math.round(ajuste.pasarCents)) : null;
+    var pasarCents = pasarManualCents !== null
+      ? Math.min(pasarManualCents, disponibleCents) : disponibleCents;
+    cadena.push({
+      numero: numero,
+      entraAutoCents: entraAutoCents,
+      entraManualCents: entraManualCents,
+      entraCents: entraCents,
+      menuCents: menuQ.totalCents,
+      comprasCents: comprasQ.totalCents,
+      sobraCents: sobraCents,
+      pasarManualCents: pasarManualCents,
+      pasarCents: pasarCents,
+      usadoOtraCosaCents: disponibleCents - pasarCents
+    });
+    entraAutoCents = pasarCents;
+  }
+  return cadena;
+}
+function guardarAjusteSobrante(numero, cambios){
+  if (!config.sobrantes || typeof config.sobrantes !== "object") config.sobrantes = {};
+  var actual = ajusteSobrante(numero);
+  var nuevo = {
+    entraManualCents: (typeof actual.entraManualCents === "number") ? actual.entraManualCents : null,
+    pasarCents: (typeof actual.pasarCents === "number") ? actual.pasarCents : null
+  };
+  if ("entraManualCents" in cambios) nuevo.entraManualCents = cambios.entraManualCents;
+  if ("pasarCents" in cambios) nuevo.pasarCents = cambios.pasarCents;
+  if (nuevo.entraManualCents === null && nuevo.pasarCents === null) delete config.sobrantes[numero];
+  else config.sobrantes[numero] = nuevo;
+}
+
 function parsePesos(texto){
   var limpio = String(texto).replace(/[^0-9.]/g, "");
   if (!limpio) return null;
@@ -448,13 +524,15 @@ function renderProyeccion(){
      del Menú, a los precios de hoy); las compras cambian según lo que toca
      en cada quincena, así que la sobra o falta varía de hoja en hoja. */
   var menuQ = costoMenuQuincena();
+  var cadena = calcularCadenaSobrantes();
   var items = QUINCENAS.map(function(q){
     var comprasQ = comprasDeQuincena(q.numero);
-    var sobra = hoja.quedanCents - menuQ.totalCents - comprasQ.totalCents;
+    var sobra = cadena[q.numero - 1].sobraCents;
+    var entra = cadena[q.numero - 1].entraCents;
     var etiqueta = sobra >= 0 ? "Te sobra" : "Te falta";
     return '<li><button type="button" class="qbtn" data-q="' + q.numero + '" aria-label="Abrir la hoja de la quincena ' + q.numero + ', ' + esc(q.rango) + '. Compras de esa quincena ' + dinero(comprasQ.totalCents) + ', ' + etiqueta.toLowerCase() + ' ' + dinero(Math.abs(sobra)) + '">' +
       '<span class="qnum">' + q.numero + '</span>' +
-      '<span class="qmid"><b>Quincena ' + q.numero + ' · ' + esc(q.mes) + '</b><span>' + esc(q.rango) + ' de 2027 · compras ' + dinero(comprasQ.totalCents) + '</span></span>' +
+      '<span class="qmid"><b>Quincena ' + q.numero + ' · ' + esc(q.mes) + '</b><span>' + esc(q.rango) + ' de 2027 · compras ' + dinero(comprasQ.totalCents) + (entra > 0 ? ' · + sobrante ' + dinero(entra) : '') + '</span></span>' +
       '<span class="qder"><span>' + etiqueta + '</span><b class="' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</b></span>' +
       '</button></li>';
   }).join("");
@@ -462,7 +540,7 @@ function renderProyeccion(){
     '<div class="pt">' +
       '<h1 class="titulo">Mi proyección 2027</h1>' +
       '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y las <strong>compras que tocan</strong> en esa quincena según el tiempo de cada producto.</p>' +
-      '<p class="small dim" style="margin:.25rem 0 0">Lo de cada quincena sale en cada hoja a su precio completo; lo mensual cada 2 quincenas, lo de 2 meses cada 4, y así, contando desde la quincena 1. Por eso unas quincenas sobra y en otras falta. Todo se actualiza solo si cambian fichas, precios o tiempos.</p>' +
+      '<p class="small dim" style="margin:.25rem 0 0">Lo de cada quincena sale en cada hoja a su precio completo; lo mensual cada 2 quincenas, lo de 2 meses cada 4, y así, contando desde la quincena 1. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. Todo se actualiza solo si cambian fichas, precios o tiempos.</p>' +
       '<ul class="lista">' + items + '</ul>' +
     '</div>';
   app.querySelectorAll("[data-q]").forEach(function(b){
@@ -490,6 +568,25 @@ function renderHoja(q, hoja){
      de la tarjeta Compras de Maestra, solo lo que toca esta quincena. */
   var menuQ = costoMenuQuincena();
   var comprasQ = comprasDeQuincena(q.numero);
+  var cad = calcularCadenaSobrantes()[q.numero - 1];
+  var detalleEntra = q.numero === 1
+    ? "con lo que arrancan esta quincena"
+    : "lo que sobró la quincena pasada y se guardó para esta";
+  if (cad.entraManualCents !== null) detalleEntra += " · ajustado a mano";
+  var lisSobrante =
+    '<li><span><span class="sub-verde concepto">Sobrante de la quincena pasada</span>' +
+      '<span class="detalle">' + detalleEntra + '</span></span>' +
+      '<span class="apartado"><b class="sobrante-val">+' + dinero(cad.entraCents) + '</b>' +
+      '<span>quedan ' + dinero(queda + cad.entraCents) + '</span></span></li>' +
+    '<li class="sobrante-ajuste-li"><div class="sobrante-ajuste">' +
+      '<label for="sobrante-entra">Ajustar lo que entra ($)</label>' +
+      '<span class="peso-input">$<input id="sobrante-entra" inputmode="decimal" value="' + (cad.entraCents / 100) + '" aria-label="Sobrante que entra a esta quincena, en pesos"></span>' +
+      '<button type="button" class="btn-hoja" id="btn-sobrante-entra">Guardar ajuste</button>' +
+      (cad.entraManualCents !== null
+        ? '<button type="button" class="btn-hoja" id="btn-sobrante-auto">Usar el automático (' + dinero(cad.entraAutoCents) + ')</button>'
+        : '') +
+    '</div></li>';
+  queda += cad.entraCents;
   var lisVida = [
     { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
     { concepto: "Compras (despensa)", detalle: comprasQ.items.length
@@ -517,6 +614,31 @@ function renderHoja(q, hoja){
       '</details>';
   }
 
+  var pasarHtml = "";
+  if (sobra > 0 && q.numero < 24){
+    pasarHtml =
+      '<section class="pasar-box" aria-label="Pasar el sobrante a la siguiente quincena">' +
+        '<h4>Pasar a la siguiente quincena</h4>' +
+        '<p>Te sobran <strong>' + dinero(sobra) + '</strong> en total. Pasan <strong>' + dinero(cad.pasarCents) + '</strong> como sobrante de la quincena ' + (q.numero + 1) + '.' +
+        (cad.usadoOtraCosaCents > 0
+          ? ' Quedan <strong>' + dinero(cad.usadoOtraCosaCents) + '</strong> apartados para otra cosa, anotados aquí y no pasan.'
+          : ' Si agarran un poquito para otra cosa, baja la cantidad y lo demás sigue pasando.') + '</p>' +
+        '<div class="sobrante-ajuste">' +
+          '<label for="sobrante-pasar">Cantidad a pasar ($)</label>' +
+          '<span class="peso-input">$<input id="sobrante-pasar" inputmode="decimal" value="' + (cad.pasarCents / 100) + '" aria-label="Cantidad del sobrante que pasa a la siguiente quincena, en pesos"></span>' +
+          '<button type="button" class="btn-hoja" id="btn-sobrante-pasar">Guardar</button>' +
+          '<button type="button" class="btn-hoja" id="btn-sobrante-todo"' + (cad.pasarManualCents === null ? ' disabled' : '') + '>' +
+            (cad.pasarManualCents === null ? 'Ya pasa todo ✓' : 'Pasar todo') + '</button>' +
+        '</div>' +
+      '</section>';
+  } else if (sobra > 0){
+    pasarHtml = '<p class="nota-hoja">Es la última quincena del año: te quedan <strong>' + dinero(sobra) + '</strong> de sobrante final.</p>';
+  } else if (q.numero < 24){
+    pasarHtml = '<p class="nota-hoja">' + (sobra < 0
+      ? 'Esta quincena falta, así que no pasa deuda: la siguiente arranca con sobrante $0, salvo que lo ajustes a mano en su hoja.'
+      : 'No sobra nada para pasar: la siguiente arranca con sobrante $0.') + '</p>';
+  }
+
   app.innerHTML =
     '<div style="padding-top:.75rem">' +
       '<button type="button" class="volver" id="btn-volver">← Todas las quincenas</button>' +
@@ -532,14 +654,39 @@ function renderHoja(q, hoja){
         '<div class="total-row"><span class="lbl">Total a guardar<br>cada quincena:</span><span class="val">' + dinero(hoja.totalGuardarCents) + '</span></div>' +
         '<div class="libres-row"><span class="lbl">Te quedan:</span><span class="val">' + dinero(hoja.quedanCents) + '</span></div>' +
         '<h3 class="hoja-seccion">De lo que te queda</h3>' +
-        '<ul class="renglones">' + lisVida + '</ul>' +
+        '<ul class="renglones">' + lisSobrante + lisVida + '</ul>' +
         desgloseHtml +
         '<div class="final-row"><span class="lbl">' + (sobra >= 0 ? "Te sobra:" : "Te falta:") + '</span>' +
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
-        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Si cambias fichas, precios o tiempos, esta hoja se recalcula sola.</p>' +
+        pasarHtml +
+        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas.</p>' +
       '</article>' +
     '</div>';
   document.getElementById("btn-volver").addEventListener("click", function(){ abierta = null; render(); });
+  var btnEntra = document.getElementById("btn-sobrante-entra");
+  if (btnEntra) btnEntra.addEventListener("click", function(){
+    var cents = parsePesos(document.getElementById("sobrante-entra").value);
+    if (cents === null || cents < 0) return;
+    guardarAjusteSobrante(q.numero, { entraManualCents: cents });
+    render();
+  });
+  var btnAuto = document.getElementById("btn-sobrante-auto");
+  if (btnAuto) btnAuto.addEventListener("click", function(){
+    guardarAjusteSobrante(q.numero, { entraManualCents: null });
+    render();
+  });
+  var btnPasar = document.getElementById("btn-sobrante-pasar");
+  if (btnPasar) btnPasar.addEventListener("click", function(){
+    var cents = parsePesos(document.getElementById("sobrante-pasar").value);
+    if (cents === null || cents < 0) return;
+    guardarAjusteSobrante(q.numero, { pasarCents: cents });
+    render();
+  });
+  var btnTodo = document.getElementById("btn-sobrante-todo");
+  if (btnTodo) btnTodo.addEventListener("click", function(){
+    guardarAjusteSobrante(q.numero, { pasarCents: null });
+    render();
+  });
 }
 
 /* ---------- Maestra ---------- */
@@ -1287,14 +1434,16 @@ function barraHtml(etiqueta, cents, maxCents, color){
   return '<div class="barra-fila"><div class="barra-cab"><span>' + esc(etiqueta) + '</span><b>' + dinero(cents) + '</b></div>' +
     '<div class="barra-pista"><div class="barra-relleno" style="width:' + pct.toFixed(1) + '%;background:' + color + '"></div></div></div>';
 }
-function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, despensaCents){
-  var sobra = quedan - comidaCents - despensaCents;
-  var maxCents = Math.max(sueldo, apartados, quedan, comidaCents, despensaCents, Math.abs(sobra), 1);
+function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, despensaCents, sobranteEntraCents){
+  var entra = sobranteEntraCents || 0;
+  var sobra = quedan + entra - comidaCents - despensaCents;
+  var maxCents = Math.max(sueldo, apartados, quedan, comidaCents, despensaCents, entra, Math.abs(sobra), 1);
   return '<section class="card bloque-graf" aria-label="' + esc(titulo) + '">' +
     '<h2>' + esc(titulo) + '</h2><p class="rango">' + esc(rango) + '</p>' +
     barraHtml("Sueldo", sueldo, maxCents, "#7c6aae") +
     barraHtml("Apartados", apartados, maxCents, "#e8873a") +
     barraHtml("Te quedan", quedan, maxCents, "#2f9e6e") +
+    (entra > 0 ? barraHtml("Sobrante de la quincena pasada", entra, maxCents, "#1e7a46") : "") +
     barraHtml("Comida (menú)", comidaCents, maxCents, "#e64980") +
     barraHtml("Despensa (compras)", despensaCents, maxCents, "#b07d2b") +
     barraHtml(sobra >= 0 ? "Te sobra después de comida y despensa" : "Te falta después de comida y despensa", sobra, maxCents, sobra >= 0 ? "#1c9bb5" : "#c92a2a") +
@@ -1304,6 +1453,7 @@ function renderResumen(){
   var hoja = calcularHoja();
   var menuQ = costoMenuQuincena();
   var despensaQ = Math.round(totalesCompra().quincenaCents);
+  var cadena = calcularCadenaSobrantes();
   var enCurso = numeroQuincenaEnCurso();
   var proxima = Math.min(24, enCurso + 1);
   var qCurso = QUINCENAS[enCurso - 1];
@@ -1312,9 +1462,9 @@ function renderResumen(){
     '<div class="pt"><h1 class="titulo">Resumen</h1>' +
     '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
     bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ, cadena[enCurso - 1].entraCents) +
     bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaQ, cadena[proxima - 1].entraCents) +
     bloqueGrafica("Anual", "Las 24 quincenas de 2027 · comida y despensa anuales estimadas: las de una quincena × 24",
       config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaQ * 24) +
     '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
@@ -1929,6 +2079,7 @@ function patitoDetectarCambios(){
 function patitoAplicarSeccion(nombre, datos){
   if (nombre === "config"){
     config = datos;
+    if (!config.sobrantes || typeof config.sobrantes !== "object") config.sobrantes = {};
     nextId = 4;
     (config.gastos || []).forEach(function(g){ if (g.id >= nextId) nextId = g.id + 1; });
   } else if (nombre === "menu"){
