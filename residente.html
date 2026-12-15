@@ -12,13 +12,12 @@
 body{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.45}
 h1,h2,h3{font-family:"Fraunces",serif;font-weight:650;line-height:1.12}
 h1 em,h2 em{font-style:italic;color:var(--clay)}
-a{color:inherit}
 .wrap{max-width:1500px;margin:0 auto;padding:1.1rem 1rem 5.5rem}
-.back{display:inline-flex;gap:.35rem;align-items:center;text-decoration:none;font-weight:700;font-size:.86rem;color:var(--ink-soft);margin-bottom:1rem}
+.back{display:inline-flex;gap:.35rem;text-decoration:none;font-weight:700;font-size:.86rem;color:var(--ink-soft);margin-bottom:1rem}
 .kicker{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
 header.top{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.1rem}
 header.top h1{font-size:clamp(2rem,5vw,3.2rem)}
-.sub{color:var(--ink-soft);max-width:46rem}
+.sub{color:var(--ink-soft);max-width:48rem}
 .status{display:inline-flex;align-items:center;gap:.45rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.42rem .8rem;font-size:.84rem;font-weight:700}
 .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--ink-soft)}
 .dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.wait{background:var(--clay)}
@@ -33,22 +32,22 @@ nav.tabs::-webkit-scrollbar{display:none}
 .muted{color:var(--ink-soft);font-size:.92rem}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.85rem}
-.stat .n{font-family:"Fraunces",serif;font-size:1.55rem;font-weight:650}
+.stat .n{font-family:"Fraunces",serif;font-size:1.45rem;font-weight:650}
 .stat .l{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.8rem 0}
 .btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:.58rem 1rem;font:inherit;font-weight:800;cursor:pointer}
 .btn.primary{background:var(--clay);border-color:var(--clay);color:#fbf8f1}
 .btn.danger{color:var(--bad)}
-.btn:active{transform:translateY(1px)}
 .search{flex:1 1 180px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.58rem 1rem;font:inherit;color:var(--ink)}
 .items{display:grid;gap:.75rem}
 .item{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:.85rem}
 .item-head{display:flex;gap:.7rem;align-items:flex-start;justify-content:space-between}
 .item-title{font-weight:800;font-size:1.02rem;overflow-wrap:anywhere}
+.badge{display:inline-block;background:var(--clay-soft);color:var(--clay);border:1px solid rgba(181,96,58,.4);border-radius:999px;padding:.08rem .55rem;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:.4rem;vertical-align:middle}
 .fields{display:grid;gap:.28rem;margin-top:.55rem}
 .field{display:flex;gap:.6rem;justify-content:space-between;border-top:1px dashed var(--line);padding-top:.28rem;font-size:.92rem}
-.field b{color:var(--ink-soft);font-weight:700;text-transform:capitalize}
-.field span{text-align:right;overflow-wrap:anywhere;white-space:pre-wrap}
+.field b{color:var(--ink-soft);font-weight:700}
+.field span{text-align:right;overflow-wrap:anywhere}
 .item-actions{display:flex;gap:.45rem;flex:0 0 auto}
 .small{padding:.35rem .7rem;font-size:.84rem}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:1rem;color:var(--ink-soft);text-align:center}
@@ -60,13 +59,19 @@ dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);bord
 dialog::backdrop{background:rgba(42,37,32,.45)}
 .dlg-body{padding:1.1rem;overflow:auto;max-height:calc(100vh - 2rem)}
 .dlg-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
-.error{background:rgba(181,68,52,.1);border:1px solid rgba(181,68,52,.35);color:var(--bad);border-radius:12px;padding:.75rem .9rem;font-weight:700}
-.steps{display:grid;gap:.55rem;margin:.9rem 0 .9rem 1.2rem}
-.steps li{padding-left:.2rem}
-pre.rules{white-space:pre;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.85rem;line-height:1.5}
 .notice{background:var(--clay-soft);border:1px solid rgba(181,96,58,.35);border-radius:12px;padding:.75rem .9rem}
-pre.tree{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.82rem;max-height:70vh;overflow:auto}
-.hidden{display:none!important}
+pre.rules,pre.tree{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem;font-size:.85rem;line-height:1.5;overflow:auto}
+pre.tree{max-height:70vh;font-size:.82rem}
+.steps{display:grid;gap:.55rem;margin:.9rem 0 .9rem 1.2rem}
+.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:.6rem;align-items:center;font-size:.9rem;padding:.3rem 0}
+.bar-track{background:var(--paper);border:1px solid var(--line);border-radius:999px;height:.85rem;overflow:hidden}
+.bar-fill{background:var(--clay);height:100%;border-radius:999px;min-width:2px}
+.bar-fill.ok{background:var(--ok)}
+.progress{height:.7rem;background:var(--paper);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:.5rem}
+.progress>div{background:var(--clay);height:100%}
+.sobre{border:1.5px dashed var(--clay);background:var(--card)}
+.sobre .pagar{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:650;color:var(--clay)}
+.weeknav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
 @media(min-width:768px){
   .wrap{padding:1.4rem 1.4rem 4rem}
@@ -88,24 +93,20 @@ footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
 <body>
 <div class="wrap">
   <a class="back" href="negocios.html">‹ Negocios · Limitless Systems</a>
-
-
   <section id="appView">
     <header class="top">
       <div>
         <div class="kicker">Control de obra · Negocios</div>
         <h1>Residente <em>Digital</em></h1>
-        <p class="sub">Clientes y obras, costos, materiales, asistencia y adelantos. Todo lo que estaba guardado en tu documento, completo, con sus subcarpetas.</p>
+        <p class="sub">Todo enlazado: cliente → obra → presupuesto → ingreso → gráfica y resumen semanal. Nómina en sobres, adelantos que se descuentan solos, materiales, costos y gasolina ligados a su obra.</p>
       </div>
-      <div style="display:grid;gap:.5rem;justify-items:end">
-        <span class="status"><span class="dot wait" id="syncDot"></span><span id="syncText">Conectando…</span></span>
-      </div>
+      <span class="status"><span class="dot wait" id="syncDot"></span><span id="syncText">Conectando…</span></span>
     </header>
     <div class="layout">
       <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
       <main id="main"></main>
     </div>
-    <footer>Datos en tu Firebase · Residente Digital · app/estado. Al guardar se conserva el documento completo, incluidos los campos que esta pantalla no edita.</footer>
+    <footer>Datos en tu Firebase · Residente Digital · app/estado. Lo marcado EJEMPLO es de muestra: bórralo cuando quieras. Al guardar se conserva el documento completo.</footer>
   </section>
 </div>
 
@@ -123,7 +124,7 @@ footer{color:var(--ink-soft);font-size:.88rem;margin-top:1.4rem}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDpHG8pVfHSEHqCc8Z5Ohqonyi2xTmhHB0",
@@ -133,39 +134,145 @@ const firebaseConfig = {
   messagingSenderId: "1062748233910",
   appId: "1:1062748233910:web:eb0b0357e4b02d659e8617"
 };
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const db = getFirestore(initializeApp(firebaseConfig));
 const docRef = doc(db, "app", "estado");
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + Number(n || 0).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+const num = v => { const n = Number(String(v ?? "").replace(/[^0-9.\-]/g,"")); return isFinite(n) ? n : 0; };
 const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const titleCase = s => String(s).replace(/[_-]+/g," ").replace(/\b\w/g, c => c.toUpperCase());
+const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const iso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+const todayISO = () => iso(new Date());
+const addDays = (base, n) => { const d = new Date(base + "T12:00:00"); d.setDate(d.getDate()+n); return iso(d); };
+function mondayOf(dateISO){ const d = new Date((dateISO||todayISO()) + "T12:00:00"); const day = (d.getDay()+6)%7; d.setDate(d.getDate()-day); return iso(d); }
+const inWeek = (fecha, monday) => fecha && fecha >= monday && fecha <= addDays(monday,6);
+const fmtDate = f => f ? new Date(f+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"}) : "—";
 
-// Secciones conocidas del control de obra. Si el documento trae otras llaves,
-// se agregan solas como secciones: nada de lo guardado queda fuera.
-const KNOWN = [
-  {key:"clientes", label:"Clientes / Obras", fields:["nombre","obra","direccion","telefono","presupuesto","estado","notas"]},
-  {key:"costos", label:"Costos", fields:["fecha","concepto","categoria","monto","obra","notas"]},
-  {key:"materiales", label:"Materiales", fields:["fecha","material","cantidad","unidad","costoUnitario","total","proveedor","obra","notas"]},
-  {key:"asistencia", label:"Asistencia", fields:["fecha","trabajador","entrada","salida","horas","pagoDia","notas"]},
-  {key:"adelantos", label:"Adelantos", fields:["fecha","persona","concepto","monto","notas"]},
-  {key:"empresa", label:"Empresa", fields:["nombre","contacto","direccion","telefono","logo"]}
+// ---------- colecciones enlazadas ----------
+const COLS = {
+  clientes:     {label:"Clientes",     fields:["nombre","telefono","direccion","estado","notas"]},
+  obras:        {label:"Obras",        fields:["nombre","clienteId","direccion","estado","notas"]},
+  presupuestos: {label:"Presupuestos", fields:["concepto","clienteId","obraId","monto","fecha","estado","notas"]},
+  ingresos:     {label:"Ingresos",     fields:["fecha","concepto","monto","obraId","presupuestoId","notas"]},
+  trabajadores: {label:"Trabajadores", fields:["nombre","puesto","sueldoDia","diasSemana","obraId","telefono","notas"]},
+  adelantos:    {label:"Adelantos",    fields:["fecha","trabajadorId","persona","concepto","monto","notas"]},
+  costos:       {label:"Costos",       fields:["fecha","concepto","categoria","monto","obraId","notas"]},
+  materiales:   {label:"Materiales",   fields:["fecha","material","cantidad","unidad","costoUnitario","total","proveedor","obraId","notas"]},
+  gasolina:     {label:"Gasolina",     fields:["fecha","vehiculo","litros","costo","obraId","notas"]}
+};
+const TABS = [
+  {key:"resumen", label:"Resumen semanal"},
+  {key:"clientes", label:"Clientes"},
+  {key:"obras", label:"Obras"},
+  {key:"presupuestos", label:"Presupuestos"},
+  {key:"ingresos", label:"Ingresos"},
+  {key:"nomina", label:"Nómina · Sobres"},
+  {key:"adelantos", label:"Adelantos"},
+  {key:"costos", label:"Costos"},
+  {key:"materiales", label:"Materiales"},
+  {key:"gasolina", label:"Gasolina"},
+  {key:"trabajadores", label:"Trabajadores"},
+  {key:"empresa", label:"Empresa"},
+  {key:"__todo", label:"Todo el documento"}
 ];
-const MONEY_KEYS = ["monto","total","costo","precio","importe","presupuesto","pago","pagodia","saldo","cantidadtotal"];
+const LINK_LABEL = {clienteId:"Cliente", obraId:"Obra", presupuestoId:"Presupuesto", trabajadorId:"Trabajador"};
+const LINK_COL = {clienteId:"clientes", obraId:"obras", presupuestoId:"presupuestos", trabajadorId:"trabajadores"};
 
-let fullDoc = {};       // documento completo tal como vive en Firestore
-let state = {};         // fullDoc.state completo, con todas sus llaves y subcarpetas
-let activeTab = "resumen";
-let searchText = "";
-let unsub = null;
-let saving = false;
+let fullDoc = {}, state = {}, activeTab = "resumen", searchText = "";
+let weekMonday = mondayOf(todayISO());
+let unsub = null, saving = false, loaded = false, ejemploLocal = false;
 
-function setSync(kind, text){
-  $("#syncDot").className = "dot " + kind;
-  $("#syncText").textContent = text;
+const list = k => Array.isArray(state[k]) ? state[k] : [];
+const byId = (k,id) => list(k).find(x => isObj(x) && x.id === id);
+function nameOf(k, id){
+  const r = byId(k, id); if(!r) return "";
+  return r.nombre || r.concepto || r.obra || r.material || id;
 }
+function setSync(kind, text){ $("#syncDot").className = "dot " + kind; $("#syncText").textContent = text; }
+
+// ---------- datos ejemplo, marcados, una sola vez ----------
+function seedExamples(){
+  const hoy = todayISO(), lun = mondayOf(hoy), lunPasada = addDays(lun,-7);
+  const ej = o => ({...o, ejemplo:true});
+  const add = (k, rows) => { state[k] = [...list(k), ...rows.filter(r => !byId(k, r.id))]; };
+  add("clientes", [
+    ej({id:"ej-cli-1", nombre:"EJEMPLO · Familia Hernández", telefono:"993 000 0001", direccion:"Col. Reforma, Villahermosa", estado:"Activo", notas:"Cliente ejemplo, bórralo cuando quieras."}),
+    ej({id:"ej-cli-2", nombre:"EJEMPLO · Arq. Martínez", telefono:"993 000 0002", direccion:"Fracc. Mayab", estado:"Activo", notas:""}),
+    ej({id:"ej-cli-3", nombre:"EJEMPLO · Sra. Carmen López", telefono:"993 000 0003", direccion:"Col. Atasta", estado:"En cotización", notas:""})
+  ]);
+  add("obras", [
+    ej({id:"ej-obra-1", nombre:"EJEMPLO · Remodelación cocina Hernández", clienteId:"ej-cli-1", direccion:"Col. Reforma", estado:"En curso", notas:""}),
+    ej({id:"ej-obra-2", nombre:"EJEMPLO · Casa deportiva Martínez", clienteId:"ej-cli-2", direccion:"Fracc. Mayab", estado:"En curso", notas:""}),
+    ej({id:"ej-obra-3", nombre:"EJEMPLO · Baño Carmen López", clienteId:"ej-cli-3", direccion:"Col. Atasta", estado:"Por iniciar", notas:""})
+  ]);
+  add("presupuestos", [
+    ej({id:"ej-pre-1", concepto:"EJEMPLO · Cocina integral y acabados", clienteId:"ej-cli-1", obraId:"ej-obra-1", monto:85000, fecha:addDays(lunPasada,0), estado:"Aprobado", notas:""}),
+    ej({id:"ej-pre-2", concepto:"EJEMPLO · Estructura y losa casa deportiva", clienteId:"ej-cli-2", obraId:"ej-obra-2", monto:240000, fecha:addDays(lunPasada,1), estado:"Aprobado", notas:""}),
+    ej({id:"ej-pre-3", concepto:"EJEMPLO · Remodelación de baño", clienteId:"ej-cli-3", obraId:"ej-obra-3", monto:42000, fecha:hoy, estado:"En revisión", notas:""})
+  ]);
+  add("ingresos", [
+    ej({id:"ej-ing-1", fecha:addDays(lunPasada,1), concepto:"EJEMPLO · Anticipo cocina", monto:30000, obraId:"ej-obra-1", presupuestoId:"ej-pre-1", notas:""}),
+    ej({id:"ej-ing-2", fecha:addDays(lunPasada,3), concepto:"EJEMPLO · Estimación 1 casa deportiva", monto:60000, obraId:"ej-obra-2", presupuestoId:"ej-pre-2", notas:""}),
+    ej({id:"ej-ing-3", fecha:addDays(lun,0), concepto:"EJEMPLO · Avance cocina semana", monto:15000, obraId:"ej-obra-1", presupuestoId:"ej-pre-1", notas:""}),
+    ej({id:"ej-ing-4", fecha:addDays(lun,2), concepto:"EJEMPLO · Estimación 2 casa deportiva", monto:45000, obraId:"ej-obra-2", presupuestoId:"ej-pre-2", notas:""})
+  ]);
+  add("trabajadores", [
+    ej({id:"ej-tra-1", nombre:"EJEMPLO · Juan Pérez", puesto:"Oficial albañil", sueldoDia:600, diasSemana:6, obraId:"ej-obra-2", telefono:"", notas:""}),
+    ej({id:"ej-tra-2", nombre:"EJEMPLO · Pedro Gómez", puesto:"Ayudante", sueldoDia:400, diasSemana:6, obraId:"ej-obra-2", telefono:"", notas:""}),
+    ej({id:"ej-tra-3", nombre:"EJEMPLO · Luis Torres", puesto:"Carpintero", sueldoDia:650, diasSemana:5, obraId:"ej-obra-1", telefono:"", notas:""}),
+    ej({id:"ej-tra-4", nombre:"EJEMPLO · Marco Ruiz", puesto:"Ayudante", sueldoDia:400, diasSemana:6, obraId:"ej-obra-1", telefono:"", notas:""}),
+    ej({id:"ej-tra-5", nombre:"EJEMPLO · Diego Sánchez", puesto:"Electricista", sueldoDia:700, diasSemana:4, obraId:"ej-obra-2", telefono:"", notas:""})
+  ]);
+  add("adelantos", [
+    ej({id:"ej-ade-1", fecha:addDays(lun,1), trabajadorId:"ej-tra-1", persona:"EJEMPLO · Juan Pérez", concepto:"EJEMPLO · Adelanto de semana", monto:1000, notas:"Se descuenta solo de su sobre."}),
+    ej({id:"ej-ade-2", fecha:addDays(lun,2), trabajadorId:"ej-tra-3", persona:"EJEMPLO · Luis Torres", concepto:"EJEMPLO · Adelanto herramienta", monto:500, notas:""})
+  ]);
+  add("costos", [
+    ej({id:"ej-cos-1", fecha:addDays(lun,1), concepto:"EJEMPLO · Flete de material", categoria:"Transporte", monto:1200, obraId:"ej-obra-2", notas:""}),
+    ej({id:"ej-cos-2", fecha:addDays(lun,3), concepto:"EJEMPLO · Renta de andamio", categoria:"Equipo", monto:900, obraId:"ej-obra-1", notas:""})
+  ]);
+  add("materiales", [
+    ej({id:"ej-mat-1", fecha:addDays(lun,0), material:"EJEMPLO · Cemento gris 50 kg", cantidad:40, unidad:"bulto", costoUnitario:285, total:11400, proveedor:"Materiales del Centro", obraId:"ej-obra-2", notas:""}),
+    ej({id:"ej-mat-2", fecha:addDays(lun,2), material:"EJEMPLO · Melamina blanca 15 mm", cantidad:6, unidad:"hoja", costoUnitario:1450, total:8700, proveedor:"Tableros Tabasco", obraId:"ej-obra-1", notas:""})
+  ]);
+  add("gasolina", [
+    ej({id:"ej-gas-1", fecha:addDays(lun,0), vehiculo:"EJEMPLO · Camioneta de obra", litros:35, costo:840, obraId:"ej-obra-2", notas:""}),
+    ej({id:"ej-gas-2", fecha:addDays(lun,3), vehiculo:"EJEMPLO · Camioneta de obra", litros:28, costo:672, obraId:"ej-obra-1", notas:""})
+  ]);
+  state.ejemplosSembrados = true;
+}
+
+// ---------- cálculos enlazados ----------
+const sum = (rows, key) => rows.reduce((a,r) => a + num(r[key]), 0);
+const inWeekRows = (k, monday) => list(k).filter(r => inWeek(r.fecha, monday));
+function adelantosDe(trabajador, monday){
+  return list("adelantos").filter(a => inWeek(a.fecha, monday) &&
+    (a.trabajadorId === trabajador.id || (a.persona && trabajador.nombre && a.persona.replace(/^EJEMPLO · /,"") === trabajador.nombre.replace(/^EJEMPLO · /,""))));
+}
+function sobreDe(t, monday){
+  const bruto = num(t.sueldoDia) * num(t.diasSemana);
+  const adel = sum(adelantosDe(t, monday), "monto");
+  return {bruto, adel, pagar: bruto - adel};
+}
+function nominaSemana(monday){
+  return list("trabajadores").reduce((a,t) => a + sobreDe(t, monday).pagar, 0);
+}
+function resumenSemana(monday){
+  const ingresos = sum(inWeekRows("ingresos", monday), "monto");
+  const nomina = nominaSemana(monday);
+  const materiales = sum(inWeekRows("materiales", monday), "total");
+  const costos = sum(inWeekRows("costos", monday), "monto");
+  const gasolina = sum(inWeekRows("gasolina", monday), "costo");
+  const salidas = nomina + materiales + costos + gasolina;
+  return {ingresos, nomina, materiales, costos, gasolina, salidas, queda: ingresos - salidas};
+}
+const cobradoPresupuesto = id => sum(list("ingresos").filter(i => i.presupuestoId === id), "monto");
+const cobradoObra = id => sum(list("ingresos").filter(i => i.obraId === id), "monto");
+
+// ---------- conexión ----------
 const RULES_TEXT = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -177,246 +284,288 @@ service cloud.firestore {
     }
   }
 }`;
-
-function showRulesHelp(contexto){
-  setSync("bad", "Firebase no deja entrar sin sesión");
-  $("#tabs").innerHTML = "";
-  $("#main").innerHTML = `<div class="card">
-    <h2>Falta abrir la puerta en <em>Firebase</em></h2>
-    <p class="muted">Ya no hay login: la app abre directo. Pero Firebase todavía no deja ${contexto} tus datos sin sesión. Es un solo ajuste, una sola vez, en la consola de Firebase:</p>
-    <ol class="steps">
-      <li>Abre <b>console.firebase.google.com</b> y entra al proyecto <b>Residente Digital</b>.</li>
-      <li>En el menú de la izquierda, dale clic a <b>Firestore</b>.</li>
-      <li>Arriba, dale clic a la pestaña <b>Reglas</b>.</li>
-      <li>Borra todo lo que haya en el cuadro y pega esto tal cual:</li>
-    </ol>
-    <pre class="rules" id="rulesText">${esc(RULES_TEXT)}</pre>
-    <div class="toolbar">
-      <button class="btn" id="copyRules" type="button">Copiar reglas</button>
-      <button class="btn primary" id="retryBtn" type="button">Ya las publiqué · Reintentar</button>
-    </div>
-    <ol class="steps" start="5">
-      <li>Dale clic al botón <b>Publicar</b> en Firebase.</li>
-      <li>Regresa aquí y dale <b>Reintentar</b>. Tus datos aparecen solos.</li>
-    </ol>
-    <p class="notice">Ojo, tal cual: con estas reglas, cualquiera que tenga el link de la app puede ver y cambiar este documento. Es el precio de quitar el login. Todo lo demás de tu Firebase sigue cerrado.</p>
-  </div>`;
-  $("#copyRules").addEventListener("click", async () => {
-    try{ await navigator.clipboard.writeText(RULES_TEXT); $("#copyRules").textContent = "Copiado ✓"; }
-    catch(e){ const r = document.createRange(); r.selectNodeContents($("#rulesText")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-  });
-  $("#retryBtn").addEventListener("click", () => startListening());
-}
-
 function startListening(){
   if(unsub){ unsub(); unsub = null; }
-  setSync("wait", "Leyendo tu documento completo…");
-  unsub = onSnapshot(docRef, snap => {
+  setSync("wait", "Leyendo tu documento…");
+  unsub = onSnapshot(docRef, async snap => {
     if(saving) return;
+    ejemploLocal = false;
     if(snap.exists()){
       fullDoc = snap.data() || {};
       state = isObj(fullDoc.state) ? fullDoc.state : {};
-      setSync("ok", "Datos cargados ✓");
-    } else {
-      fullDoc = {}; state = {};
-      setSync("wait", "Documento vacío: se crea al guardar");
+    } else { fullDoc = {}; state = {}; }
+    loaded = true;
+    setSync("ok", "Datos cargados ✓");
+    if(!state.ejemplosSembrados){
+      seedExamples();
+      await save(true);
     }
     render();
   }, err => {
-    if((err.code || "").includes("permission-denied")) showRulesHelp("leer");
-    else {
-      setSync("bad", "No pude leer tus datos");
-      $("#tabs").innerHTML = "";
-      $("#main").innerHTML = `<div class="card"><h2>No pude leer tus <em>datos</em></h2>
-        <p class="muted">Firebase respondió: ${esc(err.code || err.message || "error desconocido")}. Revisa tu conexión y reintenta.</p>
-        <div class="toolbar"><span></span><button class="btn primary" id="retryBtn" type="button">Reintentar</button></div></div>`;
-      $("#retryBtn").addEventListener("click", () => startListening());
-    }
+    // Sin reglas abiertas: modo ejemplo local para ver cómo se enlaza todo.
+    ejemploLocal = true; loaded = true;
+    if(!state.ejemplosSembrados){ state = {}; seedExamples(); }
+    setSync("bad", "Modo ejemplo local · faltan reglas en Firebase");
+    render();
   });
+}
+async function save(silent){
+  if(ejemploLocal){ render(); return true; }
+  saving = true; if(!silent) setSync("wait", "Guardando…");
+  try{
+    const payload = {...fullDoc, state};
+    await setDoc(docRef, payload);
+    fullDoc = payload;
+    setSync("ok", "Guardado ✓");
+    render();
+    return true;
+  }catch(err){
+    setSync("bad", "No se pudo guardar");
+    alert("No se pudo guardar en Firebase: " + (err.code || err.message) + "\nTus datos anteriores no se tocaron.");
+    return false;
+  }finally{ saving = false; }
 }
 startListening();
 
-// ---------- estructura dinámica: todas las llaves reales del state ----------
-function sections(){
-  const list = [{key:"resumen", label:"Resumen", type:"resumen"}];
-  const seen = new Set(["resumen"]);
-  for(const k of KNOWN){
-    list.push({...k, type: Array.isArray(state[k.key]) ? "list" : (isObj(state[k.key]) ? "object" : (k.key==="empresa" ? "object" : "list"))});
-    seen.add(k.key);
-  }
-  for(const key of Object.keys(state)){
-    if(seen.has(key) || key === "appName") continue;
-    const v = state[key];
-    list.push({key, label:titleCase(key), type: Array.isArray(v) ? "list" : (isObj(v) ? "object" : "scalar"), fields:[]});
-    seen.add(key);
-  }
-  list.push({key:"__todo", label:"Todo el documento", type:"tree"});
-  return list;
+// ---------- render ----------
+function extraTabs(){
+  const known = new Set([...Object.keys(COLS), "empresa", "appName", "ejemplosSembrados", "asistencia"]);
+  return Object.keys(state).filter(k => !known.has(k)).map(k => ({key:"x:"+k, label:titleCase(k)}));
 }
-function itemsOf(key){
-  const v = state[key];
-  if(Array.isArray(v)) return v;
-  if(isObj(v)) return Object.entries(v).map(([id, val]) => isObj(val) ? {__id:id, ...val} : {__id:id, valor:val});
-  return [];
-}
-function itemTitle(item, fallback){
-  if(!isObj(item)) return String(item ?? fallback);
-  for(const k of ["nombre","obra","concepto","material","trabajador","persona","cliente","titulo","descripcion","fecha","__id"])
-    if(item[k] !== undefined && item[k] !== "") return String(item[k]);
-  return fallback;
-}
-function numericTotal(items){
-  let total = 0, found = false;
-  for(const it of items){
-    if(!isObj(it)) continue;
-    for(const [k,v] of Object.entries(it)){
-      if(MONEY_KEYS.includes(k.toLowerCase().replace(/[^a-z]/g,"")) && isFinite(Number(v)) && v !== ""){
-        total += Number(v); found = true; break;
-      }
-    }
-  }
-  return found ? total : null;
-}
-function scalarFields(item){
-  if(!isObj(item)) return [["valor", item]];
-  return Object.entries(item).filter(([k]) => k !== "__id");
-}
-function fieldValueHtml(v){
-  if(Array.isArray(v)) return esc(v.length + " registro(s) en subcarpeta");
-  if(isObj(v)) return esc(Object.keys(v).length + " campo(s) en subcarpeta");
-  if(v === true) return "Sí"; if(v === false) return "No";
-  return esc(v === "" || v == null ? "—" : v);
-}
-
 function render(){
-  const secs = sections();
-  if(!secs.some(s => s.key === activeTab)) activeTab = "resumen";
-  $("#tabs").innerHTML = secs.map(s =>
-    `<button class="tab ${s.key===activeTab?"active":""}" data-tab="${esc(s.key)}" type="button">${esc(s.label)}</button>`).join("");
-  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
-    activeTab = b.dataset.tab; searchText = ""; render();
-  }));
-  const sec = secs.find(s => s.key === activeTab);
-  if(sec.type === "resumen") renderResumen(secs);
-  else if(sec.type === "tree") renderTree();
-  else if(sec.type === "object") renderObject(sec);
-  else if(sec.type === "scalar") renderScalar(sec);
-  else renderList(sec);
+  const tabs = [...TABS, ...extraTabs()];
+  if(!tabs.some(t => t.key === activeTab)) activeTab = "resumen";
+  $("#tabs").innerHTML = tabs.map(t =>
+    `<button class="tab ${t.key===activeTab?"active":""}" data-tab="${esc(t.key)}" type="button">${esc(t.label)}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { activeTab = b.dataset.tab; searchText=""; render(); }));
+  if(activeTab === "resumen") renderResumen();
+  else if(activeTab === "nomina") renderNomina();
+  else if(activeTab === "empresa") renderEmpresa();
+  else if(activeTab === "__todo") renderTree();
+  else if(activeTab.startsWith("x:")) renderExtra(activeTab.slice(2));
+  else renderList(activeTab);
 }
-
-function renderResumen(secs){
-  const cards = secs.filter(s => !["resumen","__todo"].includes(s.key)).map(s => {
-    let n = "—", l = s.label;
-    if(s.type === "list"){ const items = itemsOf(s.key); const t = numericTotal(items);
-      n = items.length; if(t !== null) l += " · " + money(t); }
-    else if(s.type === "object"){ n = Object.keys(isObj(state[s.key]) ? state[s.key] : {}).length; l += " campos"; }
-    else { n = state[s.key] === "" || state[s.key] == null ? "—" : String(state[s.key]).slice(0,18); }
-    return `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`;
-  }).join("");
-  const costos = numericTotal(itemsOf("costos"));
-  const materiales = numericTotal(itemsOf("materiales"));
-  const adelantos = numericTotal(itemsOf("adelantos"));
+function weekNavHtml(){
+  return `<div class="weeknav">
+    <button class="btn small" id="weekPrev" type="button">‹ Semana anterior</button>
+    <b>Semana del ${fmtDate(weekMonday)} al ${fmtDate(addDays(weekMonday,6))}</b>
+    <button class="btn small" id="weekNext" type="button">Semana siguiente ›</button>
+    ${weekMonday !== mondayOf(todayISO()) ? '<button class="btn small" id="weekToday" type="button">Esta semana</button>' : ""}
+  </div>`;
+}
+function bindWeekNav(){
+  const p=$("#weekPrev"), n=$("#weekNext"), t=$("#weekToday");
+  if(p) p.addEventListener("click", () => { weekMonday = addDays(weekMonday,-7); render(); });
+  if(n) n.addEventListener("click", () => { weekMonday = addDays(weekMonday,7); render(); });
+  if(t) t.addEventListener("click", () => { weekMonday = mondayOf(todayISO()); render(); });
+}
+function barsHtml(rows, fmt){
+  const max = Math.max(1, ...rows.map(r => Math.abs(r.value)));
+  if(!rows.length) return '<div class="empty">Sin datos todavía.</div>';
+  return rows.map(r => `<div class="bar-row"><span>${esc(r.label)}</span>
+    <div class="bar-track"><div class="bar-fill ${r.ok?"ok":""}" style="width:${Math.max(2, Math.abs(r.value)/max*100)}%"></div></div>
+    <b>${esc(fmt(r.value))}</b></div>`).join("");
+}
+function renderResumen(){
+  const r = resumenSemana(weekMonday);
+  const porObra = list("obras").map(o => ({label:o.nombre || "Obra", value:cobradoObra(o.id)})).filter(x => x.value > 0)
+    .sort((a,b) => b.value - a.value);
+  const semanas = [5,4,3,2,1,0].map(n => {
+    const m = addDays(mondayOf(todayISO()), -7*n);
+    const s = resumenSemana(m);
+    return {label:"Sem " + fmtDate(m), value:s.ingresos, ok:true, queda:s.queda, salidas:s.salidas};
+  });
   $("#main").innerHTML = `
+    ${ejemploLocal ? `<div class="card" style="margin-bottom:1rem"><h2>Modo <em>ejemplo</em> local</h2>
+      <p class="muted">Firebase todavía no deja leer sin sesión: estás viendo ejemplos en este equipo para ver cómo se enlaza todo. Para tus datos reales, pega estas reglas en Firebase → Firestore → Reglas → Publicar, y recarga:</p>
+      <pre class="rules" style="margin-top:.7rem">${esc(RULES_TEXT)}</pre></div>` : ""}
     <div class="board cols">
-      <div class="card"><h2>Resumen de <em>obra</em></h2>
-        <p class="muted">Todo lo que trae tu documento guardado, sección por sección. Toca una pestaña para ver y editar cada parte.</p>
-        <div class="stats" style="margin-top:1rem">${cards || '<div class="empty">Documento sin secciones todavía.</div>'}</div>
-      </div>
-      <div class="card"><h2>Dinero <em>registrado</em></h2>
-        <div class="fields">
-          <div class="field"><b>Costos</b><span>${costos===null?"sin registros":money(costos)}</span></div>
-          <div class="field"><b>Materiales</b><span>${materiales===null?"sin registros":money(materiales)}</span></div>
-          <div class="field"><b>Adelantos</b><span>${adelantos===null?"sin registros":money(adelantos)}</span></div>
+      <div class="card">
+        <h2>Resumen de pago <em>semanal</em></h2>
+        ${weekNavHtml()}
+        <div class="stats" style="margin-top:1rem">
+          <div class="stat"><div class="n">${money(r.ingresos)}</div><div class="l">Entra · Ingresos</div></div>
+          <div class="stat"><div class="n">${money(r.salidas)}</div><div class="l">Sale en total</div></div>
+          <div class="stat"><div class="n">${money(r.queda)}</div><div class="l">Queda en la semana</div></div>
+          <div class="stat"><div class="n">${money(r.nomina)}</div><div class="l">Nómina · Sobres</div></div>
         </div>
-        <p class="muted" style="margin-top:.8rem">Si tu documento trae más secciones abajo o en subcarpetas, aparecen solas en las pestañas y en “Todo el documento”.</p>
+        <div class="fields" style="margin-top:.8rem">
+          <div class="field"><b>Materiales</b><span>${money(r.materiales)}</span></div>
+          <div class="field"><b>Costos</b><span>${money(r.costos)}</span></div>
+          <div class="field"><b>Gasolina</b><span>${money(r.gasolina)}</span></div>
+        </div>
+        <p class="muted" style="margin-top:.7rem">Se actualiza solo: registra un ingreso, un material o una carga de gasolina y este resumen se mueve.</p>
+      </div>
+      <div class="card">
+        <h2>Ingresos por <em>obra</em></h2>
+        <p class="muted">De qué obra ha entrado el dinero, según lo que eliges al registrar cada ingreso.</p>
+        <div style="margin-top:.8rem">${barsHtml(porObra, money)}</div>
+        <h2 style="margin-top:1.2rem">Ingresos por <em>semana</em></h2>
+        <div style="margin-top:.8rem">${barsHtml(semanas, money)}</div>
+        <div class="fields" style="margin-top:.6rem">${semanas.map(s =>
+          `<div class="field"><b>${esc(s.label)}</b><span>entró ${money(s.value)} · salió ${money(s.salidas)} · quedó ${money(s.queda)}</span></div>`).join("")}</div>
       </div>
     </div>`;
+  bindWeekNav();
 }
-
-function renderList(sec){
-  const all = itemsOf(sec.key);
-  const q = searchText.trim().toLowerCase();
-  const items = q ? all.filter(it => JSON.stringify(it).toLowerCase().includes(q)) : all;
-  const total = numericTotal(all);
+function renderNomina(){
+  const trabajadores = list("trabajadores");
+  const total = nominaSemana(weekMonday);
   $("#main").innerHTML = `
     <div class="card">
-      <h2>${esc(sec.label)}</h2>
-      <p class="muted">${all.length} registro(s)${total!==null ? " · total " + money(total) : ""}</p>
+      <h2>Nómina · <em>Sobres</em></h2>
+      <p class="muted">Cuánto se le paga a cada trabajador esta semana: sueldo por día × días, menos los adelantos de la semana, que se descuentan solos.</p>
+      <div class="toolbar">${weekNavHtml()}<button class="btn primary" id="addTrab" type="button">+ Trabajador</button></div>
+      <div class="stats" style="margin-bottom:1rem">
+        <div class="stat"><div class="n">${money(total)}</div><div class="l">Total nómina de la semana</div></div>
+        <div class="stat"><div class="n">${trabajadores.length}</div><div class="l">Trabajadores</div></div>
+      </div>
+      <div class="items">
+        ${trabajadores.length ? trabajadores.map(t => {
+          const s = sobreDe(t, weekMonday);
+          return `<article class="item sobre">
+            <div class="item-head">
+              <div class="item-title">✉️ ${esc(t.nombre || "Trabajador")}${t.ejemplo?'<span class="badge">Ejemplo</span>':""}</div>
+              <div class="item-actions"><button class="btn small" data-edit-trab="${esc(t.id)}" type="button">Editar</button></div>
+            </div>
+            <div class="muted">${esc(t.puesto || "")}${t.obraId ? " · " + esc(nameOf("obras", t.obraId)) : ""}</div>
+            <div class="fields">
+              <div class="field"><b>Sueldo</b><span>${money(t.sueldoDia)} × ${num(t.diasSemana)} días = ${money(s.bruto)}</span></div>
+              <div class="field"><b>Adelantos de la semana</b><span>− ${money(s.adel)}</span></div>
+              <div class="field"><b>Se le paga</b><span class="pagar">${money(s.pagar)}</span></div>
+            </div>
+          </article>`;
+        }).join("") : '<div class="empty">Sin trabajadores todavía.</div>'}
+      </div>
+    </div>`;
+  bindWeekNav();
+  $("#addTrab").addEventListener("click", () => openEditor("trabajadores", null));
+  document.querySelectorAll("[data-edit-trab]").forEach(b => b.addEventListener("click", () =>
+    openEditor("trabajadores", list("trabajadores").findIndex(t => t.id === b.dataset.editTrab))));
+}
+function itemTitle(k, r){
+  return r.nombre || r.concepto || r.material || r.vehiculo || r.persona || COLS[k].label;
+}
+function extraInfo(k, r){
+  if(k === "clientes"){
+    const obras = list("obras").filter(o => o.clienteId === r.id);
+    const cobrado = obras.reduce((a,o) => a + cobradoObra(o.id), 0);
+    return [["Obras", obras.length ? obras.map(o=>o.nombre).join(" · ") : "sin obras ligadas"],
+            ["Cobrado de sus obras", money(cobrado)]];
+  }
+  if(k === "obras"){
+    const pres = sum(list("presupuestos").filter(p => p.obraId === r.id), "monto");
+    return [["Cliente", nameOf("clientes", r.clienteId) || "—"],
+            ["Presupuestado", money(pres)], ["Cobrado", money(cobradoObra(r.id))],
+            ["Por cobrar", money(pres - cobradoObra(r.id))]];
+  }
+  if(k === "presupuestos"){
+    const cobrado = cobradoPresupuesto(r.id), monto = num(r.monto);
+    const pct = monto ? Math.min(100, cobrado/monto*100) : 0;
+    return [["Cliente", nameOf("clientes", r.clienteId) || "—"], ["Obra", nameOf("obras", r.obraId) || "—"],
+            ["Cobrado", money(cobrado) + " de " + money(monto) + " (" + pct.toFixed(0) + "%)"],
+            ["__progress", pct]];
+  }
+  if(k === "ingresos") return [["Obra", nameOf("obras", r.obraId) || "—"],
+    ["Presupuesto", nameOf("presupuestos", r.presupuestoId) || "—"]];
+  if(k === "adelantos") return [["Trabajador", nameOf("trabajadores", r.trabajadorId) || r.persona || "—"],
+    ["Se descuenta del sobre", "sí, en su semana"]];
+  if(k === "trabajadores"){
+    const s = sobreDe(r, weekMonday);
+    return [["Obra", nameOf("obras", r.obraId) || "—"], ["Sobre esta semana", money(s.pagar)]];
+  }
+  if(["costos","materiales","gasolina"].includes(k)) return [["Obra", nameOf("obras", r.obraId) || "—"]];
+  return [];
+}
+function renderList(k){
+  const col = COLS[k];
+  const all = list(k);
+  const q = searchText.trim().toLowerCase();
+  const rows = q ? all.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : all;
+  const moneyKey = {ingresos:"monto", presupuestos:"monto", adelantos:"monto", costos:"monto", materiales:"total", gasolina:"costo"}[k];
+  const total = moneyKey ? sum(all, moneyKey) : null;
+  const semana = ["ingresos","costos","materiales","gasolina","adelantos"].includes(k)
+    ? sum(inWeekRows(k, weekMonday), moneyKey) : null;
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>${esc(col.label)}</h2>
+      <p class="muted">${all.length} registro(s)${total!==null ? " · total " + money(total) : ""}${semana!==null ? " · esta semana " + money(semana) : ""}</p>
+      ${k==="gasolina" ? `<div style="margin:.8rem 0">${barsHtml(
+        Object.entries(all.reduce((a,r)=>{ const v=r.vehiculo||"Vehículo"; a[v]=(a[v]||0)+num(r.costo); return a; },{}))
+          .map(([label,value])=>({label,value})), money)}</div>` : ""}
       <div class="toolbar">
-        <input class="search" id="search" type="search" placeholder="Buscar en ${esc(sec.label.toLowerCase())}…" value="${esc(searchText)}">
+        <input class="search" id="search" type="search" placeholder="Buscar en ${esc(col.label.toLowerCase())}…" value="${esc(searchText)}">
         <button class="btn primary" id="addBtn" type="button">+ Agregar</button>
       </div>
       <div class="items">
-        ${items.length ? items.map(it => itemHtml(sec, it, all.indexOf(it))).join("") : '<div class="empty">Sin registros todavía. Agrega el primero con el botón.</div>'}
+        ${rows.length ? rows.map(r => itemHtml(k, r, all.indexOf(r))).join("") : '<div class="empty">Sin registros todavía.</div>'}
       </div>
     </div>`;
-  $("#search").addEventListener("input", e => { searchText = e.target.value; const pos = e.target.selectionStart; renderList(sec); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); });
-  $("#addBtn").addEventListener("click", () => openEditor(sec, null));
-  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEditor(sec, Number(b.dataset.edit))));
-  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => deleteItem(sec, Number(b.dataset.del))));
+  $("#search").addEventListener("input", e => { searchText = e.target.value; const pos=e.target.selectionStart; renderList(k); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); });
+  $("#addBtn").addEventListener("click", () => openEditor(k, null));
+  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEditor(k, Number(b.dataset.edit))));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => deleteItem(k, Number(b.dataset.del))));
 }
-function itemHtml(sec, item, idx){
-  const fields = scalarFields(item);
+function itemHtml(k, r, idx){
+  const skip = new Set(["id","ejemplo","clienteId","obraId","presupuestoId","trabajadorId"]);
+  const fields = Object.entries(r).filter(([f]) => !skip.has(f) && !isObj(r[f]) && !Array.isArray(r[f]));
+  const extra = extraInfo(k, r);
   return `<article class="item">
     <div class="item-head">
-      <div class="item-title">${esc(itemTitle(item, sec.label + " " + (idx+1)))}</div>
+      <div class="item-title">${esc(itemTitle(k, r))}${r.ejemplo?'<span class="badge">Ejemplo</span>':""}</div>
       <div class="item-actions">
         <button class="btn small" data-edit="${idx}" type="button">Editar</button>
         <button class="btn small danger" data-del="${idx}" type="button">Borrar</button>
       </div>
     </div>
-    <div class="fields">${fields.map(([k,v]) => `<div class="field"><b>${esc(titleCase(k))}</b><span>${fieldValueHtml(v)}</span></div>`).join("")}</div>
+    <div class="fields">
+      ${extra.map(([f,v]) => f === "__progress"
+        ? `<div class="progress"><div style="width:${v}%"></div></div>`
+        : `<div class="field"><b>${esc(f)}</b><span>${esc(v)}</span></div>`).join("")}
+      ${fields.map(([f,v]) => `<div class="field"><b>${esc(titleCase(f))}</b><span>${esc(
+        /fecha/i.test(f) ? fmtDate(v) : (/monto|total|costo|sueldo|presupuesto/i.test(f) && v!=="" ? money(v) : (v===""||v==null?"—":v)))}</span></div>`).join("")}
+    </div>
   </article>`;
 }
-
-function renderObject(sec){
-  const obj = isObj(state[sec.key]) ? state[sec.key] : {};
-  $("#main").innerHTML = `
-    <div class="card"><h2>${esc(sec.label)}</h2>
-      <p class="muted">Datos guardados de esta sección, con sus subcarpetas.</p>
-      <div class="fields" style="margin-top:.8rem">
-        ${Object.entries(obj).length ? Object.entries(obj).map(([k,v]) => `<div class="field"><b>${esc(titleCase(k))}</b><span>${fieldValueHtml(v)}</span></div>`).join("") : '<div class="empty">Sin datos todavía.</div>'}
-      </div>
-      <div class="toolbar"><span></span><button class="btn primary" id="editObj" type="button">Editar ${esc(sec.label.toLowerCase())}</button></div>
-    </div>`;
-  $("#editObj").addEventListener("click", () => openObjectEditor(sec));
+function renderEmpresa(){
+  const obj = isObj(state.empresa) ? state.empresa : {};
+  $("#main").innerHTML = `<div class="card"><h2>Empresa</h2>
+    <div class="fields" style="margin-top:.8rem">
+      ${Object.entries(obj).length ? Object.entries(obj).map(([f,v]) =>
+        `<div class="field"><b>${esc(titleCase(f))}</b><span>${esc(isObj(v)||Array.isArray(v) ? "subcarpeta" : (v||"—"))}</span></div>`).join("")
+        : '<div class="empty">Sin datos todavía.</div>'}
+    </div>
+    <div class="toolbar"><span></span><button class="btn primary" id="editEmpresa" type="button">Editar empresa</button></div></div>`;
+  $("#editEmpresa").addEventListener("click", openEmpresaEditor);
 }
-function renderScalar(sec){
-  $("#main").innerHTML = `<div class="card"><h2>${esc(sec.label)}</h2>
-    <p class="muted" style="margin:.6rem 0">${esc(state[sec.key] ?? "—")}</p>
-    <button class="btn primary" id="editScalar" type="button">Editar</button></div>`;
-  $("#editScalar").addEventListener("click", () => openScalarEditor(sec));
+function renderExtra(k){
+  const v = state[k];
+  $("#main").innerHTML = `<div class="card"><h2>${esc(titleCase(k))}</h2>
+    <p class="muted">Sección guardada de tu documento. Se conserva tal cual.</p>
+    <pre class="tree" style="margin-top:1rem">${esc(JSON.stringify(v, null, 2))}</pre></div>`;
 }
 function renderTree(){
   $("#main").innerHTML = `<div class="card"><h2>Todo el <em>documento</em></h2>
-    <p class="muted">El state completo tal como vive en Firestore, con todo lo de abajo y cada subcarpeta. Solo lectura aquí; se edita desde cada sección y al guardar no se pierde nada.</p>
+    <p class="muted">El state completo tal como vive en Firestore, con cada subcarpeta. Solo lectura aquí.</p>
     <pre class="tree" style="margin-top:1rem">${esc(JSON.stringify(state, null, 2))}</pre></div>`;
 }
 
-// ---------- editor genérico, conserva campos no editados ----------
+// ---------- editor con enlaces ----------
 let editorCtx = null;
 function fieldInput(name, value){
-  const isNum = typeof value === "number" || /monto|total|costo|precio|importe|presupuesto|pago|cantidad|horas/i.test(name);
-  const isDate = /fecha/i.test(name);
-  const long = /nota|descripcion|direccion/i.test(name) || (typeof value === "string" && value.length > 60);
-  const type = isDate ? "date" : (isNum ? "number" : "text");
-  const step = isNum ? ' step="any" inputmode="decimal"' : "";
-  const val = value == null ? "" : String(value);
-  const input = long
-    ? `<textarea name="${esc(name)}">${esc(val)}</textarea>`
-    : `<input name="${esc(name)}" type="${type}"${step} value="${esc(val)}">`;
-  return `<label class="${long?"wide":""}">${esc(titleCase(name))}${input}</label>`;
-}
-function collectForm(form, template){
-  const out = {};
-  for(const [k, old] of Object.entries(template)){
-    const el = form.elements.namedItem(k);
-    if(!el){ out[k] = old; continue; }
-    let v = el.value;
-    if(typeof old === "number" || el.type === "number") v = v === "" ? "" : Number(v);
-    out[k] = v;
+  if(LINK_COL[name]){
+    const opts = list(LINK_COL[name]).map(r =>
+      `<option value="${esc(r.id||"")}" ${r.id===value?"selected":""}>${esc(itemTitle(LINK_COL[name], r))}</option>`).join("");
+    return `<label>${esc(LINK_LABEL[name])}<select name="${esc(name)}"><option value="">— Sin ligar —</option>${opts}</select></label>`;
   }
-  return out;
+  const isNum = typeof value === "number" || /monto|total|costo|precio|sueldo|dias|cantidad|litros/i.test(name);
+  const isDate = /fecha/i.test(name);
+  const long = /nota|descripcion|direccion/i.test(name);
+  const type = isDate ? "date" : (isNum ? "number" : "text");
+  const val = value == null ? "" : String(value);
+  const input = long ? `<textarea name="${esc(name)}">${esc(val)}</textarea>`
+    : `<input name="${esc(name)}" type="${type}"${isNum?' step="any" inputmode="decimal"':""} value="${esc(val)}">`;
+  return `<label class="${long?"wide":""}">${esc(titleCase(name))}${input}</label>`;
 }
 function openDialog(title, hint, fieldsHtml, onSave){
   $("#editorTitle").textContent = title;
@@ -427,96 +576,55 @@ function openDialog(title, hint, fieldsHtml, onSave){
 }
 $("#cancelEdit").addEventListener("click", () => $("#editor").close());
 $("#saveEdit").addEventListener("click", async () => {
-  if(!editorCtx) return;
-  const ok = await editorCtx($("#editorForm"));
-  if(ok) $("#editor").close();
+  if(editorCtx && await editorCtx($("#editorForm"))) $("#editor").close();
 });
-
-function templateFor(sec, item){
-  const base = {};
-  const keys = new Set(sec.fields || []);
-  if(isObj(item)) Object.keys(item).filter(k => k !== "__id").forEach(k => keys.add(k));
-  if(!keys.size) ["fecha","concepto","monto","notas"].forEach(k => keys.add(k));
-  for(const k of keys){
-    const v = isObj(item) ? item[k] : undefined;
-    if(isObj(v) || Array.isArray(v)) continue; // subcarpetas: se conservan, no se editan aquí
-    base[k] = v === undefined ? "" : v;
-  }
-  return base;
-}
-function openEditor(sec, idx){
-  const all = itemsOf(sec.key);
-  const item = idx === null ? null : all[idx];
-  const tpl = templateFor(sec, item);
-  openDialog((item ? "Editar " : "Agregar ") + sec.label.toLowerCase(),
-    item && Object.values(item).some(v => isObj(v) || Array.isArray(v)) ? "Este registro trae subcarpetas: se conservan tal cual al guardar." : "",
-    Object.entries(tpl).map(([k,v]) => fieldInput(k, v)).join(""),
+function openEditor(k, idx){
+  const col = COLS[k];
+  const item = idx === null ? null : list(k)[idx];
+  const keys = [...col.fields];
+  if(item) Object.keys(item).forEach(f => { if(!keys.includes(f) && !["id","ejemplo"].includes(f) && !isObj(item[f]) && !Array.isArray(item[f])) keys.push(f); });
+  const tpl = {};
+  keys.forEach(f => tpl[f] = item && item[f] !== undefined ? item[f] : (f === "fecha" ? todayISO() : ""));
+  openDialog((item ? "Editar " : "Agregar ") + col.label.toLowerCase(),
+    k === "ingresos" ? "Elige de qué obra o presupuesto viene este ingreso: alimenta solo la gráfica y el resumen semanal." :
+    k === "adelantos" ? "Lígalo a su trabajador y se descuenta solo de su sobre." : "",
+    keys.map(f => fieldInput(f, tpl[f])).join(""),
     async form => {
-      const data = collectForm(form, tpl);
-      const arr = Array.isArray(state[sec.key]) ? [...state[sec.key]] : null;
-      if(arr){
-        if(item) arr[idx] = {...item, ...data}; else arr.push(data);
-        state = {...state, [sec.key]: arr};
-      } else if(isObj(state[sec.key])){
-        const obj = {...state[sec.key]};
-        if(item && item.__id) obj[item.__id] = {...obj[item.__id], ...data};
-        else obj["r" + Date.now()] = data;
-        state = {...state, [sec.key]: obj};
-      } else {
-        state = {...state, [sec.key]: [data]};
+      const data = {...(item || {}), id: (item && item.id) || uid(k.slice(0,3))};
+      for(const f of keys){
+        const el = form.elements.namedItem(f);
+        let v = el ? el.value : tpl[f];
+        if(el && el.type === "number") v = v === "" ? "" : Number(v);
+        data[f] = v;
       }
+      if(k === "materiales" && (data.total === "" || data.total == null) && data.cantidad !== "" && data.costoUnitario !== "")
+        data.total = num(data.cantidad) * num(data.costoUnitario);
+      if(k === "adelantos" && data.trabajadorId) data.persona = nameOf("trabajadores", data.trabajadorId);
+      const arr = [...list(k)];
+      if(item) arr[idx] = data; else arr.push(data);
+      state = {...state, [k]: arr};
       return save();
     });
 }
-function openObjectEditor(sec){
-  const obj = isObj(state[sec.key]) ? state[sec.key] : {};
-  const tpl = {};
-  const keys = new Set([...(sec.fields || []), ...Object.keys(obj)]);
-  for(const k of keys){ const v = obj[k]; if(isObj(v) || Array.isArray(v)) continue; tpl[k] = v === undefined ? "" : v; }
-  openDialog("Editar " + sec.label.toLowerCase(), "Las subcarpetas de esta sección se conservan tal cual.",
-    Object.entries(tpl).map(([k,v]) => fieldInput(k, v)).join(""),
-    async form => { state = {...state, [sec.key]: {...obj, ...collectForm(form, tpl)}}; return save(); });
+function openEmpresaEditor(){
+  const obj = isObj(state.empresa) ? state.empresa : {};
+  const keys = [...new Set(["nombre","contacto","direccion","telefono","rfc","logo", ...Object.keys(obj)])]
+    .filter(f => !isObj(obj[f]) && !Array.isArray(obj[f]));
+  openDialog("Editar empresa", "Las subcarpetas se conservan tal cual.",
+    keys.map(f => fieldInput(f, obj[f] ?? "")).join(""),
+    async form => {
+      const data = {...obj};
+      keys.forEach(f => data[f] = form.elements.namedItem(f).value);
+      state = {...state, empresa: data};
+      return save();
+    });
 }
-function openScalarEditor(sec){
-  openDialog("Editar " + sec.label.toLowerCase(), "",
-    fieldInput(sec.key, state[sec.key] ?? ""),
-    async form => { state = {...state, [sec.key]: form.elements.namedItem(sec.key).value}; return save(); });
-}
-async function deleteItem(sec, idx){
-  const all = itemsOf(sec.key);
-  const item = all[idx];
-  if(!confirm("¿Borrar “" + itemTitle(item, "este registro") + "” de " + sec.label + "?")) return;
-  if(Array.isArray(state[sec.key])){
-    const arr = [...state[sec.key]]; arr.splice(idx, 1);
-    state = {...state, [sec.key]: arr};
-  } else if(isObj(state[sec.key]) && item && item.__id){
-    const obj = {...state[sec.key]}; delete obj[item.__id];
-    state = {...state, [sec.key]: obj};
-  }
+async function deleteItem(k, idx){
+  const item = list(k)[idx];
+  if(!confirm("¿Borrar “" + itemTitle(k, item) + "” de " + COLS[k].label + "?")) return;
+  const arr = [...list(k)]; arr.splice(idx, 1);
+  state = {...state, [k]: arr};
   await save();
-}
-
-// Guarda el documento COMPLETO: fullDoc y state enteros, sin tirar campos.
-async function save(){
-  saving = true;
-  setSync("wait", "Guardando…");
-  try{
-    const payload = {...fullDoc, state};
-    await setDoc(docRef, payload);
-    fullDoc = payload;
-    setSync("ok", "Guardado ✓");
-    render();
-    return true;
-  }catch(err){
-    setSync("bad", "No se pudo guardar");
-    if((err.code || "").includes("permission-denied")){
-      alert("Firebase no dejó guardar sin sesión.\nTus datos anteriores no se tocaron.\nTe muestro los pasos para abrir las reglas.");
-      showRulesHelp("guardar");
-    } else {
-      alert("No se pudo guardar en Firebase: " + (err.code || err.message) + "\nTus datos anteriores no se tocaron.");
-    }
-    return false;
-  }finally{ saving = false; }
 }
 </script>
 </body>
