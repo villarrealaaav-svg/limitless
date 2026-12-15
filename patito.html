@@ -243,6 +243,16 @@
   .barra-pista{height:1.125rem;border-radius:9999px;background:rgba(128,128,128,.16);overflow:hidden;margin-top:.1875rem}
   .barra-relleno{height:100%;border-radius:9999px;min-width:0;transition:width .35s ease}
   @media (prefers-reduced-motion: reduce){ .barra-relleno{transition:none} }
+  /* Ahorro: sub-barra indentada, ya va dentro de apartados */
+  .barra-sub{margin:.375rem 0 .625rem 1.125rem;padding-left:.625rem;border-left:3px solid #e0a800}
+  .barra-sub .barra-cab{font-size:.875rem}
+  .barra-sub .barra-pista{height:.875rem}
+  .ahorro-acum-total{font-size:1.75rem;font-weight:800;color:#b8860b;line-height:1.1}
+  @media (prefers-color-scheme: dark){ .ahorro-acum-total{color:#ffd43b} }
+  .ahorro-cols{display:flex;align-items:flex-end;gap:2px;height:5rem;margin:.75rem 0 .25rem}
+  .ahorro-col{flex:1;border-radius:3px 3px 0 0;background:rgba(224,168,0,.45);min-height:3px}
+  .ahorro-col.actual{background:#e0a800}
+  .ahorro-cols-pie{display:flex;justify-content:space-between;font-size:.75rem;color:var(--dim)}
   /* Compras */
   .cat-cab{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.5rem 0 .25rem}
   .cat-cab h2{font-family:"Caveat",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
@@ -1482,25 +1492,48 @@ function numeroQuincenaEnCurso(){
   if (anio > 2027) return 24;
   return hoy.getMonth() * 2 + (hoy.getDate() > 15 ? 2 : 1);
 }
-function barraHtml(etiqueta, cents, maxCents, color){
+function barraHtml(etiqueta, cents, maxCents, color, claseExtra){
   var pct = maxCents > 0 ? Math.min(100, Math.abs(cents) / maxCents * 100) : 0;
   if (cents !== 0 && pct < 1.5) pct = 1.5;
-  return '<div class="barra-fila"><div class="barra-cab"><span>' + esc(etiqueta) + '</span><b>' + dinero(cents) + '</b></div>' +
+  return '<div class="barra-fila' + (claseExtra ? " " + claseExtra : "") + '"><div class="barra-cab"><span>' + esc(etiqueta) + '</span><b>' + dinero(cents) + '</b></div>' +
     '<div class="barra-pista"><div class="barra-relleno" style="width:' + pct.toFixed(1) + '%;background:' + color + '"></div></div></div>';
 }
-function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, despensaCents, sobranteEntraCents){
+function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, despensaCents, sobranteEntraCents, ahorroCents){
   var entra = sobranteEntraCents || 0;
+  var ahorro = ahorroCents || 0;
   var sobra = quedan + entra - comidaCents - despensaCents;
   var maxCents = Math.max(sueldo, apartados, quedan, comidaCents, despensaCents, entra, Math.abs(sobra), 1);
   return '<section class="card bloque-graf" aria-label="' + esc(titulo) + '">' +
     '<h2>' + esc(titulo) + '</h2><p class="rango">' + esc(rango) + '</p>' +
     barraHtml("Sueldo", sueldo, maxCents, "#7c6aae") +
     barraHtml("Apartados", apartados, maxCents, "#e8873a") +
+    /* El ahorro ya va dentro de apartados: sub-barra para verlo, no es dinero extra */
+    barraHtml("↳ de eso, tu ahorro (" + pctTxt(config.ahorroPct) + "%)", ahorro, maxCents, "#e0a800", "barra-sub") +
     barraHtml("Te quedan", quedan, maxCents, "#2f9e6e") +
     (entra > 0 ? barraHtml("Sobrante de la quincena pasada", entra, maxCents, "#1e7a46") : "") +
     barraHtml("Comida (menú)", comidaCents, maxCents, "#e64980") +
     barraHtml("Despensa (compras)", despensaCents, maxCents, "#b07d2b") +
     barraHtml(sobra >= 0 ? "Te sobra después de comida y despensa" : "Te falta después de comida y despensa", sobra, maxCents, sobra >= 0 ? "#1c9bb5" : "#c92a2a") +
+    '</section>';
+}
+/* Ahorro acumulado: lo que se junta quincena a quincena con el % de Maestra.
+   Solo es para verlo: ese dinero ya está apartado en cada quincena. */
+function bloqueAhorroAcumulado(ahorroQuincenaCents, enCurso){
+  var totalAnio = ahorroQuincenaCents * 24;
+  var acumuladoCurso = ahorroQuincenaCents * enCurso;
+  var cols = "";
+  for (var q = 1; q <= 24; q++){
+    var acum = ahorroQuincenaCents * q;
+    var alto = totalAnio > 0 ? Math.max(4, acum / totalAnio * 100) : 4;
+    cols += '<div class="ahorro-col' + (q === enCurso ? " actual" : "") + '" style="height:' + alto.toFixed(1) + '%" title="Quincena ' + q + ': ' + esc(dinero(acum)) + '"></div>';
+  }
+  return '<section class="card bloque-graf" aria-label="Tu ahorro acumulado">' +
+    '<h2>Tu ahorro acumulado</h2>' +
+    '<p class="rango">Tu guardadito del ' + pctTxt(config.ahorroPct) + '%: ' + dinero(ahorroQuincenaCents) + ' cada quincena, ya apartado dentro de tus apartados, no es dinero extra.</p>' +
+    '<div class="ahorro-acum-total">' + dinero(totalAnio) + '</div>' +
+    '<p style="margin:.25rem 0 0">al cierre de las 24 quincenas de 2027. Al cierre de la quincena en curso (la ' + enCurso + ') llevas <strong>' + dinero(acumuladoCurso) + '</strong> juntados.</p>' +
+    '<div class="ahorro-cols" aria-hidden="true">' + cols + '</div>' +
+    '<div class="ahorro-cols-pie"><span>Q1 · ' + dinero(ahorroQuincenaCents) + '</span><span>Q12 · ' + dinero(ahorroQuincenaCents * 12) + '</span><span>Q24 · ' + dinero(totalAnio) + '</span></div>' +
     '</section>';
 }
 function renderResumen(){
@@ -1519,13 +1552,14 @@ function renderResumen(){
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Resumen</h1>' +
-    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
+    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, tu <strong>ahorro del ' + pctTxt(config.ahorroPct) + '%</strong> (ya va dentro de apartados), lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
     bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaCurso, cadena[enCurso - 1].entraCents) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaCurso, cadena[enCurso - 1].entraCents, hoja.ahorroCents) +
     bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
-      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaProxima, cadena[proxima - 1].entraCents) +
+      config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaProxima, cadena[proxima - 1].entraCents, hoja.ahorroCents) +
     bloqueGrafica("Anual", "Las 24 quincenas de 2027 · comida y despensa anuales estimadas: las de una quincena × 24",
-      config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaAnual) +
+      config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuQ.totalCents * 24, despensaAnual, 0, hoja.ahorroCents * 24) +
+    bloqueAhorroAcumulado(hoja.ahorroCents, enCurso) +
     '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
 }
