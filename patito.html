@@ -319,6 +319,25 @@
   .ingreso-form .peso-input{display:inline-flex;align-items:center;gap:.25rem;font-weight:800}
   .ingreso-form .peso-input input{width:7rem;border:1px solid rgba(35,41,70,.3);border-radius:.5rem;background:#fff;color:#232946;font-family:inherit;font-size:1rem;font-weight:700;text-align:right;padding:.375rem .5rem;min-height:2.5rem}
   .ingreso-quitar{flex:none;width:2rem;height:2rem;border-radius:9999px;border:1px solid rgba(35,41,70,.3);background:transparent;color:#c92a2a;font-size:1rem;font-weight:700}
+  /* Alerta discreta de faltante */
+  .alerta-faltante{margin-top:1rem;padding:.875rem 1rem;border-radius:var(--radius);border:1px dashed rgba(224,168,0,.75);background:rgba(255,193,7,.10)}
+  .alerta-faltante p{margin:0;font-size:.9375rem;line-height:1.45}
+  .alerta-botones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.625rem}
+  .btn-pollito{border-radius:9999px;border:2px solid #1e7a46;background:rgba(47,158,110,.14);color:#14663a;font-size:.9375rem;font-weight:800;padding:.4375rem 1rem;min-height:2.75rem}
+  .btn-esperar{border-radius:9999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:.9375rem;font-weight:700;padding:.4375rem 1rem;min-height:2.75rem}
+  .alerta-resuelta{margin-top:1rem;padding:.75rem 1rem;border-radius:var(--radius);border:1px dashed rgba(30,122,70,.55);background:rgba(47,158,110,.08);font-size:.9375rem}
+  .alerta-resuelta p{margin:0}
+  /* Rinde 2 o 3 días (solo comida) */
+  .rinde-opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+  .rinde-btn{min-height:3rem;border-radius:.75rem;border:2px solid var(--border);background:transparent;color:var(--text);font-size:1rem;font-weight:800;font-family:inherit}
+  .rinde-btn.sel{border-color:var(--accent);background:rgba(230,73,128,.12);color:var(--accent-ink)}
+  /* Resumen para Patito */
+  .resumen-patito{margin-top:1rem}
+  .resumen-patito pre{white-space:pre-wrap;font-family:inherit;font-size:.9375rem;line-height:1.55;background:rgba(230,73,128,.06);border:1px dashed rgba(230,73,128,.4);border-radius:.625rem;padding:.875rem;margin:.625rem 0 0}
+  /* Ahorro para diciembre: barra de avance */
+  .diciembre-avance{height:1.25rem;border-radius:9999px;background:rgba(128,128,128,.16);overflow:hidden;margin-top:.5rem}
+  .diciembre-avance div{height:100%;border-radius:9999px;background:#e0a800;transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){ .diciembre-avance div{transition:none} }
   .pasado-item{border-style:dashed;border-color:rgba(30,122,70,.55);background:rgba(47,158,110,.07);cursor:default}
   .pasado-item .check-nombre{color:var(--dim)}
   .pasado-nota{display:block;font-size:.875rem;color:#14663a;font-weight:600;line-height:1.3}
@@ -437,6 +456,9 @@ if (!config.sobrantes || typeof config.sobrantes !== "object") config.sobrantes 
    dentro de config y suma al disponible de esa quincena.
    Historial de libreta bloqueada por quincena: config.historial. */
 if (!config.ingresos || typeof config.ingresos !== "object") config.ingresos = {};
+/* Decisiones de la alerta discreta de faltante por quincena:
+   { "3": { estado: "pollito"|"esperar", montoCents?, hastaISO? } } */
+if (!config.alertas || typeof config.alertas !== "object") config.alertas = {};
 if (!config.historial || typeof config.historial !== "object") config.historial = {};
 var tabActual = "proyeccion";
 var abierta = null; // número de quincena abierta
@@ -615,6 +637,148 @@ function asegurarBloqueos(){
     }
   }
 }
+/* Alerta discreta de faltante: si una quincena en curso o futura se ve
+   corta, aviso suave, sin alarma. "Pollito lo resuelve" marca la quincena
+   como cubierta por Alonso (él aportará al fondo; el monto solo se anota
+   si él lo pone, no suma solo a la libreta). "Esperar a un día antes"
+   pospone el aviso hasta un día antes de que empiece esa quincena. La
+   decisión se guarda por quincena dentro de config y se sincroniza. */
+function fechaInicioQuincena(numero){
+  var idx = numero - 1;
+  return new Date(2027, Math.floor(idx / 2), idx % 2 === 1 ? 16 : 1);
+}
+function isoDeFecha(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function alertaDe(numero){
+  var a = config.alertas && config.alertas[numero];
+  return (a && typeof a === "object") ? a : null;
+}
+function alertaActiva(numero, sobraCents){
+  if (sobraCents >= 0 || numero < numeroQuincenaEnCurso()) return false;
+  var a = alertaDe(numero);
+  if (!a) return true;
+  if (a.estado === "pollito") return false;
+  if (a.estado === "esperar" && a.hastaISO){
+    var hoy = new Date();
+    var hoyISO = isoDeFecha(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()));
+    return hoyISO >= a.hastaISO;
+  }
+  return true;
+}
+function primeraAlertaFaltante(cadena){
+  for (var i = 0; i < cadena.length; i++){
+    if (alertaActiva(cadena[i].numero, cadena[i].sobraCents)) return cadena[i];
+  }
+  return null;
+}
+function alertaHtml(cad){
+  var q = QUINCENAS[cad.numero - 1];
+  return '<section class="alerta-faltante" aria-label="Aviso discreto de faltante">' +
+    '<p>🐤 <strong>Se ve corta la quincena ' + cad.numero + '</strong> (' + esc(q.rango) + '): faltan <strong>' + dinero(Math.abs(cad.sobraCents)) + '</strong>. ' +
+    'Muchas veces Pollito aporta al fondo, así que no es alarma: tú decides.</p>' +
+    '<div class="alerta-botones">' +
+      '<button type="button" class="btn-pollito" data-alerta-pollito="' + cad.numero + '">Pollito lo resuelve</button>' +
+      '<button type="button" class="btn-esperar" data-alerta-esperar="' + cad.numero + '">Esperar a un día antes</button>' +
+    '</div></section>';
+}
+function alertaResueltaHtml(numero){
+  var a = alertaDe(numero);
+  if (!a) return "";
+  if (a.estado === "pollito"){
+    return '<section class="alerta-resuelta" aria-label="Faltante cubierto por Pollito">' +
+      '<p>🐤 <strong>Pollito lo resuelve:</strong> Alonso aportará al fondo para cubrir el faltante de esta quincena.' +
+      (typeof a.montoCents === "number" && a.montoCents > 0 ? ' Monto anotado: <strong>' + dinero(a.montoCents) + '</strong>.' : '') + '</p>' +
+      '<div class="ingreso-form" style="margin-top:.5rem">' +
+        '<label for="alerta-monto">¿Cuánto aportará? (opcional, solo anotado)</label>' +
+        '<span class="peso-input">$<input id="alerta-monto" inputmode="decimal" placeholder="0" value="' +
+          (typeof a.montoCents === "number" && a.montoCents > 0 ? (a.montoCents / 100) : "") +
+          '" aria-label="Monto que aportará Pollito, en pesos"></span>' +
+        '<button type="button" class="btn-hoja" id="btn-alerta-monto">Anotar</button>' +
+        '<button type="button" class="btn-hoja" data-alerta-reabrir="' + numero + '">Volver a mostrar la alerta</button>' +
+      '</div>' +
+      '<p class="small dim" style="margin:.375rem 0 0">El monto anotado no suma solo a la libreta; si quieres que sume, agrégalo arriba como ingreso extra.</p>' +
+    '</section>';
+  }
+  if (a.estado === "esperar"){
+    return '<section class="alerta-resuelta" aria-label="Alerta pospuesta">' +
+      '<p>⏳ Alerta pospuesta: vuelve a avisar un día antes de que empiece esta quincena.</p>' +
+      '<div class="alerta-botones"><button type="button" class="btn-esperar" data-alerta-reabrir="' + numero + '">Mostrar la alerta ahora</button></div>' +
+    '</section>';
+  }
+  return "";
+}
+function bindAlertas(){
+  app.querySelectorAll("[data-alerta-pollito]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var numero = Number(b.getAttribute("data-alerta-pollito"));
+      if (!config.alertas || typeof config.alertas !== "object") config.alertas = {};
+      config.alertas[numero] = { estado: "pollito" };
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    });
+  });
+  app.querySelectorAll("[data-alerta-esperar]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var numero = Number(b.getAttribute("data-alerta-esperar"));
+      var inicio = fechaInicioQuincena(numero);
+      var unDiaAntes = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() - 1);
+      if (!config.alertas || typeof config.alertas !== "object") config.alertas = {};
+      config.alertas[numero] = { estado: "esperar", hastaISO: isoDeFecha(unDiaAntes) };
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    });
+  });
+  app.querySelectorAll("[data-alerta-reabrir]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var numero = Number(b.getAttribute("data-alerta-reabrir"));
+      if (config.alertas) delete config.alertas[numero];
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    });
+  });
+  var btnMonto = document.getElementById("btn-alerta-monto");
+  if (btnMonto) btnMonto.addEventListener("click", function(){
+    var cents = parsePesos(document.getElementById("alerta-monto").value);
+    var numero = abierta;
+    if (numero === null || !alertaDe(numero)) return;
+    if (cents === null || cents <= 0) delete config.alertas[numero].montoCents;
+    else config.alertas[numero].montoCents = cents;
+    var y = window.scrollY; render(); window.scrollTo(0, y);
+  });
+}
+/* Platillos que rinden 2 o 3 días: solo aplica a la comida, nunca a
+   desayunos ni cenas. Al poner la ficha (o al cambiar el rinde), los días
+   siguientes de comida se ajustan solos a "sobra de ayer" sin costo, sin
+   contar doble. Las fichas E y A se respetan: no se borran. Las quincenas
+   bloqueadas no se tocan, porque su foto ya quedó guardada. */
+function rindeDe(n){
+  if (esFichaEspecial(n)) return 1;
+  var pl = platilloPorNumero(n);
+  var r = pl ? Math.round(Number(pl.rindeDias)) : 1;
+  return (r === 2 || r === 3) ? r : 1;
+}
+function coberturaComida(){
+  /* diaIdx -> { origen, numero, rinde } para días de comida cubiertos por
+     la sobra de un platillo que rinde varios días. */
+  var mapa = {};
+  menu.calendario.forEach(function(dia, diaIdx){
+    (dia.comida || []).forEach(function(n){
+      var r = rindeDe(n);
+      for (var k = 1; k < r && diaIdx + k < 14; k++){
+        if (!mapa[diaIdx + k]) mapa[diaIdx + k] = { origen: diaIdx, numero: n, rinde: r };
+      }
+    });
+  });
+  return mapa;
+}
+function aplicarRinde(){
+  var cobertura = coberturaComida();
+  Object.keys(cobertura).forEach(function(diaIdx){
+    var dia = menu.calendario[Number(diaIdx)];
+    if (!dia) return;
+    /* Sobra de ayer automática: fuera fichas de platillo de ese día,
+       pero E y A se quedan. */
+    dia.comida = (dia.comida || []).filter(function(n){ return esFichaEspecial(n); });
+  });
+}
 /* Lo puesto por Alonso en una quincena, prorrateado como la gráfica:
    la leche mensual de $150 cuenta $75 por quincena en el Resumen, así
    que al ponerla él la despensa de esa quincena baja esos $75 ahí. */
@@ -745,6 +909,8 @@ function renderProyeccion(){
     var estado = q.numero < enCurso
       ? ' <span class="qestado qestado-bloqueada">🔒 Bloqueada</span>'
       : (q.numero === enCurso ? ' <span class="qestado qestado-curso">En curso</span>' : '');
+    if (alertaDe(q.numero) && alertaDe(q.numero).estado === "pollito" && sobra < 0)
+      estado += ' <span class="qestado" style="background:rgba(47,158,110,.15);color:#14663a">🐤 Pollito lo resuelve</span>';
     var estadoTxt = q.numero < enCurso ? 'Quincena terminada y bloqueada. ' : (q.numero === enCurso ? 'Quincena en curso. ' : '');
     return '<li><button type="button" class="qbtn" data-q="' + q.numero + '" aria-label="' + estadoTxt + 'Abrir la hoja de la quincena ' + q.numero + ', ' + esc(q.rango) + '. Compras de esa quincena ' + dinero(comprasQ.totalCents) + ', ' + etiqueta.toLowerCase() + ' ' + dinero(Math.abs(sobra)) + '">' +
       '<span class="qnum">' + q.numero + '</span>' +
@@ -757,8 +923,10 @@ function renderProyeccion(){
       '<h1 class="titulo">Mi proyección 2027</h1>' +
       '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y las <strong>compras que tocan</strong> en esa quincena según el tiempo de cada producto.</p>' +
       '<p class="small dim" style="margin:.25rem 0 0">Lo de cada quincena sale en cada hoja a su precio completo; lo mensual cada 2 quincenas, lo de 2 meses cada 4, y así, contando desde la quincena 1. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. La <strong>quincena en curso es la ' + enCurso + '</strong> y se puede modificar en el transcurso; al terminar, su hoja queda <strong>🔒 bloqueada</strong> tal como resultó en platillos y compras, y los cambios de fichas o precios aplican de la quincena en curso en adelante, sin reescribir las terminadas.</p>' +
+      (function(){ var al = primeraAlertaFaltante(cadena); return al ? alertaHtml(al) : ""; })() +
       '<ul class="lista">' + items + '</ul>' +
     '</div>';
+  bindAlertas();
   app.querySelectorAll("[data-q]").forEach(function(b){
     b.addEventListener("click", function(){ abierta = Number(b.getAttribute("data-q")); render(); });
   });
@@ -924,6 +1092,7 @@ function renderHoja(q, hoja){
         '<div class="final-row"><span class="lbl">' + (sobra >= 0 ? "Te sobra:" : "Te falta:") + '</span>' +
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
         pasarHtml +
+        (alertaActiva(q.numero, sobra) ? alertaHtml(cad) : alertaResueltaHtml(q.numero)) +
         '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
         (bloqueada
           ? 'Esta hoja está bloqueada: es el historial de cómo resultó esta quincena.'
@@ -932,6 +1101,7 @@ function renderHoja(q, hoja){
       '</article>' +
     '</div>';
   document.getElementById("btn-volver").addEventListener("click", function(){ abierta = null; render(); });
+  bindAlertas();
   var btnEntra = document.getElementById("btn-sobrante-entra");
   if (btnEntra) btnEntra.addEventListener("click", function(){
     var cents = parsePesos(document.getElementById("sobrante-entra").value);
@@ -1495,8 +1665,10 @@ function renderMenu(){
             return '<span class="ficha ficha-' + m.id + (esFichaEspecial(n) ? ' ficha-especial-' + n : '') + '">' + n + '</span>';
           }).join("") + '</span>';
         } else if (m.id === "comida"){
-          /* Sin comida ese día no se cocina: sobra de la del día anterior. */
-          contenido = '<span class="sobra-ayer">sobra de ayer</span>';
+          /* Sin comida ese día no se cocina: sobra de la del día anterior.
+             Si viene de un platillo que rinde varios días, se dice. */
+          var cob = coberturaComida()[diaIdx];
+          contenido = '<span class="sobra-ayer">sobra de ayer' + (cob ? ' · rinde ' + cob.rinde + ' días' : '') + '</span>';
         } else {
           contenido = '<span class="mas">+</span>';
         }
@@ -1529,7 +1701,11 @@ function renderMenu(){
       '<span class="precio">' + dinero(costoFicha(n)) + '</span>' +
       '<button type="button" class="quitar-x" data-quitar-ficha="' + i + '" aria-label="Quitar la ficha ' + n + ' de ' + momentoSel.nombre.toLowerCase() + ' de este día">×</button></div>';
   }).join("") : (momentoSeleccionado === "comida"
-      ? '<p class="small dim" style="margin:.5rem 0 0">Este día no se cocina comida: se come lo que <strong>sobra de ayer</strong>, porque la comida del día anterior se planeó para dos días. No cuesta nada en esta franja. Si sí se va a cocinar, toca un número para poner la ficha.</p>'
+      ? '<p class="small dim" style="margin:.5rem 0 0">Este día no se cocina comida: se come lo que <strong>sobra de ayer</strong>' +
+        (coberturaComida()[diaSeleccionado]
+          ? ', porque la ficha ' + coberturaComida()[diaSeleccionado].numero + ' (' + esc(nombreFicha(coberturaComida()[diaSeleccionado].numero)) + ') <strong>rinde ' + coberturaComida()[diaSeleccionado].rinde + ' días</strong> y se ajustó solo.'
+          : ', porque la comida del día anterior se planeó para dos días.') +
+        ' No cuesta nada en esta franja. Si sí se va a cocinar, toca un número para poner la ficha.</p>'
       : '<p class="small dim" style="margin:.5rem 0 0">Todavía no hay fichas de ' + momentoSel.nombre.toLowerCase() + ' este día. Toca un número para agregarla.</p>');
   var numsBtns = menu.platillos.map(function(pl){
     return '<button type="button" class="num-btn" data-agregar-ficha="' + pl.numero + '" aria-label="Agregar ficha ' + pl.numero + ', ' + esc(pl.nombre) + ', a ' + momentoSel.nombre.toLowerCase() + '">' + pl.numero + '</button>';
@@ -1572,7 +1748,9 @@ function renderMenu(){
   var listaHtml = menu.platillos.map(function(p){
     return '<li><button type="button" class="plat-btn" data-platillo="' + p.numero + '" aria-label="Abrir platillo ' + p.numero + ', ' + esc(p.nombre) + ', total ' + dinero(totalPlatillo(p)) + '">' +
       '<span class="plat-num">' + p.numero + '</span>' +
-      '<span class="plat-mid"><b>' + esc(p.nombre) + '</b><span>' + p.ingredientes.length + (p.ingredientes.length === 1 ? " ingrediente fresco" : " ingredientes frescos") + ' · toca para verlos y su receta</span></span>' +
+      '<span class="plat-mid"><b>' + esc(p.nombre) + '</b><span>' + p.ingredientes.length + (p.ingredientes.length === 1 ? " ingrediente fresco" : " ingredientes frescos") +
+      ((p.rindeDias === 2 || p.rindeDias === 3) ? ' · rinde ' + p.rindeDias + ' días (comida)' : '') +
+      ' · toca para verlos y su receta</span></span>' +
       '<span class="plat-total"><span>Sin despensa</span><b>' + dinero(totalPlatillo(p)) + '</b></span>' +
       '</button></li>';
   }).join("");
@@ -1636,6 +1814,7 @@ function renderMenu(){
     b.addEventListener("click", function(){
       var valor = b.getAttribute("data-agregar-ficha");
       menu.calendario[diaSeleccionado][momentoSeleccionado].push(esFichaEspecial(valor) ? valor : Number(valor));
+      if (momentoSeleccionado === "comida") aplicarRinde();
       menu.plantillaDesde = numeroQuincenaEnCurso();
       guardarMenu(); render();
       var ed = document.getElementById("editor-dia");
@@ -1689,6 +1868,15 @@ function renderPlatilloDetalle(p){
       '<div class="ing-cols" style="margin-top:.25rem"><span>Ingrediente</span><span>Precio ($)</span><span></span></div>' +
       '<div id="ing-lista">' + filas + '</div>' +
       '<button type="button" class="agregar-plat" id="btn-nuevo-ing">＋ Agregar ingrediente</button>' +
+      '<h2 class="plat-seccion">¿Para cuántos días rinde?</h2>' +
+      '<p class="small dim" style="margin:0">Solo aplica a la <strong>comida</strong>, no a desayunos ni cenas. Si rinde 2 o 3 días, al poner su ficha los días siguientes de comida se ajustan solos a <strong>sobra de ayer</strong> sin costo, sin contar doble. Las fichas E y A se respetan.</p>' +
+      '<div class="rinde-opciones" role="group" aria-label="Días que rinde este platillo">' +
+        [1, 2, 3].map(function(r){
+          var actual = (p.rindeDias === 2 || p.rindeDias === 3) ? p.rindeDias : 1;
+          return '<button type="button" class="rinde-btn' + (actual === r ? ' sel' : '') + '" data-rinde="' + r + '" aria-pressed="' + (actual === r) + '">' +
+            (r === 1 ? '1 día' : r + ' días') + '</button>';
+        }).join("") +
+      '</div>' +
       '<h2 class="plat-seccion">Propuesta de receta</h2>' +
       '<p class="small dim" style="margin:0 0 .5rem">Pasos cortos y sencillos. Se puede editar aquí mismo y se guarda solo.</p>' +
       '<textarea class="receta" id="plat-receta" maxlength="2000" placeholder="Escribe aquí la receta de este platillo, paso a paso." aria-label="Receta propuesta de ' + esc(p.nombre) + '">' + esc(p.receta || "") + '</textarea>' +
@@ -1700,6 +1888,15 @@ function renderPlatilloDetalle(p){
     document.getElementById("plat-total").textContent = dinero(totalPlatillo(p));
   }
   document.getElementById("btn-volver-menu").addEventListener("click", function(){ platilloAbierto = null; render(); });
+  app.querySelectorAll("[data-rinde]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var r = Number(b.getAttribute("data-rinde"));
+      p.rindeDias = r === 1 ? null : r;
+      if (r > 1) aplicarRinde();
+      menu.plantillaDesde = numeroQuincenaEnCurso();
+      guardarMenu(); render();
+    });
+  });
   document.getElementById("plat-nombre").addEventListener("input", function(ev){
     p.nombre = ev.target.value;
     guardarMenu();
@@ -1776,7 +1973,7 @@ function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, de
     barraHtml("Sueldo", sueldo, maxCents, "#7c6aae") +
     barraHtml("Apartados", apartados, maxCents, "#e8873a") +
     /* El ahorro ya va dentro de apartados: sub-barra para verlo, no es dinero extra */
-    barraHtml("↳ de eso, tu ahorro (" + pctTxt(config.ahorroPct) + "%)", ahorro, maxCents, "#e0a800", "barra-sub") +
+    barraHtml("↳ de eso, tu ahorro para diciembre (" + pctTxt(config.ahorroPct) + "%)", ahorro, maxCents, "#e0a800", "barra-sub") +
     barraHtml("Te quedan", quedan, maxCents, "#2f9e6e") +
     (entra > 0 ? barraHtml("Sobrante de la quincena pasada", entra, maxCents, "#1e7a46") : "") +
     (ingresos > 0 ? barraHtml("Ingresos extra", ingresos, maxCents, "#2f9e44") : "") +
@@ -1785,8 +1982,9 @@ function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, de
     barraHtml(sobra >= 0 ? "Te sobra después de comida y despensa" : "Te falta después de comida y despensa", sobra, maxCents, sobra >= 0 ? "#1c9bb5" : "#c92a2a") +
     '</section>';
 }
-/* Ahorro acumulado: lo que se junta quincena a quincena con el % de Maestra.
-   Solo es para verlo: ese dinero ya está apartado en cada quincena. */
+/* Ahorro para diciembre: la meta es lo que se junta en las 24 quincenas
+   con el % de Maestra ($7,200 con las cifras de hoy). Solo es para verlo:
+   ese dinero ya está apartado en cada quincena. */
 function bloqueAhorroAcumulado(ahorroQuincenaCents, enCurso){
   var totalAnio = ahorroQuincenaCents * 24;
   var acumuladoCurso = ahorroQuincenaCents * enCurso;
@@ -1796,14 +1994,50 @@ function bloqueAhorroAcumulado(ahorroQuincenaCents, enCurso){
     var alto = totalAnio > 0 ? Math.max(4, acum / totalAnio * 100) : 4;
     cols += '<div class="ahorro-col' + (q === enCurso ? " actual" : "") + '" style="height:' + alto.toFixed(1) + '%" title="Quincena ' + q + ': ' + esc(dinero(acum)) + '"></div>';
   }
-  return '<section class="card bloque-graf" aria-label="Tu ahorro acumulado">' +
-    '<h2>Tu ahorro acumulado</h2>' +
+  var faltaMeta = Math.max(0, totalAnio - acumuladoCurso);
+  var avancePct = totalAnio > 0 ? Math.min(100, acumuladoCurso / totalAnio * 100) : 0;
+  return '<section class="card bloque-graf" aria-label="Tu ahorro para diciembre">' +
+    '<h2>🎄 Tu ahorro para diciembre</h2>' +
     '<p class="rango">Tu guardadito del ' + pctTxt(config.ahorroPct) + '%: ' + dinero(ahorroQuincenaCents) + ' cada quincena, ya apartado dentro de tus apartados, no es dinero extra.</p>' +
-    '<div class="ahorro-acum-total">' + dinero(totalAnio) + '</div>' +
-    '<p style="margin:.25rem 0 0">al cierre de las 24 quincenas de 2027. Al cierre de la quincena en curso (la ' + enCurso + ') llevas <strong>' + dinero(acumuladoCurso) + '</strong> juntados.</p>' +
+    '<div class="ahorro-acum-total">' + dinero(acumuladoCurso) + '</div>' +
+    '<p style="margin:.25rem 0 0">llevas acumulado al cierre de la quincena en curso (la ' + enCurso + ' de 24). ' +
+    'Meta para diciembre: <strong>' + dinero(totalAnio) + '</strong> · te faltan <strong>' + dinero(faltaMeta) + '</strong> (' + Math.round(avancePct) + '% de avance).</p>' +
+    '<div class="diciembre-avance" role="img" aria-label="Avance del ahorro para diciembre: ' + Math.round(avancePct) + ' por ciento"><div style="width:' + avancePct.toFixed(1) + '%"></div></div>' +
     '<div class="ahorro-cols" aria-hidden="true">' + cols + '</div>' +
     '<div class="ahorro-cols-pie"><span>Q1 · ' + dinero(ahorroQuincenaCents) + '</span><span>Q12 · ' + dinero(ahorroQuincenaCents * 12) + '</span><span>Q24 · ' + dinero(totalAnio) + '</span></div>' +
     '</section>';
+}
+/* Resumen corto y bonito de la quincena en curso para Patito, listo para
+   copiar y pegarle donde sea. Solo se genera aquí: no se envía a nadie y
+   ella no edita nada. */
+function textoResumenPatito(){
+  var hoja = calcularHoja();
+  var enCurso = numeroQuincenaEnCurso();
+  var q = QUINCENAS[enCurso - 1];
+  var cadena = calcularCadenaSobrantes()[enCurso - 1];
+  var menuQ = costoMenuQuincena(enCurso);
+  var comprasQ = comprasDeQuincena(enCurso);
+  var acumulado = hoja.ahorroCents * enCurso;
+  var meta = hoja.ahorroCents * 24;
+  var lineas = [
+    "🦆 Resumen de tu quincena " + enCurso + " (" + q.rango + " de 2027)",
+    "",
+    "💰 Sueldo: " + dinero(config.sueldoCents),
+    "📌 Apartados: " + dinero(hoja.totalGuardarCents) + " (ahorro para diciembre " + dinero(hoja.ahorroCents) + ")",
+    "✋ Te quedan: " + dinero(hoja.quedanCents)
+  ];
+  if (cadena.entraCents > 0) lineas.push("↩️ Sobrante de la quincena pasada: +" + dinero(cadena.entraCents));
+  if (cadena.ingresosCents > 0) lineas.push("🎁 Ingresos extra: +" + dinero(cadena.ingresosCents));
+  lineas.push("🍽️ Comida del menú: " + dinero(menuQ.totalCents));
+  lineas.push("🛒 Compras que tocan: " + dinero(comprasQ.totalCents));
+  lineas.push(cadena.sobraCents >= 0
+    ? "✅ Te sobra: " + dinero(cadena.sobraCents)
+    : "⚠️ Te falta: " + dinero(Math.abs(cadena.sobraCents)) +
+      (alertaDe(enCurso) && alertaDe(enCurso).estado === "pollito" ? " (Pollito lo resuelve 🐤)" : ""));
+  lineas.push("");
+  lineas.push("🎄 Ahorro para diciembre: llevas " + dinero(acumulado) + " de " + dinero(meta) +
+    " · te faltan " + dinero(Math.max(0, meta - acumulado)));
+  return lineas.join("\n");
 }
 function renderResumen(){
   var hoja = calcularHoja();
@@ -1832,8 +2066,34 @@ function renderResumen(){
     bloqueGrafica("Anual", "Las 24 quincenas de 2027 · las terminadas cuentan como quedaron bloqueadas y las demás con la plantilla vigente",
       config.sueldoCents * 24, hoja.totalGuardarCents * 24, hoja.quedanCents * 24, menuAnualCents, despensaAnual, 0, hoja.ahorroCents * 24, ingresosAnualCents) +
     bloqueAhorroAcumulado(hoja.ahorroCents, enCurso) +
+    '<section class="card resumen-patito" aria-label="Resumen para Patito">' +
+      '<h2 class="maestra-h">Resumen para Patito</h2>' +
+      '<p class="small dim" style="margin:.25rem 0 0">Resumen corto de la quincena en curso, listo para copiar y pegarle donde quieras. Solo se genera aquí, no se envía a nadie.</p>' +
+      '<pre id="resumen-patito-texto">' + esc(textoResumenPatito()) + '</pre>' +
+      '<button type="button" class="btn-primary" id="btn-copiar-resumen" style="margin-top:.75rem">📋 Copiar resumen</button>' +
+      '<p class="small dim" id="copiar-resumen-estado" style="margin:.5rem 0 0;text-align:center"></p>' +
+    '</section>' +
     '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
+  var btnCopiar = document.getElementById("btn-copiar-resumen");
+  if (btnCopiar) btnCopiar.addEventListener("click", function(){
+    var texto = textoResumenPatito();
+    var estado = document.getElementById("copiar-resumen-estado");
+    function listo(){ if (estado) estado.textContent = "¡Copiado! Ya lo puedes pegar donde quieras 🦆"; }
+    function aMano(){
+      var pre = document.getElementById("resumen-patito-texto");
+      if (pre && window.getSelection){
+        var rango = document.createRange();
+        rango.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(rango);
+      }
+      if (estado) estado.textContent = "Quedó seleccionado: cópialo con tu dedo o con Ctrl+C.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(listo, aMano);
+    } else aMano();
+  });
 }
 
 /* ---------- Compras: básicos de la casa ---------- */
@@ -2594,6 +2854,7 @@ function patitoAplicarSeccion(nombre, datos){
     config = datos;
     if (!config.sobrantes || typeof config.sobrantes !== "object") config.sobrantes = {};
     if (!config.ingresos || typeof config.ingresos !== "object") config.ingresos = {};
+    if (!config.alertas || typeof config.alertas !== "object") config.alertas = {};
     if (!config.historial || typeof config.historial !== "object") config.historial = {};
     nextId = 4;
     (config.gastos || []).forEach(function(g){ if (g.id >= nextId) nextId = g.id + 1; });
