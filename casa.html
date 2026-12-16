@@ -82,7 +82,7 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
 <body>
 <div class="wrap">
   <header>
-    <a class="back-link" href="index.html">
+    <a class="back-link" id="backLink" href="index.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       Limitless Systems
     </a>
@@ -178,5 +178,25 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
 
   <footer>Un hogar con libros es un hogar completo.</footer>
 </div>
+<script>
+// Acceso de Gansito: entra a toda la categoría Casa y regresa a su organizador,
+// sin pasar por el inicio general de Limitless (Personal, Negocios, Aprende).
+(function(){
+  var params=new URLSearchParams(location.search);
+  if(params.get('desde')!=='gansito') return;
+  var back=document.getElementById('backLink');
+  if(back){
+    back.href='gansito.html?perfil=gansito';
+    back.childNodes.forEach(function(n){ if(n.nodeType===3 && n.textContent.trim()) n.textContent=' Mi organizador'; });
+  }
+  document.querySelectorAll('a.app-card').forEach(function(a){
+    var href=a.getAttribute('href')||'';
+    if(href==='gansito.html') a.href='gansito.html?perfil=gansito';
+    else if(href && href.indexOf('?')===-1) a.href=href+'?desde=gansito';
+  });
+  var sub=document.querySelector('.header-sub');
+  if(sub) sub.textContent='Todo Casa para ti, Gansito: los libros para tu tiempo libre, tu organizador y la proyección de Patito.';
+})();
+</script>
 </body>
 </html>

@@ -772,5 +772,13 @@ document.getElementById('taraModalOverlay').addEventListener('click', function(e
 hydrateMeta();
 renderAll();
 </script>
+<script>
+// Si Gansito entró desde Casa, el regreso conserva ese acceso (solo Casa).
+(function(){
+  var params=new URLSearchParams(location.search);
+  if(params.get('desde')!=='gansito') return;
+  document.querySelectorAll('a.back-link').forEach(function(a){ a.href='casa.html?desde=gansito'; });
+})();
+</script>
 </body>
 </html>
