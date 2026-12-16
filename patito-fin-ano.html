@@ -21,7 +21,8 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <div class="k">16 al 31 de diciembre de 2026</div>
 <h1>Patito · <em>prueba fin de año</em></h1>
 <p><span class="pill">Prueba fin de año · se desecha</span></p>
-<p class="muted">Copia ligera de una sola quincena para probar la distribución. No toca la proyección real. Se guarda solo en este navegador.</p>
+<p class="muted">Copia ligera de una sola quincena para probar la distribución. No toca la proyección real. Se sincroniza entre dispositivos.</p>
+<p><span class="pill" id="sync">Sincronizando…</span></p>
 
 <div class="grid">
 <section class="card"><h2>Distribución</h2><div id="dist"></div>
@@ -39,11 +40,48 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 </div></div>
 <script>
 const KEY='patito-fin-ano-2026';
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{sueldo:3000,ahorro:300,pasaje:700,telmex:75,recarga:75,extra:0,menu:{},compras:{}};
-let platillos=[],productos=[],cal=[];
+const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-ano/state.json';
+const DEF={sueldo:3000,ahorro:300,pasaje:700,telmex:75,recarga:75,extra:0,menu:{},compras:{},updatedAt:0};
+const hadLocal=!!localStorage.getItem(KEY);
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
+S.menu=S.menu||{};S.compras=S.compras||{};S.updatedAt=S.updatedAt||0;
+let platillos=[],productos=[],cal=[],pushTimer=null,pushing=false;
 const $=id=>document.getElementById(id), fmt=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const costo=p=>(p.ingredientes||[]).reduce((a,i)=>a+(i.precioCents||0),0)/100;
-function save(){localStorage.setItem(KEY,JSON.stringify(S));calc()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(S))}
+function setSync(t){const e=$('sync');if(e)e.textContent=t}
+function save(){S.updatedAt=Date.now();persist();calc();queuePush()}
+function queuePush(){clearTimeout(pushTimer);pushTimer=setTimeout(push,800)}
+async function push(){
+ if(pushing)return;pushing=true;setSync('Sincronizando…');
+ try{
+  const r=await fetch(SYNC_URL,{cache:'no-store'});const remote=await r.json();
+  if(remote&&(remote.updatedAt||0)>S.updatedAt){adopt(remote)}
+  else{
+   if(!S.updatedAt)S.updatedAt=Date.now();
+   const w=await fetch(SYNC_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+   if(!w.ok)throw new Error(w.status);
+   persist();setSync('Guardado ✓ · sincronizado');
+  }
+ }catch(e){setSync('Sin conexión · guardado en este equipo')}
+ pushing=false;
+}
+function adopt(remote){
+ S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.compras=S.compras||{};
+ persist();dist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
+}
+async function pull(){
+ try{
+  const r=await fetch(SYNC_URL,{cache:'no-store'});const remote=await r.json();
+  if(remote&&(remote.updatedAt||0)>S.updatedAt){
+   const a=document.activeElement;
+   if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'))return;
+   adopt(remote);
+  }else if(!remote&&hadLocal){push()}
+  else if(remote&&(remote.updatedAt||0)<S.updatedAt){push()}
+  else setSync('Guardado ✓ · sincronizado');
+ }catch(e){setSync('Sin conexión · guardado en este equipo')}
+}
 function dist(){
  const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
  $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
@@ -57,7 +95,7 @@ function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
  for(let d=16;d<=31;d++){
   const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{};
-  for(const t of ['desayuno','comida','cena']) if(S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
+  for(const t of ['desayuno','comida','cena']) if(cal.length&&S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
   h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
    ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+'</div>';
  }
@@ -75,11 +113,14 @@ function calc(){
  $('sobraLbl').textContent=sobra>=0?'Sobra':'Falta';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
 }
-function reiniciar(){if(confirm('¿Reiniciar esta prueba?')){localStorage.removeItem(KEY);location.reload()}}
+function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{menu:{},compras:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
 dist();calc();
 fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
  platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
  $('estado').textContent='Platillos y compras leídos de la proyección real, sin modificarla.';
- dias();compras();save();
-}).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc()});
+ dias();compras();persist();calc();pull();
+}).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc();pull()});
+setInterval(pull,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+window.addEventListener('focus',pull);window.addEventListener('online',pull);
 </script></body></html>
