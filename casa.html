@@ -179,23 +179,26 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
   <footer>Un hogar con libros es un hogar completo.</footer>
 </div>
 <script>
-// Acceso de Gansito: entra a toda la categoría Casa y regresa a su organizador,
-// sin pasar por el inicio general de Limitless (Personal, Negocios, Aprende).
+// Casa es el inicio de Gansito: es admin de esta categoría y desde aquí entra
+// directo a cada app. Solo Casa, sin Personal, Negocios ni Aprende.
 (function(){
   var params=new URLSearchParams(location.search);
   if(params.get('desde')!=='gansito') return;
+  document.title='Casa de Gansito · Limitless AV';
+  var link=document.createElement('link');
+  link.rel='manifest'; link.href='gansito.webmanifest';
+  document.head.appendChild(link);
   var back=document.getElementById('backLink');
-  if(back){
-    back.href='gansito.html?perfil=gansito';
-    back.childNodes.forEach(function(n){ if(n.nodeType===3 && n.textContent.trim()) n.textContent=' Mi organizador'; });
-  }
+  if(back) back.style.display='none';
+  var kicker=document.querySelector('.kicker');
+  if(kicker) kicker.textContent='Tu inicio · Gansito';
+  var sub=document.querySelector('.header-sub');
+  if(sub) sub.textContent='Hola, Gansito. Esta es tu Casa: entra directo a tu organizador, los libros para tu tiempo libre y la proyección de Patito.';
   document.querySelectorAll('a.app-card').forEach(function(a){
     var href=a.getAttribute('href')||'';
-    if(href==='gansito.html') a.href='gansito.html?perfil=gansito';
+    if(href==='gansito.html') a.href='gansito.html?perfil=gansito&app=organizador';
     else if(href && href.indexOf('?')===-1) a.href=href+'?desde=gansito';
   });
-  var sub=document.querySelector('.header-sub');
-  if(sub) sub.textContent='Todo Casa para ti, Gansito: los libros para tu tiempo libre, tu organizador y la proyección de Patito.';
 })();
 </script>
 </body>

@@ -11,6 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="Gansito">
 <title>Organizador de Gansito</title>
 <link rel="manifest" href="gansito.webmanifest">
+<script>
+// El acceso directo de Gansito abre en Casa (su inicio). Desde Casa entra
+// al organizador con app=organizador; Pollito entra sin perfil y no se toca.
+(function(){var q=new URLSearchParams(location.search);if(q.get('perfil')==='gansito'&&q.get('app')!=='organizador'){location.replace('./casa.html?desde=gansito');}})();
+</script>
 <link rel="icon" href="gansito-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -166,6 +171,7 @@ main{padding-top:18px}
       </div>
       <div class="hero-actions">
         <span class="sync" id="syncStatus">Guardado en este equipo</span>
+        <a class="exit hidden" id="casaBtn" href="./casa.html?desde=gansito" style="text-decoration:none">🏡 Casa</a>
         <button class="exit hidden" id="exitBtn" type="button">Salir</button>
       </div>
     </div>
@@ -686,7 +692,7 @@ function dishesCard(){
 }
 function installCard(){
   return '<section class="card install"><h2>Agregar a mi tablet</h2>'+
-    '<p class="muted">Deja Gansito como acceso directo en la pantalla principal. Abre solo esta página.</p>'+
+    '<p class="muted">Deja Gansito como acceso directo en la pantalla principal. Abre en Casa, tu inicio, y de ahí entras a tus apps.</p>'+
     '<button class="btn" data-action="install">Agregar a mi tablet</button>'+
     '<p class="small muted">Si no aparece la instalación: en Chrome toca <strong>⋮</strong> → <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</p></section>';
 }
@@ -722,6 +728,7 @@ function renderLogin(){
   document.getElementById('heroTitle').textContent='Organizador de Gansito';
   document.getElementById('heroSub').textContent=prettyDateLong(todayStr());
   document.getElementById('exitBtn').classList.add('hidden');
+  document.getElementById('casaBtn').classList.add('hidden');
   document.getElementById('tabs').classList.add('hidden');
   document.getElementById('app').innerHTML=
     '<section class="card"><h2>¿Quién va a entrar?</h2><p class="muted">Gansito entra directo. Pollito usa su PIN.</p>'+
@@ -736,9 +743,7 @@ function renderTabs(){
     :[['monitoreo','👀','Monitoreo'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
   const nav=document.getElementById('tabs');
   nav.classList.remove('hidden');
-  nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+
-    '<a class="tab tab-link" href="./patito.html" aria-label="Abrir la app Proyección de Patito" title="Proyección de Patito"><span>🦆</span>Patito</a>'+
-    '<a class="tab tab-link tab-link-casa" href="./casa.html?desde=gansito" aria-label="Abrir la categoría Casa: libros, organizador y Patito" title="Casa"><span>🏡</span>Casa</a>';
+  nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
 }
 function vacationCard(){
   const v=state.vacation;const today=todayStr();const on=vacationOn(today);
@@ -1043,6 +1048,7 @@ function render(){
   document.getElementById('heroTitle').textContent=profile==='gansito'?'¡Hola, Gansito!':'Hola, Pollito';
   document.getElementById('heroSub').textContent=prettyDateLong(todayStr());
   document.getElementById('exitBtn').classList.remove('hidden');
+  document.getElementById('casaBtn').classList.toggle('hidden',profile!=='gansito');
   renderTabs();
   let html='';
   if(profile==='gansito'){
@@ -1187,7 +1193,7 @@ async function installApp(){
     '<li>Abre esta página de Gansito.</li><li>Toca el menú <strong>⋮</strong>.</li>'+
     '<li>Elige <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</li>'+
     '<li>Confirma con <strong>Agregar</strong>.</li></ol>'+
-    '<p class="muted">El acceso abrirá directamente Organizador de Gansito.</p>'+
+    '<p class="muted">El acceso abrirá en Casa, tu inicio: de ahí entras a tu organizador, los libros y Patito.</p>'+
     '<button class="btn" data-action="close-modal">Entendido</button>');
 }
 function handleAction(action,el){

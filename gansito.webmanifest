@@ -1,6 +1,6 @@
 {
     "background_color": "#fff7e8",
-    "description": "Tarea de escuela, rutina, Duolingo y acceso a Casa de Gansito",
+    "description": "Inicio Casa de Gansito: su organizador, los libros y la proyección de Patito",
     "display": "standalone",
     "icons": [
         {
@@ -23,10 +23,10 @@
         }
     ],
     "lang": "es-MX",
-    "name": "Organizador de Gansito",
+    "name": "Casa de Gansito",
     "orientation": "portrait-primary",
     "scope": "./",
     "short_name": "Gansito",
-    "start_url": "./gansito.html?perfil=gansito",
+    "start_url": "./casa.html?desde=gansito",
     "theme_color": "#d94f70"
 }
