@@ -75,6 +75,8 @@ h1 em{font-style:italic;color:var(--c-accent)}
 .app-badge.soon{background:var(--c-accent-pale);color:var(--c-accent)}
 .app-arrow{color:var(--line);transition:color var(--t-fast),transform var(--t-fast);flex-shrink:0}
 .app-card:hover .app-arrow{color:var(--app-color,var(--c-accent));transform:translateX(3px)}
+@media (min-width:700px){.wrap{max-width:880px;padding:0 2rem}.apps{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}h1{font-size:2.8rem}}
+@media (min-width:1100px){.wrap{max-width:1220px}.apps{grid-template-columns:repeat(3,1fr)}body{font-size:17px}h1{font-size:3.4rem}}
 footer{text-align:center;font-family:var(--font-display);font-style:italic;color:var(--ink-muted);font-size:.85rem;padding:1.5rem 0 2.5rem}
 </style>
 </head>
@@ -93,6 +95,22 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
   <p class="section-label">Herramientas</p>
 
   <div class="apps">
+
+
+    <!-- Francisco Cab Limitless -->
+    <a class="app-card" href="francisco-cab.html"
+       style="--app-color:#b5603a;--app-bg:rgba(181,96,58,.12)">
+      <div class="app-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b5603a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+      </div>
+      <div class="app-info">
+        <div class="app-name">Francisco Cab <em>Limitless</em></div>
+        <div class="app-desc">Espacio del Arq. Francisco Cab: su hogar, Gama Sur y control de negocios</div>
+      </div>
+      <span class="app-arrow">›</span>
+    </a>
 
     <!-- Melamina TAB -->
     <div class="app-card disabled"
