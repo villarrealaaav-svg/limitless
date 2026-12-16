@@ -12,9 +12,11 @@
 <title>Organizador de Gansito</title>
 <link rel="manifest" href="gansito.webmanifest">
 <script>
-// El acceso directo de Gansito abre en Casa (su inicio). Desde Casa entra
-// al organizador con app=organizador; Pollito entra sin perfil y no se toca.
-(function(){var q=new URLSearchParams(location.search);if(q.get('perfil')==='gansito'&&q.get('app')!=='organizador'){location.replace('./casa.html?desde=gansito');}})();
+// El acceso directo de Gansito abre en Casa (su inicio), abra como abra:
+// con perfil=gansito o sin parámetros (acceso instalado viejo). Desde Casa
+// entra al organizador con app=organizador; Pollito entra con perfil=pollito
+// y no se toca.
+(function(){var q=new URLSearchParams(location.search);if(q.get('app')!=='organizador'&&q.get('perfil')!=='pollito'){location.replace('./casa.html?desde=gansito');}})();
 </script>
 <link rel="icon" href="gansito-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -567,7 +569,7 @@ function notificationsEnabled(){
 }
 async function showAppNotification(title,body,tag){
   if(!notificationsEnabled()||!('Notification' in window)||Notification.permission!=='granted')return false;
-  const options={body,tag:tag||'gansito',icon:'gansito-icon.svg',badge:'gansito-icon.svg',vibrate:[160,80,160],data:{url:'./gansito.html'}};
+  const options={body,tag:tag||'gansito',icon:'gansito-icon.svg',badge:'gansito-icon.svg',vibrate:[160,80,160],data:{url:'./gansito.html?perfil=pollito'}};
   try{
     const reg=swRegistration||(navigator.serviceWorker?await navigator.serviceWorker.ready:null);
     if(reg&&reg.showNotification){await reg.showNotification(title,options);return true}

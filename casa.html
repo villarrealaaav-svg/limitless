@@ -183,7 +183,14 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
 // directo a cada app. Solo Casa, sin Personal, Negocios ni Aprende.
 (function(){
   var params=new URLSearchParams(location.search);
-  if(params.get('desde')!=='gansito') return;
+  if(params.get('desde')!=='gansito'){
+    // Casa normal (Alonso/Pollito): al organizador se entra con perfil=pollito
+    // para no caer en el inicio Casa de Gansito.
+    document.querySelectorAll('a.app-card').forEach(function(a){
+      if((a.getAttribute('href')||'')==='gansito.html') a.href='gansito.html?perfil=pollito';
+    });
+    return;
+  }
   document.title='Casa de Gansito · Limitless AV';
   var link=document.createElement('link');
   link.rel='manifest'; link.href='gansito.webmanifest';
