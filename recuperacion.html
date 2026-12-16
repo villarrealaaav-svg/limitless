@@ -131,7 +131,7 @@ h1 em{font-style:italic;color:var(--c-accent)}
 
 /* ── Book cards ──────────────────────────────────────────────────── */
 .book-list{display:flex;flex-direction:column;gap:.6rem;padding-bottom:5rem}
-.book-card{
+.book-card{display:flex;gap:.9rem;align-items:center;
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
   padding:.85rem 1rem;display:flex;gap:.8rem;align-items:flex-start;
   box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
@@ -261,6 +261,31 @@ h1 em{font-style:italic;color:var(--c-accent)}
 .btn-del{padding:.5rem .9rem;border-radius:var(--radius-md);border:1.5px solid rgba(200,60,60,.4);background:none;color:#c44;font-family:var(--font-ui);font-size:.84rem;font-weight:600;cursor:pointer;transition:all var(--t-fast)}
 .btn-del:hover{background:rgba(200,60,60,.08)}
 
+/* ── Registro fácil y visual ─────────────────────────────────────── */
+.book-cover{flex:0 0 auto;width:52px;height:68px;border-radius:8px 12px 12px 8px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),var(--shadow-sm)}
+.preview-card{display:flex;gap:1rem;align-items:center;background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:1rem}
+.preview-card .book-cover{width:64px;height:84px;font-size:2.1rem}
+.preview-title{font-family:var(--font-display);font-weight:600;font-size:1.15rem;line-height:1.15}
+.preview-author{color:var(--ink-soft);font-size:.85rem;margin-top:.15rem}
+.preview-hint{font-size:.7rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.pick-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.pick-dot{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.pick-dot.sel{border-color:var(--ink);transform:scale(1.08)}
+.pick-emoji{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:1.45rem;cursor:pointer;padding:0}
+.pick-emoji.sel{border-color:var(--clay);background:var(--clay-pale)}
+.pick-chip{min-height:48px;padding:.55rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--card);font-family:var(--font-ui);font-size:.95rem;font-weight:700;color:var(--ink-soft);cursor:pointer}
+.pick-chip.sel{border-color:var(--clay);background:var(--clay-pale);color:var(--clay-dark)}
+.form-group input,.form-group select,.form-group textarea{font-size:1rem;padding:.75rem .85rem;border-radius:12px}
+.form-group label{font-size:.72rem}
+.btn-save{padding:.85rem 1.6rem;font-size:1rem;border-radius:14px}
+.btn-cancel{padding:.85rem 1.2rem;font-size:.95rem;border-radius:14px}
+.add-btn{font-size:1rem;padding:.8rem 1.2rem;border-radius:14px}
+details.mas-datos{margin-top:1rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:.8rem 1rem}
+details.mas-datos summary{font-weight:700;cursor:pointer;font-size:.95rem;padding:.3rem 0}
+details.mas-datos .form-grid{margin-top:.8rem}
+.solo-titulo{font-size:.82rem;color:var(--ink-soft);margin:-.4rem 0 1rem}
+
+
 /* tara detail list inside modal */
 .tara-detail-list{display:flex;flex-direction:column;gap:.5rem;margin-top:.3rem}
 .tara-detail-item{
@@ -321,7 +346,7 @@ h1 em{font-style:italic;color:var(--c-accent)}
       </div>
       <button class="add-btn" onclick="openModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Agregar
+        Agregar libro
       </button>
     </div>
 
@@ -356,35 +381,51 @@ h1 em{font-style:italic;color:var(--c-accent)}
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="modalTitle">Registrar <em>libro</em></div>
-    <div class="form-grid">
-      <div class="form-group full"><label>Título *</label><input id="fTitulo" placeholder="Título del libro"></div>
-      <div class="form-group"><label>Autor</label><input id="fAutor" placeholder="Apellido, Nombre"></div>
-      <div class="form-group"><label>Año</label><input id="fAnio" type="number" placeholder="ej. 1985" min="1400" max="2100"></div>
-      <div class="form-group"><label>Editorial</label><input id="fEditorial" placeholder="Editorial"></div>
-      <div class="form-group"><label>Idioma</label>
-        <select id="fIdioma"><option value="">—</option><option>Español</option><option>Inglés</option><option>Portugués</option><option>Francés</option><option>Alemán</option><option>Italiano</option><option>Otro</option></select>
+    <p class="solo-titulo">Solo el título es obligatorio. Lo demás es si quieres. 📚</p>
+    <div class="preview-card" aria-label="Vista previa del libro">
+      <div class="book-cover" id="previewCover" style="background:#b5603a">📚</div>
+      <div>
+        <div class="preview-hint">Así se verá en el estante</div>
+        <div class="preview-title" id="previewTitle">Título del libro</div>
+        <div class="preview-author" id="previewAuthor">Autor</div>
       </div>
-      <div class="form-group"><label>Género / Tema</label><input id="fGenero" placeholder="ej. Novela, Técnico…"></div>
-      <div class="form-group"><label>Ubicación en casa</label><input id="fUbicacion" placeholder="ej. Sala, recámara 2…"></div>
-      <div class="form-group"><label>Estado · Polvo</label>
-        <select id="fPolvo"><option value="">—</option><option>Limpio</option><option>Empolvado</option><option>Muy empolvado</option></select>
-      </div>
-      <div class="form-group"><label>Estado · Físico</label>
-        <select id="fFisico"><option value="">—</option><option>Bueno</option><option>Dañado</option><option>Muy dañado</option><option>Destruido</option></select>
-      </div>
-      <div class="form-group full"><label>Tipo de daño</label><input id="fDanio" placeholder="ej. Humedad, hongos, páginas sueltas…"></div>
-      <div class="form-group"><label>Acción a realizar</label>
-        <select id="fAccion"><option value="">—</option><option>Limpiar</option><option>Limpiar y reparar</option><option>Restaurar</option><option>Evaluar</option><option>Desechar</option></select>
-      </div>
-      <div class="form-group"><label>Tara N°</label><input id="fTara" type="number" placeholder="ej. 1, 2, 3…" min="1" onchange="suggestPos()"></div>
-      <div class="form-group"><label>Posición en tara</label><input id="fPos" type="number" placeholder="auto" min="1"></div>
-      <div class="form-group full"><label>Notas</label><textarea id="fNotas" placeholder="Observaciones…"></textarea></div>
     </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>📖 Título del libro *</label><input id="fTitulo" placeholder="Escribe el título…" oninput="updatePreview()"></div>
+      <div class="form-group full"><label>✍️ Autor</label><input id="fAutor" placeholder="¿Quién lo escribió?" oninput="updatePreview()"></div>
+      <div class="form-group full"><label>🎨 Color de la portada</label><div class="pick-row" id="colorPick"></div></div>
+      <div class="form-group full"><label>😀 Dibujo de la portada</label><div class="pick-row" id="emojiPick"></div></div>
+      <div class="form-group full"><label>💚 ¿Cómo está el libro?</label><div class="pick-row" id="fisicoPick"></div>
+        <select id="fFisico" hidden><option value="">—</option><option>Bueno</option><option>Dañado</option><option>Muy dañado</option><option>Destruido</option></select>
+      </div>
+      <div class="form-group full"><label>🧹 ¿Tiene polvo?</label><div class="pick-row" id="polvoPick"></div>
+        <select id="fPolvo" hidden><option value="">—</option><option>Limpio</option><option>Empolvado</option><option>Muy empolvado</option></select>
+      </div>
+      <div class="form-group"><label>📦 Tara N°</label><input id="fTara" type="number" placeholder="ej. 1, 2, 3…" min="1" onchange="suggestPos()"></div>
+      <div class="form-group"><label>Posición en tara</label><input id="fPos" type="number" placeholder="auto" min="1"></div>
+    </div>
+    <details class="mas-datos">
+      <summary>➕ Más datos (opcional)</summary>
+      <div class="form-grid">
+        <div class="form-group"><label>Año</label><input id="fAnio" type="number" placeholder="ej. 1985" min="1400" max="2100"></div>
+        <div class="form-group"><label>Editorial</label><input id="fEditorial" placeholder="Editorial"></div>
+        <div class="form-group"><label>Idioma</label>
+          <select id="fIdioma"><option value="">—</option><option>Español</option><option>Inglés</option><option>Portugués</option><option>Francés</option><option>Alemán</option><option>Italiano</option><option>Otro</option></select>
+        </div>
+        <div class="form-group"><label>Género / Tema</label><input id="fGenero" placeholder="ej. Novela, Técnico…"></div>
+        <div class="form-group"><label>Ubicación en casa</label><input id="fUbicacion" placeholder="ej. Sala, recámara 2…"></div>
+        <div class="form-group"><label>Acción a realizar</label>
+          <select id="fAccion"><option value="">—</option><option>Limpiar</option><option>Limpiar y reparar</option><option>Restaurar</option><option>Evaluar</option><option>Desechar</option></select>
+        </div>
+        <div class="form-group full"><label>Tipo de daño</label><input id="fDanio" placeholder="ej. Humedad, hongos, páginas sueltas…"></div>
+        <div class="form-group full"><label>Notas</label><textarea id="fNotas" placeholder="Observaciones…"></textarea></div>
+      </div>
+    </details>
     <div class="modal-actions">
       <button class="btn-del" id="btnDel" style="visibility:hidden" onclick="deleteCurrent()">Eliminar</button>
       <div class="right">
         <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-        <button class="btn-save" onclick="saveBook()">Guardar</button>
+        <button class="btn-save" onclick="saveBook()">Guardar libro 📚</button>
       </div>
     </div>
   </div>
@@ -565,6 +606,35 @@ function filteredBooks(){
   });
 }
 
+
+// ── Portada fácil: color + emoji, vista previa en vivo ─────────────────────
+const COVER_COLORS=['#b5603a','#3a7a3e','#2f6f9f','#7a5c3a','#b5527a','#5d4a8a','#c2872f','#3f7368'];
+const COVER_EMOJIS=['📚','📖','🦖','🚀','🌵','🐶','⚽','🎨','🔭','🧸'];
+let coverColor=COVER_COLORS[0], coverEmoji=COVER_EMOJIS[0];
+function renderPickers(){
+  document.getElementById('colorPick').innerHTML=COVER_COLORS.map(c=>
+    `<button type="button" class="pick-dot ${c===coverColor?'sel':''}" style="background:${c}" aria-label="Color ${c}" onclick="pickColor('${c}')"></button>`).join('');
+  document.getElementById('emojiPick').innerHTML=COVER_EMOJIS.map(e=>
+    `<button type="button" class="pick-emoji ${e===coverEmoji?'sel':''}" aria-label="Dibujo ${e}" onclick="pickEmoji('${e}')">${e}</button>`).join('');
+  const chip=(selId,opts)=>{ const cur=document.getElementById(selId).value;
+    return opts.map(o=>`<button type="button" class="pick-chip ${o.v===cur?'sel':''}" onclick="pickChip('${selId}','${o.v}')">${o.label}</button>`).join(''); };
+  document.getElementById('fisicoPick').innerHTML=chip('fFisico',[
+    {v:'Bueno',label:'💚 Bueno'},{v:'Dañado',label:'🟡 Dañado'},{v:'Muy dañado',label:'🟠 Muy dañado'},{v:'Destruido',label:'🔴 Destruido'}]);
+  document.getElementById('polvoPick').innerHTML=chip('fPolvo',[
+    {v:'Limpio',label:'✨ Limpio'},{v:'Empolvado',label:'🌫️ Empolvado'},{v:'Muy empolvado',label:'😷 Muy empolvado'}]);
+}
+function pickColor(c){ coverColor=c; renderPickers(); updatePreview(); }
+function pickEmoji(e){ coverEmoji=e; renderPickers(); updatePreview(); }
+function pickChip(selId,v){ const el=document.getElementById(selId); el.value=(el.value===v?'':v); renderPickers(); }
+function updatePreview(){
+  const t=document.getElementById('fTitulo').value.trim();
+  const a=document.getElementById('fAutor').value.trim();
+  document.getElementById('previewTitle').textContent=t||'Título del libro';
+  document.getElementById('previewAuthor').textContent=a||'Autor';
+  const cov=document.getElementById('previewCover');
+  cov.style.background=coverColor; cov.textContent=coverEmoji;
+}
+
 // ── Modal libro ───────────────────────────────────────────────────────────────
 function openModal(id = null){
   editingId = id;
@@ -577,6 +647,9 @@ function openModal(id = null){
   set('fDanio',b?.danio); set('fAccion',b?.accion); set('fTara',b?.tara); set('fPos',b?.pos);
   set('fNotas',b?.notas);
   if (!b) document.getElementById('fFecha') && (document.getElementById('fFecha').value='');
+  coverColor = b?.color || COVER_COLORS[0];
+  coverEmoji = b?.emoji || COVER_EMOJIS[0];
+  renderPickers(); updatePreview();
   document.getElementById('btnDel').style.visibility = id ? 'visible' : 'hidden';
   document.getElementById('fTitulo').style.borderColor = '';
   document.getElementById('modalOverlay').classList.add('open');
@@ -601,6 +674,7 @@ function saveBook(){
     idioma:g('fIdioma'), genero:g('fGenero').trim(), ubicacion:g('fUbicacion').trim(),
     polvo:g('fPolvo'), fisico:g('fFisico'), danio:g('fDanio').trim(), accion:g('fAccion'),
     tara:g('fTara').trim(), pos:g('fPos').trim(), notas:g('fNotas').trim(),
+    color:coverColor, emoji:coverEmoji,
     fecha: editingId ? (books.find(x=>x.id===editingId)?.fecha || todayStr()) : todayStr(),
   };
   if (obj.tara) ensureTara(obj.tara);  // función automática: crea la tara si no existe
@@ -626,6 +700,7 @@ function renderList(){
     const metaTxt = [b.autor, b.anio, b.idioma, b.ubicacion].filter(Boolean).join(' · ');
     return `
     <div class="book-card" style="--cond-color:${rowColor(b)}">
+      <div class="book-cover" style="background:${esc(b.color||'#b5603a')}">${esc(b.emoji||'📚')}</div>
       <div class="book-body">
         <div class="book-title">${esc(b.titulo)}</div>
         ${metaTxt?`<div class="book-meta">${esc(metaTxt)}</div>`:''}
