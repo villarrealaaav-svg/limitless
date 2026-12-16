@@ -261,30 +261,57 @@ h1 em{font-style:italic;color:var(--c-accent)}
 .btn-del{padding:.5rem .9rem;border-radius:var(--radius-md);border:1.5px solid rgba(200,60,60,.4);background:none;color:#c44;font-family:var(--font-ui);font-size:.84rem;font-weight:600;cursor:pointer;transition:all var(--t-fast)}
 .btn-del:hover{background:rgba(200,60,60,.08)}
 
-/* ── Registro fácil y visual ─────────────────────────────────────── */
-.book-cover{flex:0 0 auto;width:52px;height:68px;border-radius:8px 12px 12px 8px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),var(--shadow-sm)}
-.preview-card{display:flex;gap:1rem;align-items:center;background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius-lg);padding:.9rem 1rem;margin-bottom:1rem}
-.preview-card .book-cover{width:64px;height:84px;font-size:2.1rem}
-.preview-title{font-family:var(--font-display);font-weight:600;font-size:1.15rem;line-height:1.15}
-.preview-author{color:var(--ink-soft);font-size:.85rem;margin-top:.15rem}
-.preview-hint{font-size:.7rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
-.pick-row{display:flex;gap:.5rem;flex-wrap:wrap}
-.pick-dot{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
-.pick-dot.sel{border-color:var(--ink);transform:scale(1.08)}
-.pick-emoji{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:1.45rem;cursor:pointer;padding:0}
-.pick-emoji.sel{border-color:var(--clay);background:var(--clay-pale)}
-.pick-chip{min-height:48px;padding:.55rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--card);font-family:var(--font-ui);font-size:.95rem;font-weight:700;color:var(--ink-soft);cursor:pointer}
-.pick-chip.sel{border-color:var(--clay);background:var(--clay-pale);color:var(--clay-dark)}
-.form-group input,.form-group select,.form-group textarea{font-size:1rem;padding:.75rem .85rem;border-radius:12px}
-.form-group label{font-size:.72rem}
-.btn-save{padding:.85rem 1.6rem;font-size:1rem;border-radius:14px}
-.btn-cancel{padding:.85rem 1.2rem;font-size:.95rem;border-radius:14px}
-.add-btn{font-size:1rem;padding:.8rem 1.2rem;border-radius:14px}
-details.mas-datos{margin-top:1rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:.8rem 1rem}
-details.mas-datos summary{font-weight:700;cursor:pointer;font-size:.95rem;padding:.3rem 0}
-details.mas-datos .form-grid{margin-top:.8rem}
-.solo-titulo{font-size:.82rem;color:var(--ink-soft);margin:-.4rem 0 1rem}
-
+/* ── Registro formal de biblioteca ─────────────────────────────────── */
+.wrap{max-width:760px}
+h1{font-size:clamp(2rem,6vw,3rem)}
+.kicker{color:var(--clay-dark)}
+.book-cover{flex:0 0 auto;width:54px;height:74px;border-radius:3px 8px 8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:#f7f0df;box-shadow:inset 7px 0 0 rgba(0,0,0,.28),inset -1px 0 0 rgba(255,255,255,.18),var(--shadow-sm);text-align:center;padding:.35rem .2rem .35rem .55rem}
+.book-cover .cover-initial{font-family:var(--font-display);font-size:1.45rem;font-weight:600;line-height:1}
+.book-cover .cover-cat{font-size:.48rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.25;opacity:.85}
+.badge-cat{background:rgba(122,92,58,.12);color:var(--clay-dark);border:1px solid rgba(122,92,58,.28);text-transform:uppercase;letter-spacing:.07em}
+.category-filter{border:1.5px solid var(--line);border-radius:var(--radius-md);background:var(--card);font-family:var(--font-ui);font-size:.88rem;color:var(--ink);padding:.62rem .75rem;outline:none;min-height:44px}
+.category-filter:focus{border-color:var(--c-accent)}
+.preview-card{display:flex;gap:1.1rem;align-items:center;background:linear-gradient(135deg,#fbf8f1,#f1e8d5);border:1px solid var(--line);border-radius:var(--radius-lg);padding:1rem 1.1rem;margin-bottom:1.1rem}
+.preview-card .book-cover{width:68px;height:94px}
+.preview-card .book-cover .cover-initial{font-size:1.9rem}
+.preview-title{font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.15}
+.preview-author{color:var(--ink-soft);font-size:.92rem;margin-top:.2rem;font-style:italic}
+.preview-cat{display:inline-block;margin-top:.5rem;padding:.18rem .6rem;border:1px solid rgba(122,92,58,.35);border-radius:var(--radius-pill);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clay-dark)}
+.preview-hint{font-size:.66rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.16em;font-weight:700;margin-bottom:.35rem}
+.form-section{grid-column:1/-1;font-family:var(--font-display);font-size:1.02rem;font-weight:600;color:var(--clay-dark);border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-top:.55rem}
+.form-section:first-child{margin-top:0}
+.form-group input,.form-group select,.form-group textarea{font-size:.96rem;padding:.68rem .8rem;border-radius:10px;min-height:46px}
+.form-group label{font-size:.68rem}
+.form-group label .req{color:var(--clay);font-weight:700}
+.form-group .invalid{border-color:#b23a2e !important;background:rgba(178,58,46,.05)}
+.field-error{display:none;font-size:.72rem;color:#b23a2e;font-weight:600}
+.form-group.has-error .field-error{display:block}
+.form-note{font-size:.84rem;color:var(--ink-soft);margin:-.45rem 0 1rem;line-height:1.45}
+.form-alert{display:none;margin-top:1rem;padding:.75rem .9rem;border:1px solid rgba(178,58,46,.45);border-radius:var(--radius-md);background:rgba(178,58,46,.07);color:#8f2d22;font-size:.86rem;font-weight:600}
+.form-alert.show{display:block}
+.btn-save{padding:.8rem 1.5rem;font-size:.95rem;border-radius:12px}
+.btn-cancel{padding:.8rem 1.15rem;font-size:.92rem;border-radius:12px}
+.add-btn{font-size:.92rem;padding:.72rem 1.1rem;border-radius:12px;min-height:44px}
+.modal{width:min(760px,100%)}
+/* Taras sobrias, como cajas de archivo de biblioteca */
+.tara-lid{background:linear-gradient(180deg,#8a6a44,#6f5434);border-color:#5d462b;box-shadow:inset 0 2px 1px rgba(255,255,255,.22)}
+.tara-lid::before,.tara-lid::after{background:linear-gradient(180deg,#8a6a44,#6f5434);border-color:#5d462b}
+.tara-body{background:linear-gradient(180deg,#4a4036,#38312a);border-color:#2a2520;clip-path:none;border-radius:2px 2px 10px 10px}
+.tara-num{color:#e8d9b8}
+.badge-tara{background:#38312a;color:#e8d9b8}
+@media(min-width:768px){
+  .wrap{max-width:980px;padding:0 1.6rem}
+  .book-list{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .modal-overlay{align-items:center;padding:1.2rem}
+  .modal{border-radius:18px;max-height:94dvh;padding:1.6rem 1.7rem 1.8rem}
+  .modal-handle{display:none}
+}
+@media(min-width:1200px){
+  .wrap{max-width:1180px}
+  .book-list{grid-template-columns:1fr 1fr 1fr}
+  body{font-size:17px}
+}
+@media(min-width:1600px){ .wrap{max-width:1400px} body{font-size:18px} }
 
 /* tara detail list inside modal */
 .tara-detail-list{display:flex;flex-direction:column;gap:.5rem;margin-top:.3rem}
@@ -342,8 +369,11 @@ details.mas-datos .form-grid{margin-top:.8rem}
     <div class="toolbar">
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="searchInput" placeholder="Buscar título, autor…" oninput="renderList()">
+        <input id="searchInput" placeholder="Buscar título, autor, categoría…" oninput="renderList()">
       </div>
+      <select class="category-filter" id="categoryFilter" aria-label="Filtrar por categoría" onchange="renderList()">
+        <option value="">Todas las categorías</option>
+      </select>
       <button class="add-btn" onclick="openModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Agregar libro
@@ -381,51 +411,56 @@ details.mas-datos .form-grid{margin-top:.8rem}
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="modalTitle">Registrar <em>libro</em></div>
-    <p class="solo-titulo">Solo el título es obligatorio. Lo demás es si quieres. 📚</p>
-    <div class="preview-card" aria-label="Vista previa del libro">
-      <div class="book-cover" id="previewCover" style="background:#b5603a">📚</div>
+    <p class="form-note">Ficha completa de biblioteca. Todos los campos son obligatorios: el registro no se guarda hasta llenar cada dato. Si no hay daño o no hay notas, se escribe «Sin daño» o «Sin notas».</p>
+    <div class="preview-card" aria-label="Vista previa de la ficha del libro">
+      <div class="book-cover" id="previewCover" style="background:#6f5434"><span class="cover-initial" id="previewInitial">L</span><span class="cover-cat" id="previewCoverCat">Categoría</span></div>
       <div>
-        <div class="preview-hint">Así se verá en el estante</div>
+        <div class="preview-hint">Ficha del libro</div>
         <div class="preview-title" id="previewTitle">Título del libro</div>
         <div class="preview-author" id="previewAuthor">Autor</div>
+        <span class="preview-cat" id="previewCat">Categoría por elegir</span>
       </div>
     </div>
     <div class="form-grid">
-      <div class="form-group full"><label>📖 Título del libro *</label><input id="fTitulo" placeholder="Escribe el título…" oninput="updatePreview()"></div>
-      <div class="form-group full"><label>✍️ Autor</label><input id="fAutor" placeholder="¿Quién lo escribió?" oninput="updatePreview()"></div>
-      <div class="form-group full"><label>🎨 Color de la portada</label><div class="pick-row" id="colorPick"></div></div>
-      <div class="form-group full"><label>😀 Dibujo de la portada</label><div class="pick-row" id="emojiPick"></div></div>
-      <div class="form-group full"><label>💚 ¿Cómo está el libro?</label><div class="pick-row" id="fisicoPick"></div>
-        <select id="fFisico" hidden><option value="">—</option><option>Bueno</option><option>Dañado</option><option>Muy dañado</option><option>Destruido</option></select>
+      <div class="form-section">Datos del libro</div>
+      <div class="form-group full"><label for="fTitulo">Título del libro <span class="req">*</span></label><input id="fTitulo" placeholder="Título completo" oninput="updatePreview()"><span class="field-error">Falta el título.</span></div>
+      <div class="form-group"><label for="fAutor">Autor <span class="req">*</span></label><input id="fAutor" placeholder="Nombre del autor" oninput="updatePreview()"><span class="field-error">Falta el autor.</span></div>
+      <div class="form-group"><label for="fCategoria">Categoría <span class="req">*</span></label>
+        <select id="fCategoria" onchange="updatePreview()"><option value="">Seleccionar categoría</option></select>
+        <span class="field-error">Falta elegir la categoría.</span>
       </div>
-      <div class="form-group full"><label>🧹 ¿Tiene polvo?</label><div class="pick-row" id="polvoPick"></div>
-        <select id="fPolvo" hidden><option value="">—</option><option>Limpio</option><option>Empolvado</option><option>Muy empolvado</option></select>
+      <div class="form-group"><label for="fAnio">Año de edición <span class="req">*</span></label><input id="fAnio" type="number" placeholder="Ej. 1985" min="1400" max="2100"><span class="field-error">Falta el año de edición.</span></div>
+      <div class="form-group"><label for="fEditorial">Editorial <span class="req">*</span></label><input id="fEditorial" placeholder="Nombre de la editorial"><span class="field-error">Falta la editorial.</span></div>
+      <div class="form-group"><label for="fIdioma">Idioma <span class="req">*</span></label>
+        <select id="fIdioma"><option value="">Seleccionar idioma</option><option>Español</option><option>Inglés</option><option>Portugués</option><option>Francés</option><option>Alemán</option><option>Italiano</option><option>Latín</option><option>Otro</option></select>
+        <span class="field-error">Falta el idioma.</span>
       </div>
-      <div class="form-group"><label>📦 Tara N°</label><input id="fTara" type="number" placeholder="ej. 1, 2, 3…" min="1" onchange="suggestPos()"></div>
-      <div class="form-group"><label>Posición en tara</label><input id="fPos" type="number" placeholder="auto" min="1"></div>
+      <div class="form-group"><label for="fUbicacion">Ubicación en casa <span class="req">*</span></label><input id="fUbicacion" placeholder="Ej. Sala, recámara, estudio"><span class="field-error">Falta la ubicación.</span></div>
+
+      <div class="form-section">Estado y recuperación</div>
+      <div class="form-group"><label for="fFisico">Estado físico <span class="req">*</span></label>
+        <select id="fFisico"><option value="">Seleccionar estado</option><option>Bueno</option><option>Dañado</option><option>Muy dañado</option><option>Destruido</option></select>
+        <span class="field-error">Falta el estado físico.</span>
+      </div>
+      <div class="form-group"><label for="fPolvo">Polvo <span class="req">*</span></label>
+        <select id="fPolvo"><option value="">Seleccionar</option><option>Limpio</option><option>Empolvado</option><option>Muy empolvado</option></select>
+        <span class="field-error">Falta indicar el polvo.</span>
+      </div>
+      <div class="form-group full"><label for="fDanio">Tipo de daño <span class="req">*</span></label><input id="fDanio" placeholder="Ej. Humedad, hongos, páginas sueltas. Si no tiene: Sin daño"><span class="field-error">Falta el tipo de daño. Si no tiene, escribe «Sin daño».</span></div>
+      <div class="form-group"><label for="fAccion">Acción a realizar <span class="req">*</span></label>
+        <select id="fAccion"><option value="">Seleccionar acción</option><option>Limpiar</option><option>Limpiar y reparar</option><option>Restaurar</option><option>Evaluar</option><option>Conservar</option><option>Desechar</option></select>
+        <span class="field-error">Falta la acción a realizar.</span>
+      </div>
+      <div class="form-group"><label for="fTara">Tara N.° <span class="req">*</span></label><input id="fTara" type="number" placeholder="Ej. 1, 2, 3" min="1" onchange="suggestPos()"><span class="field-error">Falta el número de tara.</span></div>
+      <div class="form-group"><label for="fPos">Posición en la tara <span class="req">*</span></label><input id="fPos" type="number" placeholder="Número de posición" min="1"><span class="field-error">Falta la posición en la tara.</span></div>
+      <div class="form-group full"><label for="fNotas">Notas <span class="req">*</span></label><textarea id="fNotas" placeholder="Observaciones de la ficha. Si no hay: Sin notas"></textarea><span class="field-error">Faltan las notas. Si no hay, escribe «Sin notas».</span></div>
     </div>
-    <details class="mas-datos">
-      <summary>➕ Más datos (opcional)</summary>
-      <div class="form-grid">
-        <div class="form-group"><label>Año</label><input id="fAnio" type="number" placeholder="ej. 1985" min="1400" max="2100"></div>
-        <div class="form-group"><label>Editorial</label><input id="fEditorial" placeholder="Editorial"></div>
-        <div class="form-group"><label>Idioma</label>
-          <select id="fIdioma"><option value="">—</option><option>Español</option><option>Inglés</option><option>Portugués</option><option>Francés</option><option>Alemán</option><option>Italiano</option><option>Otro</option></select>
-        </div>
-        <div class="form-group"><label>Género / Tema</label><input id="fGenero" placeholder="ej. Novela, Técnico…"></div>
-        <div class="form-group"><label>Ubicación en casa</label><input id="fUbicacion" placeholder="ej. Sala, recámara 2…"></div>
-        <div class="form-group"><label>Acción a realizar</label>
-          <select id="fAccion"><option value="">—</option><option>Limpiar</option><option>Limpiar y reparar</option><option>Restaurar</option><option>Evaluar</option><option>Desechar</option></select>
-        </div>
-        <div class="form-group full"><label>Tipo de daño</label><input id="fDanio" placeholder="ej. Humedad, hongos, páginas sueltas…"></div>
-        <div class="form-group full"><label>Notas</label><textarea id="fNotas" placeholder="Observaciones…"></textarea></div>
-      </div>
-    </details>
+    <div class="form-alert" id="formAlert" role="alert"></div>
     <div class="modal-actions">
       <button class="btn-del" id="btnDel" style="visibility:hidden" onclick="deleteCurrent()">Eliminar</button>
       <div class="right">
         <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-        <button class="btn-save" onclick="saveBook()">Guardar libro 📚</button>
+        <button class="btn-save" onclick="saveBook()">Guardar ficha</button>
       </div>
     </div>
   </div>
@@ -596,43 +631,86 @@ function setFilter(f, el){
 }
 function filteredBooks(){
   const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const catSel = document.getElementById('categoryFilter')?.value || '';
   return books.filter(b => {
-    const mq = !q || b.titulo.toLowerCase().includes(q) || (b.autor||'').toLowerCase().includes(q);
+    const mq = !q || b.titulo.toLowerCase().includes(q) || (b.autor||'').toLowerCase().includes(q)
+      || bookCategoria(b).toLowerCase().includes(q) || (b.editorial||'').toLowerCase().includes(q);
+    const mc = !catSel || bookCategoria(b)===catSel;
     const mf = activeFilter==='todos'    ? true
              : activeFilter==='sin-tara' ? !b.tara
              : activeFilter==='Empolvado'? (b.polvo==='Empolvado'||b.polvo==='Muy empolvado')
              : b.fisico===activeFilter;
-    return mq && mf;
+    return mq && mf && mc;
   });
 }
 
 
-// ── Portada fácil: color + emoji, vista previa en vivo ─────────────────────
-const COVER_COLORS=['#b5603a','#3a7a3e','#2f6f9f','#7a5c3a','#b5527a','#5d4a8a','#c2872f','#3f7368'];
-const COVER_EMOJIS=['📚','📖','🦖','🚀','🌵','🐶','⚽','🎨','🔭','🧸'];
-let coverColor=COVER_COLORS[0], coverEmoji=COVER_EMOJIS[0];
-function renderPickers(){
-  document.getElementById('colorPick').innerHTML=COVER_COLORS.map(c=>
-    `<button type="button" class="pick-dot ${c===coverColor?'sel':''}" style="background:${c}" aria-label="Color ${c}" onclick="pickColor('${c}')"></button>`).join('');
-  document.getElementById('emojiPick').innerHTML=COVER_EMOJIS.map(e=>
-    `<button type="button" class="pick-emoji ${e===coverEmoji?'sel':''}" aria-label="Dibujo ${e}" onclick="pickEmoji('${e}')">${e}</button>`).join('');
-  const chip=(selId,opts)=>{ const cur=document.getElementById(selId).value;
-    return opts.map(o=>`<button type="button" class="pick-chip ${o.v===cur?'sel':''}" onclick="pickChip('${selId}','${o.v}')">${o.label}</button>`).join(''); };
-  document.getElementById('fisicoPick').innerHTML=chip('fFisico',[
-    {v:'Bueno',label:'💚 Bueno'},{v:'Dañado',label:'🟡 Dañado'},{v:'Muy dañado',label:'🟠 Muy dañado'},{v:'Destruido',label:'🔴 Destruido'}]);
-  document.getElementById('polvoPick').innerHTML=chip('fPolvo',[
-    {v:'Limpio',label:'✨ Limpio'},{v:'Empolvado',label:'🌫️ Empolvado'},{v:'Muy empolvado',label:'😷 Muy empolvado'}]);
+// ── Categorías y lomo formal de biblioteca ────────────────────────────────
+const CATEGORIAS = ['Cuentos','Religión','Historia','Matemáticas','Estado','Foto','Literatura','Ciencia','Arte','Cocina','Infantil','Referencia','Otro'];
+const CAT_COLORS = {
+  'Cuentos':'#6d4c5e','Religión':'#5d4a2f','Historia':'#6f5434','Matemáticas':'#33475b',
+  'Estado':'#4a4a42','Foto':'#3f3a4a','Literatura':'#713f2e','Ciencia':'#33524a',
+  'Arte':'#7a4a3a','Cocina':'#6b5a2e','Infantil':'#5e6b4a','Referencia':'#45413a','Otro':'#5a5247'
+};
+function bookCategoria(b){ return (b && (b.categoria || b.genero)) || ''; }
+function coverHTML(b){
+  const cat = bookCategoria(b);
+  const initial = ((b.titulo||'L').trim().charAt(0) || 'L').toUpperCase();
+  const color = CAT_COLORS[cat] || '#6f5434';
+  return `<div class="book-cover" style="background:${color}"><span class="cover-initial">${esc(initial)}</span><span class="cover-cat">${esc(cat || 'Sin categoría')}</span></div>`;
 }
-function pickColor(c){ coverColor=c; renderPickers(); updatePreview(); }
-function pickEmoji(e){ coverEmoji=e; renderPickers(); updatePreview(); }
-function pickChip(selId,v){ const el=document.getElementById(selId); el.value=(el.value===v?'':v); renderPickers(); }
+function fillCategoryOptions(){
+  const opts = CATEGORIAS.map(c=>`<option>${c}</option>`).join('');
+  const sel = document.getElementById('fCategoria');
+  if (sel && sel.options.length <= 1) sel.innerHTML = '<option value="">Seleccionar categoría</option>' + opts;
+  const filt = document.getElementById('categoryFilter');
+  if (filt && filt.options.length <= 1) filt.innerHTML = '<option value="">Todas las categorías</option>' + opts;
+}
 function updatePreview(){
-  const t=document.getElementById('fTitulo').value.trim();
-  const a=document.getElementById('fAutor').value.trim();
-  document.getElementById('previewTitle').textContent=t||'Título del libro';
-  document.getElementById('previewAuthor').textContent=a||'Autor';
-  const cov=document.getElementById('previewCover');
-  cov.style.background=coverColor; cov.textContent=coverEmoji;
+  const t = document.getElementById('fTitulo').value.trim();
+  const a = document.getElementById('fAutor').value.trim();
+  const cat = document.getElementById('fCategoria').value;
+  document.getElementById('previewTitle').textContent = t || 'Título del libro';
+  document.getElementById('previewAuthor').textContent = a || 'Autor';
+  document.getElementById('previewCat').textContent = cat || 'Categoría por elegir';
+  document.getElementById('previewCoverCat').textContent = cat || 'Categoría';
+  document.getElementById('previewInitial').textContent = ((t.charAt(0) || 'L')).toUpperCase();
+  document.getElementById('previewCover').style.background = CAT_COLORS[cat] || '#6f5434';
+}
+const REQUIRED_FIELDS = [
+  ['fTitulo','título'],['fAutor','autor'],['fCategoria','categoría'],['fAnio','año de edición'],
+  ['fEditorial','editorial'],['fIdioma','idioma'],['fUbicacion','ubicación en casa'],
+  ['fFisico','estado físico'],['fPolvo','polvo'],['fDanio','tipo de daño'],
+  ['fAccion','acción a realizar'],['fTara','número de tara'],['fPos','posición en la tara'],
+  ['fNotas','notas']
+];
+function clearFieldErrors(){
+  REQUIRED_FIELDS.forEach(([id])=>{
+    const el=document.getElementById(id);
+    if(el){ el.classList.remove('invalid'); el.closest('.form-group')?.classList.remove('has-error'); }
+  });
+  const alert=document.getElementById('formAlert');
+  if(alert){ alert.classList.remove('show'); alert.textContent=''; }
+}
+function validateBookForm(){
+  clearFieldErrors();
+  const missing=[];
+  REQUIRED_FIELDS.forEach(([id,label])=>{
+    const el=document.getElementById(id);
+    let bad=!el || !String(el.value).trim();
+    if(!bad && id==='fAnio'){ const y=parseInt(el.value,10); bad=!(y>=1400 && y<=2100); }
+    if(!bad && (id==='fTara'||id==='fPos')){ const n=parseInt(el.value,10); bad=!(n>=1); }
+    if(bad && el){ el.classList.add('invalid'); el.closest('.form-group')?.classList.add('has-error'); missing.push(label); }
+  });
+  if(missing.length){
+    const alert=document.getElementById('formAlert');
+    alert.textContent='Ficha incompleta. Falta llenar: ' + missing.join(', ') + '.';
+    alert.classList.add('show');
+    const first=document.querySelector('.form-group.has-error input,.form-group.has-error select,.form-group.has-error textarea');
+    if(first){ first.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>first.focus(),250); }
+    return false;
+  }
+  return true;
 }
 
 // ── Modal libro ───────────────────────────────────────────────────────────────
@@ -642,16 +720,13 @@ function openModal(id = null){
   document.getElementById('modalTitle').innerHTML = id ? 'Editar <em>libro</em>' : 'Registrar <em>libro</em>';
   const set = (f,v)=>document.getElementById(f).value = v||'';
   set('fTitulo',b?.titulo); set('fAutor',b?.autor); set('fAnio',b?.anio);
-  set('fEditorial',b?.editorial); set('fIdioma',b?.idioma); set('fGenero',b?.genero);
+  set('fEditorial',b?.editorial); set('fIdioma',b?.idioma); fillCategoryOptions(); set('fCategoria', bookCategoria(b));
   set('fUbicacion',b?.ubicacion); set('fPolvo',b?.polvo); set('fFisico',b?.fisico);
   set('fDanio',b?.danio); set('fAccion',b?.accion); set('fTara',b?.tara); set('fPos',b?.pos);
   set('fNotas',b?.notas);
   if (!b) document.getElementById('fFecha') && (document.getElementById('fFecha').value='');
-  coverColor = b?.color || COVER_COLORS[0];
-  coverEmoji = b?.emoji || COVER_EMOJIS[0];
-  renderPickers(); updatePreview();
+  clearFieldErrors(); updatePreview();
   document.getElementById('btnDel').style.visibility = id ? 'visible' : 'hidden';
-  document.getElementById('fTitulo').style.borderColor = '';
   document.getElementById('modalOverlay').classList.add('open');
   setTimeout(()=>document.getElementById('fTitulo').focus(), 80);
 }
@@ -664,17 +739,18 @@ function suggestPos(){
   posEl.value = (Math.max(0,...used) + 1);
 }
 function saveBook(){
+  if (!validateBookForm()) return;
   const titulo = document.getElementById('fTitulo').value.trim();
-  if (!titulo){ const e=document.getElementById('fTitulo'); e.style.borderColor='var(--clay)'; e.focus(); return; }
   const g = id => document.getElementById(id).value;
   const obj = {
     id: editingId || Date.now(),
     titulo,
     autor:g('fAutor').trim(), anio:g('fAnio').trim(), editorial:g('fEditorial').trim(),
-    idioma:g('fIdioma'), genero:g('fGenero').trim(), ubicacion:g('fUbicacion').trim(),
+    idioma:g('fIdioma'), categoria:g('fCategoria'), genero:g('fCategoria'), ubicacion:g('fUbicacion').trim(),
     polvo:g('fPolvo'), fisico:g('fFisico'), danio:g('fDanio').trim(), accion:g('fAccion'),
     tara:g('fTara').trim(), pos:g('fPos').trim(), notas:g('fNotas').trim(),
-    color:coverColor, emoji:coverEmoji,
+    ...(editingId && books.find(x=>x.id===editingId)?.color ? {color:books.find(x=>x.id===editingId).color} : {}),
+    ...(editingId && books.find(x=>x.id===editingId)?.emoji ? {emoji:books.find(x=>x.id===editingId).emoji} : {}),
     fecha: editingId ? (books.find(x=>x.id===editingId)?.fecha || todayStr()) : todayStr(),
   };
   if (obj.tara) ensureTara(obj.tara);  // función automática: crea la tara si no existe
@@ -697,20 +773,20 @@ function renderList(){
   if (!fb.length){ list.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
   list.innerHTML = fb.map(b => {
-    const metaTxt = [b.autor, b.anio, b.idioma, b.ubicacion].filter(Boolean).join(' · ');
+    const metaTxt = [b.autor, b.editorial, b.anio, b.idioma, b.ubicacion].filter(Boolean).join(' · ');
     return `
     <div class="book-card" style="--cond-color:${rowColor(b)}">
-      <div class="book-cover" style="background:${esc(b.color||'#b5603a')}">${esc(b.emoji||'📚')}</div>
+      ${coverHTML(b)}
       <div class="book-body">
         <div class="book-title">${esc(b.titulo)}</div>
         ${metaTxt?`<div class="book-meta">${esc(metaTxt)}</div>`:''}
         <div class="book-tags">
           ${condBadge(FISICO,b.fisico)}
           ${condBadge(POLVO,b.polvo)}
-          ${b.danio?`<span class="badge-danio">⚠ ${esc(b.danio)}</span>`:''}
+          ${b.danio?`<span class="badge-danio">Daño: ${esc(b.danio)}</span>`:''}
           ${b.accion?`<span class="badge badge-action">${esc(b.accion)}</span>`:''}
           ${b.tara?`<span class="badge badge-tara">${IC.box}#${esc(b.tara)}${b.pos?` · pos ${esc(b.pos)}`:''}</span>`:''}
-          ${b.genero?`<span class="shelf-tag">${esc(b.genero)}</span>`:''}
+          ${bookCategoria(b)?`<span class="badge badge-cat">${esc(bookCategoria(b))}</span>`:`<span class="badge badge-cat">Sin categoría</span>`}
         </div>
       </div>
       <div class="book-actions">
@@ -844,6 +920,7 @@ function hydrateMeta(){
 document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
 document.getElementById('taraModalOverlay').addEventListener('click', function(e){ if(e.target===this) closeTaraModal(); });
 
+fillCategoryOptions();
 hydrateMeta();
 renderAll();
 </script>
