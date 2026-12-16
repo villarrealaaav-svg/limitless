@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patito · Prueba fin de año</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efe4;color:#2a2520;font-family:"Hanken Grotesk",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:18px}.k{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b5603a}
+h1{font-family:Fraunces,serif;font-size:clamp(30px,6vw,54px);margin:4px 0}h1 em{color:#b5603a}h2{font-family:Fraunces,serif;margin:0 0 12px}
+.pill{display:inline-block;background:#b5603a;color:#fbf8f1;border-radius:999px;padding:6px 12px;font-weight:800}
+.grid{display:grid;gap:14px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:16px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee3d2}.row:last-child{border:0}
+input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
+input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
+.days{display:grid;gap:10px}.day{border:1px solid #e3d8c6;border-radius:12px;padding:12px;background:#fffdf8}.day b{display:block;margin-bottom:8px}
+.day select{width:100%;margin:3px 0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}
+button{background:#b5603a;color:#fbf8f1;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
+a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
+@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+@media(min-width:1100px){.days{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><div class="wrap">
+<a href="casa.html">← Casa</a>
+<div class="k">16 al 31 de diciembre de 2026</div>
+<h1>Patito · <em>prueba fin de año</em></h1>
+<p><span class="pill">Prueba fin de año · se desecha</span></p>
+<p class="muted">Copia ligera de una sola quincena para probar la distribución. No toca la proyección real. Se guarda solo en este navegador.</p>
+
+<div class="grid">
+<section class="card"><h2>Distribución</h2><div id="dist"></div>
+<div class="row"><span>Quedan para comida y compras</span><b class="big" id="quedan"></b></div></section>
+
+<section class="card"><h2>Resumen</h2>
+<div class="row"><span>Comida del menú</span><b id="tMenu"></b></div>
+<div class="row"><span>Compras marcadas</span><b id="tCompras"></b></div>
+<div class="row"><span id="sobraLbl">Sobra</span><b class="big" id="sobra"></b></div>
+<p class="muted" id="estado">Cargando platillos y compras de la proyección real…</p>
+<button onclick="reiniciar()">Reiniciar prueba</button></section>
+
+<section class="card wide"><h2>Menú 16–31</h2><div class="days" id="dias"></div></section>
+<section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. Marca solo lo que se compre en esta quincena.</p><div id="compras"></div></section>
+</div></div>
+<script>
+const KEY='patito-fin-ano-2026';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{sueldo:3000,ahorro:300,pasaje:700,telmex:75,recarga:75,extra:0,menu:{},compras:{}};
+let platillos=[],productos=[],cal=[];
+const $=id=>document.getElementById(id), fmt=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const costo=p=>(p.ingredientes||[]).reduce((a,i)=>a+(i.precioCents||0),0)/100;
+function save(){localStorage.setItem(KEY,JSON.stringify(S));calc()}
+function dist(){
+ const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
+ $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
+}
+function opciones(sel){
+ let h='<option value="">Sobra / nada · $0</option><option value="E" '+(sel==='E'?'selected':'')+'>E · Elena manda comida · $0</option><option value="A" '+(sel==='A'?'selected':'')+'>A · Alonso invita · $0</option>';
+ h+=platillos.map(p=>`<option value="${p.numero}" ${String(sel)===String(p.numero)?'selected':''}>${p.numero}. ${p.nombre} · ${fmt(costo(p))}</option>`).join('');
+ return h;
+}
+function dias(){
+ const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
+ for(let d=16;d<=31;d++){
+  const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{};
+  for(const t of ['desayuno','comida','cena']) if(S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
+  h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
+   ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+'</div>';
+ }
+ $('dias').innerHTML=h;
+}
+function compras(){
+ $('compras').innerHTML=productos.map(p=>`<label class="compra"><input type="checkbox" ${S.compras[p.id]?'checked':''} onchange="S.compras[${p.id}]=this.checked;save()"><span>${p.nombre} <small class="muted">${p.presentacion||''} · ${p.frecuencia||''}</small></span><b>${fmt((p.precioCents||0)/100)}</b></label>`).join('')||'<p class="muted">Sin compras cargadas.</p>';
+}
+function calc(){
+ const quedan=S.sueldo+S.extra-S.ahorro-S.pasaje-S.telmex-S.recarga;
+ let menu=0;for(const v of Object.values(S.menu)){const p=platillos.find(x=>String(x.numero)===String(v));if(p)menu+=costo(p)}
+ const comp=productos.filter(p=>S.compras[p.id]).reduce((a,p)=>a+(p.precioCents||0)/100,0);
+ const sobra=quedan-menu-comp;
+ $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tCompras').textContent=fmt(comp);
+ $('sobraLbl').textContent=sobra>=0?'Sobra':'Falta';$('sobra').textContent=fmt(Math.abs(sobra));
+ $('sobra').className='big '+(sobra>=0?'pos':'neg');
+}
+function reiniciar(){if(confirm('¿Reiniciar esta prueba?')){localStorage.removeItem(KEY);location.reload()}}
+dist();calc();
+fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
+ platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
+ $('estado').textContent='Platillos y compras leídos de la proyección real, sin modificarla.';
+ dias();compras();save();
+}).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc()});
+</script></body></html>
