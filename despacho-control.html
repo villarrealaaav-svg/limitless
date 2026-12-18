@@ -311,7 +311,7 @@ function confirmar(msg,ok='Sí, eliminar'){return new Promise(r=>{$('#cfm_t').te
 function calcVence(f,n,hab,s){let d=parse(f);if(s==='s')d=calcPlazo(iso(d),1,hab);return calcPlazo(iso(d),n,hab)}
 function prevTer(){const e=$('#kt_p2');if(!e)return;const f=$('#kt_f').value,n=+$('#kt_n').value;if(!f||!n){e.textContent='';return}const r=calcVence(f,n,$('#kt_h').value==='h',$('#kt_s').value);e.textContent='Vence el '+fmtL(r)+' ('+r.toLocaleDateString('es-MX',{weekday:'long'})+'). Sugerido: confirma el plazo en el acuerdo y los días inhábiles en el calendario del juzgado.'}
 let lastSync=0,netErr=false,bkpSeen='',pvi=-1;
-function setNet(){const e=$('#net');if(!e)return;const off=!navigator.onLine||netErr;e.className='net'+(off?' off':'');e.textContent=off?(navigator.onLine?'Sin datos · revisa la conexión':'Sin conexión'):(modo==='db'?'En vivo':'Modo local')+(lastSync?' · '+new Date(lastSync).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'');e.title='Hora del último cambio recibido'}
+function setNet(){const e=$('#net');if(!e)return;const off=!navigator.onLine||netErr;e.className='net'+(off?' off':'');e.textContent=off?(navigator.onLine?'Sin datos · revisa la conexión':'Sin conexión'):(modo==='db'?'En vivo':'Modo local')+(lastSync?' · '+new Date(lastSync).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'');e.title='Hora del último cambio recibido'}
 addEventListener('online',setNet);addEventListener('offline',setNet);
 function minsTo(f,hh){const m=(hh||'').match(/^(\d{1,2}):(\d{2})/);const d=parse(f);d.setHours(m?+m[1]:0,m?+m[2]:0,0,0);return Math.round((d-new Date())/60000)}
 function fmtMin(m){const H=Math.floor(m/60),M=m%60;return H>=24?Math.floor(H/24)+' d '+(H%24)+' h':H>0?H+' h '+pad(M)+' min':M+' min'}
@@ -351,34 +351,90 @@ async function restaurar(file){
 function toast(m,ms=3500){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>t.hidden=true,ms)}
 const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/despacho-control/state.json';
 const STATE_VERSION='2026-12-17-excel';
-let stateUpdatedAt=0,pushTimer=null,pushing=false,dirty=false;
+let stateUpdatedAt=0,pushTimer=null,pushing=false,dirty=false,baseState=null;
+const COLS=['casos','comps','concil','arch','tar','sis','bit'];
+const clone=o=>JSON.parse(JSON.stringify(o));
 function snapshot(){return{version:STATE_VERSION,updatedAt:stateUpdatedAt,casos:S.casos,comps:S.comps,concil:S.concil,arch:S.arch,tar:S.tar,sis:S.sis,bit:S.bit,personal:RESP}}
-function applyState(o){RESP=Array.isArray(o.personal)&&o.personal.length?o.personal:[...RESP_DEFAULT];if(!RESP.includes(quien))quien=RESP[0];S={casos:o.casos||[],comps:o.comps||[],concil:o.concil||[],arch:o.arch||[],tar:o.tar||[],sis:o.sis||[],bit:o.bit||[],personal:RESP};stateUpdatedAt=o.updatedAt||0;loaded={casos:true,comps:true,concil:true,arch:true,tar:true,sis:true,bit:true};lastSync=Date.now();netErr=false;setNet()}
+/* Fusión por registro contra la última versión sincronizada: si dos dispositivos
+   escriben a la vez, cada cambio se conserva y ninguno pisa al otro. */
+function mergeStates(base,local,remote){
+  const out={version:STATE_VERSION,updatedAt:Math.max(local.updatedAt||0,remote.updatedAt||0)};
+  COLS.forEach(c=>{
+    const b=new Map((base&&base[c]||[]).map(x=>[x._id,JSON.stringify(x)]));
+    const l=new Map((local[c]||[]).map(x=>[x._id,x]));
+    const r=new Map((remote[c]||[]).map(x=>[x._id,x]));
+    const ids=new Set([...b.keys(),...l.keys(),...r.keys()]);out[c]=[];
+    ids.forEach(id=>{
+      const bv=b.get(id),lv=l.has(id)?JSON.stringify(l.get(id)):undefined,rv=r.has(id)?JSON.stringify(r.get(id)):undefined;
+      let pick;
+      if(lv===rv)pick=l.get(id);
+      else if(lv===bv)pick=r.get(id);          /* solo cambió el otro dispositivo */
+      else if(rv===bv)pick=l.get(id);          /* solo cambié yo */
+      else pick=l.get(id)||r.get(id);          /* ambos cambiaron el mismo registro: queda el mío y se reenvía */
+      if(pick)out[c].push(pick);
+    });
+    if(c==='bit')out[c]=out[c].sort((a,b2)=>(b2.ts||0)-(a.ts||0)).slice(0,15);
+  });
+  const bp=new Set(base&&base.personal||[]),lp=local.personal||[],rp=remote.personal||[];
+  const removed=new Set([...bp].filter(x=>!lp.includes(x)||!rp.includes(x)));
+  out.personal=[...new Set([...rp,...lp])].filter(x=>!removed.has(x));
+  if(!out.personal.length)out.personal=lp.length?lp:rp;
+  return out;
+}
+function applyState(o){RESP=Array.isArray(o.personal)&&o.personal.length?o.personal:[...RESP_DEFAULT];if(!RESP.includes(quien))quien=RESP[0];S={casos:o.casos||[],comps:o.comps||[],concil:o.concil||[],arch:o.arch||[],tar:o.tar||[],sis:o.sis||[],bit:o.bit||[],personal:RESP};stateUpdatedAt=o.updatedAt||0;baseState=clone(snapshot());loaded={casos:true,comps:true,concil:true,arch:true,tar:true,sis:true,bit:true};lastSync=Date.now();netErr=false;setNet()}
+async function fetchRemote(){const r=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
 async function pushState(){
   if(pushing){dirty=true;return}
-  pushing=true;dirty=false;stateUpdatedAt=Date.now();
-  const body=JSON.stringify(snapshot());
-  try{lsSet('dc_state',body)}catch(e){}
-  try{const r=await fetch(SYNC_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw 0;modo='db';lastSync=Date.now();netErr=false}
-  catch(e){netErr=true;modo='demo'}
-  pushing=false;setNet();if(dirty)pushState();
+  pushing=true;dirty=false;
+  try{
+    /* Antes de guardar, traer lo último y fusionar: nunca pisar cambios de otro dispositivo. */
+    try{const remote=await fetchRemote();
+      if(remote&&remote.version===STATE_VERSION&&(remote.updatedAt||0)>(baseState?baseState.updatedAt||0:0)){
+        const merged=mergeStates(baseState,snapshot(),remote);
+        const keepDirty=dirty;applyState(merged);dirty=keepDirty;nuevasTar();refresh();
+      }}catch(e){}
+    stateUpdatedAt=Date.now();
+    const body=JSON.stringify(snapshot());
+    try{lsSet('dc_state',body)}catch(e){}
+    const r=await fetch(SYNC_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw 0;
+    baseState=clone(snapshot());modo='db';lastSync=Date.now();netErr=false;
+  }catch(e){netErr=true;modo='demo';dirty=true}
+  pushing=false;setNet();if(dirty)schedulePush();
 }
-function schedulePush(){dirty=true;clearTimeout(pushTimer);pushTimer=setTimeout(pushState,350)}
+function schedulePush(){dirty=true;clearTimeout(pushTimer);pushTimer=setTimeout(pushState,250)}
 async function put(c,id,data){const i=S[c].findIndex(x=>x._id===id);const o={_id:id,...data};if(i>=0)S[c][i]=o;else S[c].push(o);schedulePush();return true}
 async function quita(c,id){S[c]=S[c].filter(x=>x._id!==id);schedulePush()}
 async function bit(m){S.bit.unshift({_id:rid(),m,q:quien,ts:Date.now()});S.bit=S.bit.slice(0,15);schedulePush()}
 async function pullState(){
-  try{const r=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json();netErr=false;
-    if(o&&o.version===STATE_VERSION&&(o.updatedAt||0)>stateUpdatedAt&&!dirty&&!pushing){applyState(o);nuevasTar();refresh()}
-    else if(!o){await pushState()}
+  try{const o=await fetchRemote();netErr=false;
+    if(o&&o.version===STATE_VERSION&&(o.updatedAt||0)>(baseState?baseState.updatedAt||0:0)){
+      if(dirty||pushing){const merged=mergeStates(baseState,snapshot(),o);applyState(merged);nuevasTar();refresh();schedulePush()}
+      else{applyState(o);nuevasTar();refresh()}
+    }
+    else if(!o&&!dirty){await pushState()}
     setNet();
   }catch(e){netErr=true;setNet()}
+}
+/* Escucha en vivo: lo que se escriba en lap, cel o tablet llega al momento, sin recargar. */
+let streamTimer=null;
+function schedulePull(){clearTimeout(streamTimer);streamTimer=setTimeout(pullState,120)}
+async function listenLive(){
+  try{
+    const r=await fetch(SYNC_URL,{headers:{'Accept':'text/event-stream'},cache:'no-store'});
+    if(!r.ok||!r.body)throw 0;
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);
+        if(/^event:\s*(put|patch)/m.test(ev))schedulePull();}}
+  }catch(e){}
+  setTimeout(listenLive,3000);
 }
 async function init(){
   modo='db';
   let local=null;try{local=JSON.parse(lsGet('dc_state')||'null')}catch(e){}
   try{
-    const r=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json();
+    const o=await fetchRemote();
     if(o&&o.version===STATE_VERSION)applyState(o);
     else{S={...buildSeed(),bit:[]};loaded={casos:true,comps:true,concil:true,arch:true,tar:true,sis:true,bit:true};await pushState()}
   }catch(e){
@@ -386,8 +442,10 @@ async function init(){
     if(local&&local.version===STATE_VERSION)applyState(local);else{S={...buildSeed(),bit:[]};loaded={casos:true,comps:true,concil:true,arch:true,tar:true,sis:true,bit:true}}
     modo='demo';
   }
-  render();setNet();setInterval(pullState,5000);
-  addEventListener('focus',pullState);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullState()});
+  render();setNet();listenLive();setInterval(pullState,2500);
+  addEventListener('focus',pullState);addEventListener('online',pullState);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullState()});
+  if(new URLSearchParams(location.search).has('tv'))setTv(true);
 }
 async function importar(){S={...buildSeed(),bit:S.bit||[]};await pushState();toast('Listo: datos cargados.');render()}
 

@@ -1,4 +1,4 @@
-const CACHE = 'limitless-v45';
+const CACHE = 'limitless-v46';
 
 // Núcleo cacheado en install (para arranque offline). El resto se cachea lazy.
 const CORE = [
@@ -28,6 +28,7 @@ const CORE = [
   './despacho-control.html',
   './patito-panel.html',
   './patito-widget.html',
+  './patito-tv.html',
   './patito-panel.css',
   './patito-panel.js',
   './patito-icon.svg',

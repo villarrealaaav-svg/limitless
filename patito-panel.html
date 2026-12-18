@@ -1,52 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Panel de Patito · Sarai</title><meta name="theme-color" content="#2a2520">
-<link rel="manifest" href="patito-panel.webmanifest"><link rel="icon" href="patito-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="patito-panel.css">
-</head><body data-view="panel"><main class="wrap">
-<section class="hero">
- <div><p class="kicker">Panel completo · Equipo de Sarai</p><h1>Patito<br><em>Despacho</em></h1>
- <p class="lead">Todo el apartado en un solo lugar: expedientes, audiencias, conciliaciones, pendientes y carga del equipo, con los mismos datos en vivo de Despacho Control.</p>
- <button class="sync" id="syncStatus" type="button"><span class="live-dot"></span> Conectando datos en vivo…</button>
- <div class="actions"><a class="btn" href="despacho-control.html">Abrir Despacho Control</a><a class="btn alt" href="patito-widget.html">Ver widget 4 × 5</a><button class="btn alt" data-install hidden>Instalar en mi celular</button></div></div>
- <div class="hero-card"><p class="kicker">Hoy en el despacho</p><div class="next" id="nextOne"><span class="next-label">Cargando</span><strong>Revisando compromisos…</strong><small>Un momento.</small></div>
- <p style="margin-top:1rem">Profesional, claro y pensado para consultarse en segundos desde el celular.</p></div>
-</section>
-
-<section class="kpis" aria-label="Resumen del despacho">
- <div class="kpi gold"><b data-kpi="expedientes">—</b><span>Expedientes</span></div>
- <div class="kpi red"><b data-kpi="vencidos">—</b><span>Vencidos</span></div>
- <div class="kpi amber"><b data-kpi="hoy">—</b><span>Para hoy</span></div>
- <div class="kpi blue"><b data-kpi="audiencias">—</b><span>Audiencias próximas</span></div>
- <div class="kpi"><b data-kpi="compromisos">—</b><span>Compromisos abiertos</span></div>
- <div class="kpi"><b data-kpi="conciliaciones">—</b><span>Conciliaciones</span></div>
- <div class="kpi"><b data-kpi="tareas">—</b><span>Tareas abiertas</span></div>
- <div class="kpi"><b data-kpi="sinAsignar">—</b><span>Sin asignar</span></div>
-</section>
-
-<section class="grid">
- <article class="card"><h2>Próximos compromisos</h2><div id="upcoming"><p class="empty">Cargando…</p></div></article>
- <article class="card"><h2>Pendientes por persona</h2><div id="team"><p class="empty">Cargando equipo…</p></div></article>
-</section>
-
-<section style="margin-top:1rem"><p class="kicker">Todo lo que hay dentro</p><h2 style="font-size:2rem;margin:.3rem 0 1rem">Herramientas de Patito</h2>
-<div class="tools">
- <a class="tool primary" href="despacho-control.html"><span class="tool-icon">⚖️</span><span><strong>Despacho Control</strong><small>Expedientes, agenda, conciliaciones, tareas, archivero y personal.</small></span></a>
- <a class="tool" href="patito-widget.html"><span class="tool-icon">▦</span><span><strong>Widget 4 × 5</strong><small>Resumen grande para la pantalla de inicio del Cubot.</small></span></a>
- <a class="tool" href="patito-categoria.html"><span class="tool-icon">🦆</span><span><strong>Apartado Patito</strong><small>La tarjeta completa dentro de Limitless, lista para crecer.</small></span></a>
- <a class="tool" href="despacho-control.html"><span class="tool-icon">👥</span><span><strong>Equipo de trabajo</strong><small>Lic. David, Sarai, Jaxciry, Laura y Luis, administrables en Despacho.</small></span></a>
-</div></section>
-
-<section class="grid" style="margin-top:1rem">
- <article class="card"><h2>Widget para el Cubot</h2><div class="widget-frame"><iframe title="Widget 4 por 5 de Patito" src="patito-widget.html"></iframe></div>
- <div class="actions"><a class="btn" href="patito-widget.html">Abrir widget completo</a></div></article>
- <article class="card" id="installHelp"><h2>Instalarlo en el celular</h2>
- <ol class="steps"><li>Abre este link en <b>Chrome</b> en el Cubot.</li><li>Toca el menú <b>⋮</b> de Chrome.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Para el resumen grande, abre primero el <b>Widget 4 × 5</b> y repite la instalación desde ahí.</li><li>En la pantalla de inicio, deja presionado el acceso y acomódalo ocupando <b>4 de ancho × 5 de alto</b> si el lanzador lo permite.</li></ol>
- <p class="lead" style="font-size:1rem;margin-top:1rem">Android no deja que una página web cree un widget nativo sola; queda como app/acceso directo instalable con icono propio y la vista 4 × 5 optimizada al abrirla.</p>
- <div class="actions"><button class="btn" data-install hidden>Instalar panel</button><a class="btn alt" href="patito-widget.html">Instalar widget</a></div></article>
-</section>
-<footer>Patito · Sarai y su equipo</footer>
-</main><script src="patito-panel.js"></script></body></html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta http-equiv="refresh" content="0;url=patito-categoria.html">
+<title>Patito · Limitless</title>
+<script>location.replace('patito-categoria.html')</script>
+</head><body><p>Abriendo el apartado Patito en Limitless… <a href="patito-categoria.html">Entrar</a></p></body></html>

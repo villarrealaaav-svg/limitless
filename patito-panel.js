@@ -51,26 +51,54 @@ function render(S){
       tareas:m.tar.length,sinFecha:m.sinFecha.length,sinAsignar:m.sinAsignar.length,equipo:m.personal.length}[k]??'—';
   });
   const up=$('#upcoming'); if(up)up.innerHTML=m.upcoming.length?m.upcoming.map(itemRow).join(''):'<p class="empty">Sin compromisos próximos con fecha.</p>';
+  const fill=(id,list,empty,limit)=>{const el=$(id);if(el)el.innerHTML=list.length?list.slice(0,limit).map(itemRow).join(''):'<p class="empty">'+empty+'</p>'};
+  const lim=view==='tv'?8:5;
+  fill('#overdue',m.vencidos,'Nada atrasado. 🎉',lim);
+  fill('#todayList',m.hoy,'Nada para hoy.',lim);
+  fill('#future',m.items.filter(x=>x.f&&diff(x.f)>0),'Sin pendientes futuros con fecha.',view==='tv'?8:6);
   const team=$('#team'); if(team)team.innerHTML=teamRows(m);
   const next=$('#nextOne');
   if(next){const x=m.vencidos[0]||m.hoy[0]||m.upcoming[0];
     next.innerHTML=x?`<span class="next-label">${m.vencidos.length?'Atender primero':'Siguiente compromiso'}</span><strong>${esc(x.title)}</strong><small>${esc(x.sub||x.t)} · ${esc(when(x.f))}${x.h?' · '+esc(x.h):''}</small>`:'<span class="next-label">Despacho al día</span><strong>Sin compromisos próximos</strong><small>Todo con fecha está atendido.</small>';}
   const status=$('#syncStatus');
-  if(status){const t=S.updatedAt?new Date(S.updatedAt).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'ahora';
-    status.innerHTML=`<span class="live-dot"></span> Datos en vivo · actualizado ${esc(t)}`;}
+  if(status){const t=S.updatedAt?new Date(S.updatedAt).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',second:'2-digit'}):'ahora';
+    status.innerHTML=`<span class="live-dot"></span> En vivo · actualizado ${esc(t)}`;}
   document.body.classList.add('ready');
 }
-async function load(){
-  try{const r=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;render(await r.json());}
-  catch(e){const s=$('#syncStatus');if(s)s.innerHTML='<span class="live-dot off"></span> Sin conexión · toca para reintentar';}
+let lastUpdatedAt=-1,loading=false;
+async function load(force){
+  if(loading&&!force)return;loading=true;
+  try{const r=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json();
+    if(force||(o&&o.updatedAt!==lastUpdatedAt)){lastUpdatedAt=o?o.updatedAt:-1;render(o||{})}}
+  catch(e){const s=$('#syncStatus');if(s)s.innerHTML='<span class="live-dot off"></span> Sin conexión · reintentando…';}
+  loading=false;
 }
+/* Escucha en vivo de Firebase: cualquier cambio en lap, cel o tablet llega al momento. */
+let streamTimer=null;
+function scheduleLoad(){clearTimeout(streamTimer);streamTimer=setTimeout(()=>load(true),120)}
+async function listenLive(){
+  try{
+    const r=await fetch(SYNC_URL,{headers:{'Accept':'text/event-stream'},cache:'no-store'});
+    if(!r.ok||!r.body)throw 0;
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);
+        if(/^event:\s*(put|patch)/m.test(ev))scheduleLoad();}}
+  }catch(e){}
+  setTimeout(listenLive,3000);
+}
+function tickClock(){const c=$('#tvClock'),d=$('#tvDate');if(!c)return;const n=new Date();
+  c.textContent=n.toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'});
+  if(d)d.textContent=n.toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',weekday:'long',day:'numeric',month:'long'});}
+tickClock();setInterval(tickClock,10000);
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.querySelectorAll('[data-install]').forEach(b=>b.hidden=false)});
-document.addEventListener('click',async e=>{
+document.addEventListener('click',async e=>{if(e.target.closest('#syncStatus'))load(true);
   const b=e.target.closest('[data-install]');if(!b)return;
   if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;b.hidden=true;}
   else{const h=$('#installHelp');if(h){h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'center'})}}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-load();setInterval(load,30000);addEventListener('focus',load);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+load(true);listenLive();setInterval(()=>load(),2500);addEventListener('focus',()=>load(true));addEventListener('online',()=>load(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});

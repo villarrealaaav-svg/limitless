@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Patito · Modo TV · Despacho</title><meta name="theme-color" content="#2a2520">
+<link rel="icon" href="patito-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="patito-panel.css">
+</head><body class="tv" data-view="tv"><main class="tv-shell" aria-label="Modo TV del despacho de Sarai">
+ <header class="tv-head">
+  <div><p class="kicker">Sarai · Despacho · Oficina</p><h1>Patito <em>TV</em></h1></div>
+  <div class="tv-clock"><b id="tvClock">--:--</b><span id="tvDate"></span></div>
+  <button class="sync" id="syncStatus" type="button"><span class="live-dot"></span> Conectando…</button>
+ </header>
+ <section class="kpis tv-kpis">
+  <div class="kpi gold"><b data-kpi="expedientes">—</b><span>Expedientes</span></div>
+  <div class="kpi red"><b data-kpi="vencidos">—</b><span>Atrasados</span></div>
+  <div class="kpi amber"><b data-kpi="hoy">—</b><span>Hoy</span></div>
+  <div class="kpi blue"><b data-kpi="audiencias">—</b><span>Audiencias</span></div>
+  <div class="kpi"><b data-kpi="compromisos">—</b><span>Compromisos</span></div>
+  <div class="kpi"><b data-kpi="sinAsignar">—</b><span>Sin asignar</span></div>
+ </section>
+ <section class="tv-cols">
+  <article class="card tv-col urgent"><h2>🔴 Atrasado urgente</h2><div id="overdue"><p class="empty">Cargando…</p></div></article>
+  <article class="card tv-col today"><h2>🟠 Hoy</h2><div id="todayList"><p class="empty">Cargando…</p></div></article>
+  <article class="card tv-col future"><h2>🔵 Inmediato futuro</h2><div id="future"><p class="empty">Cargando…</p></div></article>
+  <article class="card tv-col"><h2>Equipo</h2><div id="team"><p class="empty">Cargando…</p></div>
+   <nav class="actions"><a class="btn" href="despacho-control.html">Despacho Control</a><a class="btn alt" href="patito-categoria.html">Apartado Patito</a></nav></article>
+ </section>
+</main><script src="patito-panel.js"></script></body></html>
