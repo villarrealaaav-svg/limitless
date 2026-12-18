@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Widget Patito · Despacho</title><meta name="theme-color" content="#2a2520">
-<link rel="manifest" href="patito-widget.webmanifest"><link rel="icon" href="patito-icon.svg" type="image/svg+xml">
+<title>Patito Despacho · Widget</title><meta name="theme-color" content="#2a2520">
+<link rel="manifest" href="patito-widget.webmanifest"><link rel="icon" href="patito-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="patito-icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patito">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="patito-panel.css">
+<link rel="stylesheet" href="patito-panel.css"><style>.install-help{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.1rem;margin-top:.8rem;line-height:1.55}.install-help h2{font-size:1.05rem;margin-bottom:.45rem}.install-help ol{padding-left:1.25rem}.install-help[hidden]{display:none}</style>
 </head><body class="widget" data-view="widget"><main class="widget-shell" aria-label="Widget del despacho de Sarai a pantalla completa">
  <header class="widget-head"><div><p class="kicker">Sarai · Despacho</p><h1>Patito</h1><p>Lo urgente, hoy y lo que sigue</p></div><div class="widget-icon"><img src="patito-icon.svg" alt="Patito"></div></header>
  <button class="sync" id="syncStatus" type="button"><span class="live-dot"></span> Conectando…</button>
@@ -20,5 +20,6 @@
  <section class="widget-list future"><h2>🔵 Inmediato futuro</h2><div id="future"><p class="empty">Cargando…</p></div></section>
  <section class="widget-list"><h2>Equipo · pendientes</h2><div id="team"><p class="empty">Cargando…</p></div></section>
  <nav class="widget-actions"><a class="btn" href="despacho-control.html">Despacho Control</a><a class="btn alt" href="patito-categoria.html">Apartado Patito</a><a class="btn alt" href="patito-tv.html">Modo TV</a>
- <button class="btn alt" data-install hidden>Instalar en mi celular</button></nav>
+ <button class="btn" data-install type="button">📲 Instalar en pantalla de inicio</button></nav>
+ <section class="install-help" id="installHelp" hidden><h2>Poner Patito en tu pantalla de inicio</h2><ol><li>Toca <b>Instalar en pantalla de inicio</b>.</li><li>Si no sale la ventana, toca el menú <b>⋮</b> de Chrome.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Confirma y acomoda el icono <b>Patito</b> donde quieras.</li></ol><p>Al tocarlo abrirá directo este widget a pantalla completa.</p></section>
 </main><script src="patito-panel.js"></script></body></html>

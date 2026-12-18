@@ -93,6 +93,9 @@ function tickClock(){const c=$('#tvClock'),d=$('#tvDate');if(!c)return;const n=n
   if(d)d.textContent=n.toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',weekday:'long',day:'numeric',month:'long'});}
 tickClock();setInterval(tickClock,10000);
 let deferredInstall=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+document.querySelectorAll('[data-install]').forEach(b=>b.hidden=!!standalone);
+addEventListener('appinstalled',()=>document.querySelectorAll('[data-install]').forEach(b=>b.hidden=true));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.querySelectorAll('[data-install]').forEach(b=>b.hidden=false)});
 document.addEventListener('click',async e=>{if(e.target.closest('#syncStatus'))load(true);
   const b=e.target.closest('[data-install]');if(!b)return;
