@@ -11,7 +11,7 @@ h1{font-family:Fraunces,serif;font-size:clamp(30px,6vw,54px);margin:4px 0}h1 em{
 input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
 input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
 .days{display:grid;gap:10px}.day{border:1px solid #e3d8c6;border-radius:12px;padding:12px;background:#fffdf8}.day b{display:block;margin-bottom:8px}
-.day select{width:100%;margin:3px 0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}
+.day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}
 button{background:#b5603a;color:#fbf8f1;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 @media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
@@ -29,7 +29,10 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <div class="row"><span>Quedan para comida y compras</span><b class="big" id="quedan"></b></div></section>
 
 <section class="card"><h2>Resumen</h2>
-<div class="row"><span>Comida del menú</span><b id="tMenu"></b></div>
+<div class="row"><span>Comida esperada del menú</span><b id="tMenu"></b></div>
+<div class="row"><span>Gasto real registrado</span><b id="tReal"></b></div>
+<div class="row"><span>Diferencia real contra esperado</span><b id="tDif"></b></div>
+<div class="row"><span>Comida ajustada de la prueba</span><b id="tAjustada"></b></div>
 <div class="row"><span>Compras marcadas</span><b id="tCompras"></b></div>
 <div class="row"><span id="sobraLbl">Sobra</span><b class="big" id="sobra"></b></div>
 <p class="muted" id="estado">Cargando platillos y compras de la proyección real…</p>
@@ -41,10 +44,10 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <script>
 const KEY='patito-fin-ano-2026';
 const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-ano/state.json';
-const DEF={sueldo:3000,ahorro:300,pasaje:700,telmex:75,recarga:75,extra:0,menu:{},compras:{},updatedAt:0};
+const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,menu:{},compras:{},reales:{},updatedAt:0};
 const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
-S.menu=S.menu||{};S.compras=S.compras||{};S.updatedAt=S.updatedAt||0;
+S.menu=S.menu||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;
 let platillos=[],productos=[],cal=[],pushTimer=null,pushing=false;
 const $=id=>document.getElementById(id), fmt=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const costo=p=>(p.ingredientes||[]).reduce((a,i)=>a+(i.precioCents||0),0)/100;
@@ -67,7 +70,7 @@ async function push(){
  pushing=false;
 }
 function adopt(remote){
- S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.compras=S.compras||{};
+ S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;
  persist();dist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
 }
 async function pull(){
@@ -83,7 +86,7 @@ async function pull(){
  }catch(e){setSync('Sin conexión · guardado en este equipo')}
 }
 function dist(){
- const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
+ const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['pollito','Pollito'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
  $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
 }
 function opciones(sel){
@@ -91,13 +94,20 @@ function opciones(sel){
  h+=platillos.map(p=>`<option value="${p.numero}" ${String(sel)===String(p.numero)?'selected':''}>${p.numero}. ${p.nombre} · ${fmt(costo(p))}</option>`).join('');
  return h;
 }
+function esperadoDia(d){let total=0;for(const t of ['desayuno','comida','cena']){const p=platillos.find(x=>String(x.numero)===String(S.menu[d+'-'+t]));if(p)total+=costo(p)}return total}
+function tieneReal(d){return S.reales[d]!==undefined&&S.reales[d]!==null&&S.reales[d]!==''}
+function guardarReal(d,v){if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);save();dias();calc()}
 function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
  for(let d=16;d<=31;d++){
   const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{};
   for(const t of ['desayuno','comida','cena']) if(cal.length&&S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
   h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
-   ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+'</div>';
+   ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save();dias();calc()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+
+   `<div class="real"><label class="muted">Precio real gastado este día</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" value="${tieneReal(d)?S.reales[d]:''}" onchange="guardarReal(${d},this.value)">
+   <div class="row"><span>Esperado</span><b>${fmt(esperadoDia(d))}</b></div>
+   <div class="row"><span>Real</span><b>${tieneReal(d)?fmt(+S.reales[d]||0):'—'}</b></div>
+   <div class="row"><span>Diferencia</span><b class="${tieneReal(d)?((+S.reales[d]||0)-esperadoDia(d)<=0?'pos':'neg'):''}">${tieneReal(d)?fmt((+S.reales[d]||0)-esperadoDia(d)):'—'}</b></div></div></div>`;
  }
  $('dias').innerHTML=h;
 }
@@ -105,15 +115,18 @@ function compras(){
  $('compras').innerHTML=productos.map(p=>`<label class="compra"><input type="checkbox" ${S.compras[p.id]?'checked':''} onchange="S.compras[${p.id}]=this.checked;save()"><span>${p.nombre} <small class="muted">${p.presentacion||''} · ${p.frecuencia||''}</small></span><b>${fmt((p.precioCents||0)/100)}</b></label>`).join('')||'<p class="muted">Sin compras cargadas.</p>';
 }
 function calc(){
- const quedan=S.sueldo+S.extra-S.ahorro-S.pasaje-S.telmex-S.recarga;
- let menu=0;for(const v of Object.values(S.menu)){const p=platillos.find(x=>String(x.numero)===String(v));if(p)menu+=costo(p)}
+ const quedan=S.sueldo+S.extra-S.ahorro-S.pasaje-(S.pollito||0)-S.telmex-S.recarga;
+ let menu=0,real=0,esperadoReal=0,ajustada=0;
+ for(let d=16;d<=31;d++){const e=esperadoDia(d);menu+=e;if(tieneReal(d)){real+=(+S.reales[d]||0);esperadoReal+=e;ajustada+=(+S.reales[d]||0)}else ajustada+=e}
  const comp=productos.filter(p=>S.compras[p.id]).reduce((a,p)=>a+(p.precioCents||0)/100,0);
- const sobra=quedan-menu-comp;
- $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tCompras').textContent=fmt(comp);
+ const sobra=quedan-ajustada-comp;
+ $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tReal').textContent=fmt(real);
+ $('tDif').textContent=fmt(real-esperadoReal);$('tDif').className=(real-esperadoReal)<=0?'pos':'neg';
+ $('tAjustada').textContent=fmt(ajustada);$('tCompras').textContent=fmt(comp);
  $('sobraLbl').textContent=sobra>=0?'Sobra':'Falta';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
 }
-function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{menu:{},compras:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
+function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{menu:{},compras:{},reales:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
 dist();calc();
 fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
  platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
