@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Widget Patito · Despacho</title><meta name="theme-color" content="#2a2520">
+<link rel="manifest" href="patito-widget.webmanifest"><link rel="icon" href="patito-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="patito-panel.css">
+</head><body class="widget" data-view="widget"><main class="widget-shell" aria-label="Widget 4 por 5 del despacho de Sarai">
+ <header class="widget-head"><div><p class="kicker">Sarai · Despacho</p><h1>Patito</h1><p>Panel de control</p></div><div class="widget-icon"><img src="patito-icon.svg" alt="Patito"></div></header>
+ <button class="sync" id="syncStatus" type="button"><span class="live-dot"></span> Conectando…</button>
+ <section class="kpis">
+  <div class="kpi gold"><b data-kpi="expedientes">—</b><span>Expedientes</span></div>
+  <div class="kpi red"><b data-kpi="vencidos">—</b><span>Vencidos</span></div>
+  <div class="kpi amber"><b data-kpi="hoy">—</b><span>Hoy</span></div>
+  <div class="kpi blue"><b data-kpi="audiencias">—</b><span>Audiencias</span></div>
+ </section>
+ <section class="next" id="nextOne"><span class="next-label">Cargando</span><strong>Revisando compromisos…</strong><small>Un momento.</small></section>
+ <section class="widget-list"><h2>Próximos</h2><div id="upcoming"><p class="empty">Cargando…</p></div></section>
+ <section class="widget-list"><h2>Equipo · pendientes</h2><div id="team"><p class="empty">Cargando…</p></div></section>
+ <nav class="widget-actions"><a class="btn" href="despacho-control.html">Despacho Control</a><a class="btn alt" href="patito-panel.html">Panel completo</a>
+ <button class="btn alt" data-install hidden style="grid-column:1/-1">Instalar widget en mi celular</button></nav>
+</main><script src="patito-panel.js"></script></body></html>
