@@ -113,6 +113,7 @@ summary{cursor:pointer;font-weight:600}
 .fg .full{grid-column:1/-1}
 .crow{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:6px;margin-top:8px}
 .crow.hecho{opacity:.6}
+.citados{display:grid;gap:8px}.cit-row{display:flex;gap:8px;align-items:center}.cit-row input{flex:1;min-width:0}.lim-note{grid-column:1/-1}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--brand);color:var(--brand-fg);padding:9px 16px;border-radius:8px;font-size:13px;z-index:30;box-shadow:var(--shadow);max-width:92vw}
 [hidden]{display:none!important}
 /* modo TV */
@@ -282,6 +283,29 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const sem=d=>d<0?{k:'red',n:'Vencido hace '+(-d)+(d===-1?' día':' días')}:d===0?{k:'red',n:'Hoy'}:d===1?{k:'amber',n:'Mañana'}:d<=3?{k:'amber',n:'En '+d+' días'}:d<=7?{k:'blue',n:'En '+d+' días'}:{k:'green',n:'En '+d+' días'};
 function bucket(d){const dow=(TODAY.getDay()+6)%7,end=6-dow;if(d<0)return'venc';if(d===0)return'hoy';if(d<=3)return'prox';if(d<=end)return'sem';if(d<=end+7)return'sig';return'mas'}
+/* Conciliación: citados múltiples y término de 2 meses desde el despido.
+   La solicitud congela el término; se reanuda el día siguiente a la audiencia.
+   Fecha límite = (despido + 2 meses) + días congelados (audiencia - solicitud). */
+const citadosDe=c=>Array.isArray(c&&c.citados)&&c.citados.length?c.citados.map(x=>String(x||'').trim()).filter(Boolean):(c&&c.dem?[String(c.dem).trim()].filter(Boolean):[]);
+const citadosTxt=c=>citadosDe(c).join(', ');
+function addMonths(s,n){if(!s)return '';const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function diasEntre(a,b){return Math.round((parse(b)-parse(a))/D)}
+function calcLimiteDemanda(desp,sol,aud){
+  if(!desp)return null;
+  const base=addMonths(desp,2);let lim=base,congelados=0,restantes=null,transcurridos=null;
+  if(sol){transcurridos=diasEntre(desp,sol);restantes=diasEntre(sol,base)}
+  if(sol&&aud&&diasEntre(sol,aud)>=0){congelados=diasEntre(sol,aud);const d=parse(base);d.setDate(d.getDate()+congelados);lim=iso(d);restantes=diasEntre(aud,lim)}
+  return{base,lim,congelados,restantes,transcurridos};
+}
+function limCalcTxt(calc,manual){
+  if(!calc)return 'Pon la fecha de despido y se calcula sola: 2 meses para demandar; la solicitud congela el término y se reanuda el día siguiente a la audiencia.';
+  let t='Cálculo: despido + 2 meses = '+fmtD(calc.base)+'.';
+  if(calc.transcurridos!==null)t+=' Hasta la solicitud pasaron '+calc.transcurridos+' días; quedaban '+calc.restantes+' días.';
+  if(calc.congelados)t+=' Congelado '+calc.congelados+' días (solicitud a audiencia); se reanuda el día siguiente a la audiencia y quedan '+calc.restantes+' días.';
+  t+=' Fecha límite calculada: '+fmtD(calc.lim)+'.';
+  if(manual)t+=' La fecha guardada fue editada a mano y no se pisa; usa Recalcular si quieres aplicar este cálculo.';
+  return t;
+}
 
 /* ---------- estado ---------- */
 let S={casos:[],comps:[],concil:[],arch:[],tar:[],sis:[],bit:[],personal:[...RESP_DEFAULT]},db=null,modo='cargando',loaded={},view='tab',tv=false,dr=null;
@@ -292,7 +316,7 @@ function buildSeed(){
   const casos=[],key={};
   const used=new Set();SEED.casos.forEach((r,i)=>{const [h,exp,a,d,au,n,ul]=r;let id=h+'-'+clean(exp||('SN'+(i+1)));if(used.has(id))id+='-'+(i+1);used.add(id);casos.push({_id:id,h,exp,a,d,au:au||'',n:n||'',ul:ul||'',resp:'',est:h==='BJ'?'baja':'activo',rev:''});if(!key[h+'|'+exp])key[h+'|'+exp]=id});
   const comps=SEED.comps.map((r,i)=>({_id:'k'+pad(i+1),tipo:r[0],t:r[1],f:r[2],h:r[3],cid:key[r[4]]||'',nota:r[5]||'',urg:r[6]?1:0,resp:'',est:'abierto'}));
-  const concil=SEED.concil.map((r,i)=>({_id:'c'+(i+1),centro:r[0],actor:r[1],dem:r[2],conf:r[3],sol:r[4],rat:r[5],aud:r[6],audTxt:r[7],tm:r[8],urg:r[9],h:r[11]||'',res:'',lim:'',dem_ok:0,notas:r[10]||'',resp:''}));
+  const concil=SEED.concil.map((r,i)=>({_id:'c'+(i+1),centro:r[0],actor:r[1],dem:r[2],citados:r[2]?[r[2]]:[],desp:'',conf:r[3],sol:r[4],rat:r[5],aud:r[6],audTxt:r[7],tm:r[8],urg:r[9],h:r[11]||'',res:'',lim:'',lim_manual:0,dem_ok:0,notas:r[10]||'',resp:''}));
   const arch=SEED.arch.map((n,i)=>({_id:'a'+pad(i+1),n,c:i>=SEED.arch.indexOf('JESUS DE LOS SANTOS DE LA CRUZ')?2:1,m:SEED.archV.includes(n)?'V':SEED.archB.includes(n)?'B':'A',e:SEED.archE.includes(n)?1:0,o:i}));
   return{casos,comps,concil,arch,tar:[],sis:[],personal:[...RESP_DEFAULT]};
 }
@@ -474,7 +498,7 @@ function itemHtml(x){
   const s=x.f?sem(diff(x.f)):{k:x.urg?'red':'gray',n:'Sin fecha'};
   const title=x.caso?(x.caso.a||x.caso.d||x.caso.exp):x.conc?x.conc.actor:x.t;
   const l2=(x.caso||x.conc)?x.tipo+': '+x.t:x.tipo;
-  const l3=x.caso?[x.caso.exp,x.caso.d?'vs '+x.caso.d:'',HOJAS[x.caso.h]].filter(Boolean).join(' · '):x.conc?x.conc.centro+' · vs '+(x.conc.dem||'—'):'';
+  const l3=x.caso?[x.caso.exp,x.caso.d?'vs '+x.caso.d:'',HOJAS[x.caso.h]].filter(Boolean).join(' · '):x.conc?x.conc.centro+' · vs '+(citadosTxt(x.conc)||'—'):'';
   return `<li class="it s-${s.k}${x.urg&&!x.f?' urg':''}" data-oi="${esc(x.src+':'+x.id)}" tabindex="0" role="button"><div class="it-m"><b>${esc(title)}</b><div>${esc(l2)}</div>${l3?`<div class="muted">${esc(l3)}</div>`:''}</div><div class="it-r"><span class="pill p-${s.k}">${s.n}</span>${['Término','Audiencia','Conciliación'].includes(x.tipo)&&!x.resp&&x.f&&diff(x.f)<=3?'<span class="pill p-red">Sin responsable</span>':''}${x.sp?'<span class="pill p-red">Sin preparar</span>':''}${x.caso&&x.resp&&Array.isArray(x.caso.pers)&&!x.caso.pers.includes(x.resp)?'<span class="pill p-red">Sin personalidad: '+esc(x.resp)+'</span>':''}${(()=>{const c=cdOf(x);return c?`<span class="pill p-${c.k}">${c.t}</span>`:''})()}${x.f?`<span class="muted">${esc(fmtD(x.f))}${x.h?' · '+esc(x.h):''}</span>`:''}<span class="muted">${x.resp?esc(x.resp):'Sin asignar'}</span>${x.src==='comp'?`<button class="btn alt sm hide-tv" data-hecho="${esc(x.id)}">Hecho</button>`:''}</div></li>`;
 }
 function calMes(base,its){
@@ -560,9 +584,9 @@ function vConc(){
   const rows=S.concil.slice().sort((a,b)=>(a.aud||'9').localeCompare(b.aud||'9'));
   const sinRes=rows.filter(c=>!c.cerr&&c.res===''&&c.aud&&diff(c.aud)<0).length,prox=rows.filter(c=>!c.cerr&&c.res===''&&c.aud&&diff(c.aud)>=0&&diff(c.aud)<=7).length,dem=rows.filter(c=>!c.cerr&&!c.dem_ok&&(c.res==='nc'||(c.tm&&c.res!=='conc'))).length;
   return `<div class="row sp"><div class="chips"><span class="pill p-red">${sinRes} sin registrar resultado</span><span class="pill p-amber">${prox} audiencias en 7 días</span><span class="pill p-blue">${dem} demandas por presentar</span></div><button class="btn" data-conc="">Nueva conciliación</button></div>
-  <div class="note">Después de cada audiencia, abre la fila y registra el resultado. Si no hubo conciliación, anota la fecha límite para presentar la demanda y el tablero la avisa.</div>
-  <div class="tw"><table><thead><tr><th>Centro</th><th>Actor</th><th>Demandado</th><th>Solicitud y ratificación</th><th>Audiencia</th><th>Resultado</th><th>Demanda</th></tr></thead><tbody>${rows.map(c=>{const s=c.aud?sem(diff(c.aud)):null;const needD=!c.cerr&&!c.dem_ok&&(c.res==='nc'||(c.tm&&c.res!=='conc'));
-   return `<tr data-conc="${esc(c._id)}" class="${c.urg&&!c.dem_ok?'urgr':''}"><td>${esc(c.centro)}</td><td><b>${esc(c.actor)}</b></td><td>${esc(c.dem||'—')}</td><td class="muted">${c.sol?'Solicitud '+esc(fmtD(c.sol)):'—'}<br>${c.rat?'Ratificación '+esc(fmtD(c.rat)):''}</td><td>${s?`<span class="pill p-${c.res===''?s.k:'gray'}">${c.res===''?s.n:'Realizada'}</span><div class="muted">${esc(fmtD(c.aud))}${c.h?' · '+esc(c.h):' · <b>sin hora</b>'}</div>`:'—'}</td><td>${c.cerr?'<span class="pill p-gray">Cerrada: '+esc(c.cerr)+'</span>':c.res===''&&c.aud&&diff(c.aud)<0?'<span class="pill p-red">Falta registrar</span>':esc(RES[c.res]||'')}</td><td>${c.dem_ok?'<span class="pill p-green">Presentada</span>':needD?(c.lim?`<span class="pill p-${sem(diff(c.lim)).k}">Vence ${esc(fmtD(c.lim))}</span>`:`<span class="pill p-red">Fijar fecha${c.tm?': '+esc(c.tm):''}</span>`):'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Sin conciliaciones registradas.</td></tr>'}</tbody></table></div>`;
+  <div class="note">Después de cada audiencia, abre la fila y registra el resultado. La fecha límite para presentar la demanda se calcula desde el despido (2 meses), se congela con la solicitud y se reanuda el día siguiente a la audiencia; queda editable.</div>
+  <div class="tw"><table><thead><tr><th>Centro</th><th>Actor</th><th>Citado(s)</th><th>Despido, solicitud y ratificación</th><th>Audiencia</th><th>Resultado</th><th>Demanda</th></tr></thead><tbody>${rows.map(c=>{const s=c.aud?sem(diff(c.aud)):null;const needD=!c.cerr&&!c.dem_ok&&(c.res==='nc'||(c.tm&&c.res!=='conc'));
+   return `<tr data-conc="${esc(c._id)}" class="${c.urg&&!c.dem_ok?'urgr':''}"><td>${esc(c.centro)}</td><td><b>${esc(c.actor)}</b></td><td>${citadosDe(c).length?citadosDe(c).map(esc).join('<br>'):'—'}</td><td class="muted">${c.desp?'Despido '+esc(fmtD(c.desp))+'<br>':''}${c.sol?'Solicitud '+esc(fmtD(c.sol)):'—'}<br>${c.rat?'Ratificación '+esc(fmtD(c.rat)):''}</td><td>${s?`<span class="pill p-${c.res===''?s.k:'gray'}">${c.res===''?s.n:'Realizada'}</span><div class="muted">${esc(fmtD(c.aud))}${c.h?' · '+esc(c.h):' · <b>sin hora</b>'}</div>`:'—'}</td><td>${c.cerr?'<span class="pill p-gray">Cerrada: '+esc(c.cerr)+'</span>':c.res===''&&c.aud&&diff(c.aud)<0?'<span class="pill p-red">Falta registrar</span>':esc(RES[c.res]||'')}</td><td>${c.dem_ok?'<span class="pill p-green">Presentada</span>':needD?(c.lim?`<span class="pill p-${sem(diff(c.lim)).k}">Vence ${esc(fmtD(c.lim))}</span>`:`<span class="pill p-red">Fijar fecha${c.tm?': '+esc(c.tm):''}</span>`):(c.lim?`<span class="pill p-${sem(diff(c.lim)).k}">Límite ${esc(fmtD(c.lim))}</span>`:'—')}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Sin conciliaciones registradas.</td></tr>'}</tbody></table></div>`;
 }
 function ultRev(c){return c.rev?{n:diff(c.rev)<-15?'Hace '+(-diff(c.rev))+' días':diff(c.rev)===0?'Hoy':'Hace '+(-diff(c.rev))+' días',k:diff(c.rev)<-15?'amber':'green'}:{n:'Sin revisar',k:'gray'}}
 function vExp(){
@@ -651,18 +675,33 @@ function openComp(id){
   const c=S.comps.find(x=>x._id===id);if(!c)return;
   openDr(`${head('Compromiso')}<div style="margin-top:12px">${compRow(c)}</div>`,{k:'comp',id});
 }
+function citRow(v,i){return `<div class="cit-row"><input class="n_citado" value="${esc(v||'')}" placeholder="Citado ${i+1}" aria-label="Citado ${i+1}"><button class="btn alt sm" type="button" data-citdel aria-label="Quitar citado">Quitar</button></div>`}
+function refreshLimConc(forzar){
+  const f=$('#cnf');if(!f)return;
+  const calc=calcLimiteDemanda($('#n_desp').value,$('#n_sol').value,$('#n_aud').value);
+  const manual=f.dataset.limManual==='1';
+  if(calc&&(forzar||!manual)){$('#n_lim').value=calc.lim;if(forzar)f.dataset.limManual='0'}
+  const note=$('#n_lim_calc');if(note)note.textContent=limCalcTxt(calc,f.dataset.limManual==='1');
+}
 function openConc(id){
   const c=id?S.concil.find(x=>x._id===id):null;
-  const x=c||{centro:'LOCAL',actor:'',dem:'',sol:'',rat:'',aud:'',h:'',res:'',lim:'',dem_ok:0,tm:'',notas:'',resp:'',audTxt:''};
+  const x=c||{centro:'LOCAL',actor:'',dem:'',citados:[],desp:'',sol:'',rat:'',aud:'',h:'',res:'',lim:'',lim_manual:0,dem_ok:0,tm:'',notas:'',resp:'',audTxt:''};
+  const cits=citadosDe(x);if(!cits.length)cits.push('');
+  const calc=calcLimiteDemanda(x.desp||'',x.sol||'',x.aud||'');
+  const manual=x.lim_manual!==undefined?!!x.lim_manual:!!x.lim;
+  const limVal=manual?x.lim:(calc?calc.lim:(x.lim||''));
   openDr(`${head(c?'Conciliación: '+x.actor:'Nueva conciliación')}
-  <form id="cnf" class="fg" style="margin-top:12px" data-id="${esc(id||'')}">
+  <form id="cnf" class="fg" style="margin-top:12px" data-id="${esc(id||'')}" data-lim-manual="${manual?1:0}">
    <label>Centro<select id="n_centro">${opts(['LOCAL','FEDERAL'],x.centro)}</select></label><label>Responsable<select id="n_r"><option value="">Sin asignar</option>${opts(RESP,x.resp)}</select></label>
-   <label class="full">Actor (cliente)<input id="n_a" required value="${esc(x.actor)}"></label><label class="full">Demandado<input id="n_d" value="${esc(x.dem)}"></label>
-   <label>Solicitud<input id="n_sol" type="date" value="${esc(x.sol)}"></label><label>Ratificación<input id="n_rat" type="date" value="${esc(x.rat)}"></label>
-   <label>Fecha de la audiencia<input id="n_aud" type="date" value="${esc(x.aud)}"></label><label>Hora<input id="n_h" type="time" value="${esc(x.h)}"></label>
+   <label class="full">Actor (cliente)<input id="n_a" required value="${esc(x.actor)}"></label>
+   <label>Fecha de despido del actor<input id="n_desp" type="date" value="${esc(x.desp||'')}"></label><label>Solicitud<input id="n_sol" type="date" value="${esc(x.sol)}"></label>
+   <div class="full"><label>Citado(s)</label><div class="citados" id="n_citados">${cits.map(citRow).join('')}</div><button class="btn alt sm" type="button" data-citadd style="margin-top:8px">+ Agregar otro citado</button></div>
+   <label>Ratificación<input id="n_rat" type="date" value="${esc(x.rat)}"></label><label>Hora<input id="n_h" type="time" value="${esc(x.h)}"></label>
+   <label>Fecha de la audiencia<input id="n_aud" type="date" value="${esc(x.aud)}"></label><label>Fecha límite para presentar demanda<input id="n_lim" type="date" value="${esc(limVal)}"></label>
+   <div class="full note lim-note"><span id="n_lim_calc">${esc(limCalcTxt(calc,manual))}</span> <button class="btn alt sm" type="button" data-limrecalc>Recalcular</button></div>
    ${x.audTxt?`<div class="full muted">Excel: “${esc(x.audTxt)}”</div>`:''}
    <label class="full">Resultado de la audiencia<select id="n_res">${optsO(RES,x.res)}</select></label>
-   <label>Fecha límite para presentar demanda<input id="n_lim" type="date" value="${esc(x.lim)}"></label><label>Anotación del Excel (término)<input id="n_tm" value="${esc(x.tm)}"></label>
+   <label class="full">Anotación del Excel (término)<input id="n_tm" value="${esc(x.tm)}"></label>
    <label class="full"><span><input type="checkbox" id="n_ok" ${x.dem_ok?'checked':''} style="width:auto"> Demanda ya presentada</span></label>
    <label class="full">Cerrar esta conciliación (ya no se avisa)<select id="n_cerr">${['','Cliente desiste','Convenio','Ya no procede','Otro'].map(o=>`<option value="${esc(o)}" ${o===(x.cerr||'')?'selected':''}>${o||'Sigue abierta'}</option>`).join('')}</select></label>
    <label class="full"><span><input type="checkbox" id="n_prep" ${x.prep?'checked':''} style="width:auto"> Audiencia preparada (documentos y estrategia listos)</span></label>
@@ -733,9 +772,12 @@ function openOi(v){const [src,id]=v.split(/:(.+)/);if(src==='concil')return open
 function csvOut(name,rows){return window.claude?window.claude.use('downloads').then(dl=>{if(!dl)throw 0;const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return dl.save({filename:name,data:'﻿'+rows.map(r=>r.map(c).join(',')).join('\n')})}):Promise.reject(0)}
 
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-mot],#lgz,[data-cfm],[data-tdel],[data-cal],[data-hecho],[data-tab],[data-oi],[data-open],[data-close],[data-act],[data-hoja],[data-conc],[data-cargar],[data-copy],[data-chk],[data-cdel],[data-pdel]');
+  const t=e.target.closest('[data-mot],#lgz,[data-cfm],[data-tdel],[data-cal],[data-hecho],[data-tab],[data-oi],[data-open],[data-close],[data-act],[data-hoja],[data-conc],[data-cargar],[data-copy],[data-chk],[data-cdel],[data-pdel],[data-citadd],[data-citdel],[data-limrecalc]');
   if(!t)return;const d=t.dataset;if(t.id==='lgz'){t.hidden=true;return}
   if(d.cfm!==undefined){$('#cfm').hidden=true;if(cfmR){cfmR(d.cfm==='1');cfmR=null}return}
+  if(d.citadd!==undefined){const box=$('#n_citados');if(box){box.insertAdjacentHTML('beforeend',citRow('',box.children.length));const inp=box.lastElementChild.querySelector('input');if(inp)inp.focus()}return}
+  if(d.citdel!==undefined){const row=t.closest('.cit-row'),box=$('#n_citados');if(row&&box){if(box.children.length<=1){row.querySelector('input').value=''}else row.remove()}return}
+  if(d.limrecalc!==undefined){refreshLimConc(true);return}
   if(d.mot!==undefined){fMot=d.mot;render();return}
   if(d.pdel!==undefined){const nombre=RESP[+d.pdel];if(!nombre||RESP.length<=1)return;if(!await confirmar('¿Eliminar a '+nombre+' del personal de la oficina? Sus asignaciones anteriores se conservan, pero ya no aparecerá para asignar.','Sí, eliminar'))return;RESP=RESP.filter((_,i)=>i!==+d.pdel);S.personal=RESP;if(quien===nombre){quien=RESP[0];lsSet('dc_who',quien)}schedulePush();await bit('Eliminó del personal a '+nombre);toast(nombre+' eliminado del personal');render();return}
   if(d.tdel){if(!await confirmar('¿Seguro que deseas eliminar esta tarea? Esto no se puede deshacer.'))return;await quita('tar',d.tdel);await bit('Eliminó una tarea');render();return}
@@ -770,6 +812,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset||{};
   if(t.id==='rst'){const fl=t.files&&t.files[0];t.value='';if(fl)restaurar(fl);return}
+  if(['n_desp','n_sol','n_aud'].includes(t.id)){refreshLimConc(false);return}
+  if(t.id==='n_lim'){const f=$('#cnf');if(f)f.dataset.limManual='1';refreshLimConc(false);return}
   if(t.id&&t.id.startsWith('kt_')){if(t.id==='kt_p'){const p=PLAZOS[+t.value];$('#kt_n').value=p[1];$('#kt_h').value=p[2]}prevTer();return}
   if(d.tchk!==undefined){const x=S.tar.find(y=>y._id===d.tchk);if(x&&await put('tar',x._id,{...strip(x),est:t.checked?'hecho':'abierto',fh:t.checked?Date.now():0})){await bit((t.checked?'Tarea hecha: ':'Tarea reabierta: ')+x.t.slice(0,50));render()}return}
   if(t.id==='who'){quien=t.value;lsSet('dc_who',quien);render();return}
@@ -781,7 +825,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='q'){q=t.value;render();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)}
   if(t.id==='qa'){qArch=t.value;render();const n=$('#qa');n.focus();n.setSelectionRange(n.value.length,n.value.length)}
-  if(t.id==='tx')iaTxt=t.value;if(t.id&&t.id.startsWith('kt_')&&t.tagName==='INPUT')prevTer()});
+  if(t.id==='tx')iaTxt=t.value;if(t.id&&t.id.startsWith('kt_')&&t.tagName==='INPUT')prevTer();if(['n_desp','n_sol','n_aud'].includes(t.id))refreshLimConc(false)});
 document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(pend&&!(a&&a.closest&&a.closest('#v')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()},250)});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=id=>($('#'+id)||{}).value;
@@ -796,7 +840,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='kf'){const cid=f.dataset.cid;if(await put('comps','k'+rid(),{tipo:v('k_tipo'),t:v('k_t').trim(),f:v('k_f'),h:v('k_h'),cid,nota:'',urg:0,resp:v('k_r'),est:'abierto'})){const c=S.casos.find(x=>x._id===cid);await bit('Nuevo compromiso en '+(c?c.exp||c.a:'expediente'));sinPers({cid},$('#k_r')?$('#k_r').value:'');await toca(cid);reDr();render()}}
   if(f.id==='cnf'){
     const old=f.dataset.id?S.concil.find(x=>x._id===f.dataset.id):null;
-    const o={...(old?strip(old):{audTxt:'',urg:0}),centro:v('n_centro'),actor:v('n_a').trim(),dem:v('n_d').trim(),sol:v('n_sol'),rat:v('n_rat'),aud:v('n_aud'),h:v('n_h'),res:v('n_res'),lim:v('n_lim'),tm:v('n_tm').trim(),dem_ok:$('#n_ok').checked?1:0,notas:v('n_n').trim(),resp:v('n_r'),prep:$('#n_prep').checked?1:0,cerr:v('n_cerr')};
+    const citados=[...document.querySelectorAll('.n_citado')].map(i=>i.value.trim()).filter(Boolean);const calc=calcLimiteDemanda(v('n_desp'),v('n_sol'),v('n_aud'));const manual=f.dataset.limManual==='1';const o={...(old?strip(old):{audTxt:'',urg:0}),centro:v('n_centro'),actor:v('n_a').trim(),citados,dem:citados.join(', '),desp:v('n_desp'),sol:v('n_sol'),rat:v('n_rat'),aud:v('n_aud'),h:v('n_h'),res:v('n_res'),lim:manual?v('n_lim'):(calc?calc.lim:v('n_lim')),lim_manual:manual?1:0,tm:v('n_tm').trim(),dem_ok:$('#n_ok').checked?1:0,notas:v('n_n').trim(),resp:v('n_r'),prep:$('#n_prep').checked?1:0,cerr:v('n_cerr')};
     if(o.dem_ok||o.res==='conc')o.urg=0;
     if(await put('concil',old?old._id:'c'+rid(),o)){await bit((old?'Actualizó':'Registró')+' conciliación de '+o.actor);cierra();toast('Guardado');render()}
   }
