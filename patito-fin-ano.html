@@ -26,11 +26,11 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 
 <div class="grid">
 <section class="card wide" style="text-align:center"><h2>Actualizador real · hoy 19 dic al desayuno</h2>
-<p class="muted">Lo que tienen de los $3,000, más $210. De ahí sale la deuda y lo que falta comprar. Se modifica a mano y se sincroniza.</p>
+<p class="muted">Tienen $2,329 de los $3,000. Alonso les pagó $210: se suma a lo que tienen y se resta de su deuda, que queda en $26. Se modifica a mano y se sincroniza.</p>
 <div class="row"><span>Tienen de los $3,000</span><input type="number" min="0" step="0.01" id="tienen" oninput="S.tienen=+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Más</span><input type="number" min="0" step="0.01" id="sumaExtra" oninput="S.sumaExtra=+this.value||0;calc()" onchange="save()"></div>
+<div class="row"><span>Alonso les pagó</span><input type="number" min="0" step="0.01" id="sumaExtra" oninput="S.sumaExtra=+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span>Disponible real</span><b id="dispReal"></b></div>
-<div class="row"><span>Deuda</span><input type="number" min="0" step="0.01" id="deuda" oninput="S.deuda=+this.value||0;calc()" onchange="save()"></div>
+<div class="row"><span>Deuda que queda</span><input type="number" min="0" step="0.01" id="deuda" oninput="S.deuda=+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span>Falta comprar: pollo</span><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaPollo" oninput="S.faltaPollo=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span>Falta comprar: comida</span><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaComida" oninput="S.faltaComida=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
