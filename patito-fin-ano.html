@@ -11,10 +11,10 @@ h1{font-family:Fraunces,serif;font-size:clamp(30px,6vw,54px);margin:4px 0}h1 em{
 input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
 input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
 .days{display:grid;gap:10px}.day{border:1px solid #e3d8c6;border-radius:12px;padding:12px;background:#fffdf8}.day b{display:block;margin-bottom:8px}
-.day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}
+.day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}.realDays{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;text-align:left}.realDay{border:1px solid #eee3d2;border-radius:12px;padding:8px;background:#fffdf8}.realDay label{display:block;font-size:13px;margin-bottom:5px}.realDay input{width:100%}
 button{background:#b5603a;color:#fbf8f1;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
-@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr 1fr}.realDays{grid-template-columns:repeat(4,1fr)}.wide{grid-column:1/-1}}
 @media(min-width:1100px){.days{grid-template-columns:repeat(4,1fr)}}
 </style></head><body><div class="wrap">
 <a href="casa.html">← Casa</a>
@@ -33,7 +33,9 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <div class="row"><span>Total real con lo que falta</span><b id="totalReal"></b></div>
 <div class="row"><span>Disponible según distribución</span><b id="dispReal"></b></div>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
-<div class="row"><span>Contra los $1,850 base</span><b id="quedaBase"></b></div>
+<h3>Precio real de comida por día</h3>
+<p class="muted">Edítalo aquí o en el menú de abajo: es el mismo dato y se actualiza en los dos lados.</p>
+<div class="realDays" id="realesArriba"></div>
 </section>
 
 <section class="card"><h2>Distribución</h2><div id="dist"></div>
@@ -100,6 +102,7 @@ function dist(){
  const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['pollito','Pollito'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
  $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
  for(const k of ['realTotal','faltaPollo','faltaComida']){const e=$(k);if(e&&document.activeElement!==e)e.value=(S[k]===null||S[k]===undefined)?'':S[k]}
+ realesArriba();
 }
 function opciones(sel){
  let h='<option value="">Sobra / nada · $0</option><option value="E" '+(sel==='E'?'selected':'')+'>E · Elena manda comida · $0</option><option value="A" '+(sel==='A'?'selected':'')+'>A · Alonso invita · $0</option>';
@@ -108,7 +111,19 @@ function opciones(sel){
 }
 function esperadoDia(d){let total=0;for(const t of ['desayuno','comida','cena']){const p=platillos.find(x=>String(x.numero)===String(S.menu[d+'-'+t]));if(p)total+=costo(p)}return total}
 function tieneReal(d){return S.reales[d]!==undefined&&S.reales[d]!==null&&S.reales[d]!==''}
-function guardarReal(d,v){if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);save();dias();calc()}
+function realesArriba(){
+ const nombres=['dom','lun','mar','mié','jue','vie','sáb'];let h='';
+ for(let d=16;d<=31;d++){const fecha=new Date(2026,11,d);h+=`<div class="realDay"><label>${nombres[fecha.getDay()]} ${d} dic</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" id="realTop-${d}" value="${tieneReal(d)?S.reales[d]:''}" oninput="actualizarReal(${d},this.value,'arriba')" onchange="actualizarReal(${d},this.value,'arriba',true)"></div>`}
+ $('realesArriba').innerHTML=h;
+}
+function actualizarReal(d,v,origen,guardar){
+ if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);
+ const otro=$(origen==='arriba'?'realDia-'+d:'realTop-'+d);if(otro)otro.value=tieneReal(d)?S.reales[d]:'';
+ const rv=$('realVal-'+d),rd=$('realDif-'+d),e=esperadoDia(d);
+ if(rv)rv.textContent=tieneReal(d)?fmt(+S.reales[d]||0):'—';
+ if(rd){rd.textContent=tieneReal(d)?fmt((+S.reales[d]||0)-e):'—';rd.className=tieneReal(d)?(((+S.reales[d]||0)-e)<=0?'pos':'neg'):''}
+ if(guardar)save();else calc();
+}
 function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
  for(let d=16;d<=31;d++){
@@ -116,10 +131,10 @@ function dias(){
   for(const t of ['desayuno','comida','cena']) if(cal.length&&S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
   h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
    ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save();dias();calc()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+
-   `<div class="real"><label class="muted">Precio real gastado este día</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" value="${tieneReal(d)?S.reales[d]:''}" onchange="guardarReal(${d},this.value)">
+   `<div class="real"><label class="muted">Precio real gastado este día</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" id="realDia-${d}" value="${tieneReal(d)?S.reales[d]:''}" oninput="actualizarReal(${d},this.value,'dia')" onchange="actualizarReal(${d},this.value,'dia',true)">
    <div class="row"><span>Esperado</span><b>${fmt(esperadoDia(d))}</b></div>
-   <div class="row"><span>Real</span><b>${tieneReal(d)?fmt(+S.reales[d]||0):'—'}</b></div>
-   <div class="row"><span>Diferencia</span><b class="${tieneReal(d)?((+S.reales[d]||0)-esperadoDia(d)<=0?'pos':'neg'):''}">${tieneReal(d)?fmt((+S.reales[d]||0)-esperadoDia(d)):'—'}</b></div></div></div>`;
+   <div class="row"><span>Real</span><b id="realVal-${d}">${tieneReal(d)?fmt(+S.reales[d]||0):'—'}</b></div>
+   <div class="row"><span>Diferencia</span><b id="realDif-${d}" class="${tieneReal(d)?((+S.reales[d]||0)-esperadoDia(d)<=0?'pos':'neg'):''}">${tieneReal(d)?fmt((+S.reales[d]||0)-esperadoDia(d)):'—'}</b></div></div></div>`;
  }
  $('dias').innerHTML=h;
 }
@@ -138,12 +153,10 @@ function calc(){
  $('sobraLbl').textContent=sobra>=0?'Sobra':'Falta';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
  const totalReal=(+S.realTotal||0)+(+S.faltaPollo||0)+(+S.faltaComida||0);
- const quedaReal=quedan-totalReal, quedaBase=1850-totalReal;
+ const quedaReal=quedan-totalReal;
  $('totalReal').textContent=fmt(totalReal);$('dispReal').textContent=fmt(quedan);
  $('quedaRealLbl').textContent=quedaReal>=0?'Queda real':'Falta real';
  $('quedaReal').textContent=fmt(Math.abs(quedaReal));$('quedaReal').className='big '+(quedaReal>=0?'pos':'neg');
- $('quedaBase').textContent=(quedaBase>=0?'Quedan ':'Faltan ')+fmt(Math.abs(quedaBase));
- $('quedaBase').className=quedaBase>=0?'pos':'neg';
 }
 function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{realTotal:0,faltaPollo:null,faltaComida:null,menu:{},compras:{},reales:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
 dist();calc();
