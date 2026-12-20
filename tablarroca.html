@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Calculadora profesional de materiales para muros de tablaroca — Alejandro Villarreal Smart Constructions Systems">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Tablaroca Pro — AV Smart Constructions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* SHELL
+═══════════════════════════════════════════════ */
+.shell {
+  width: 100%; max-width: 760px; margin:0 auto; width:100%; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--grey1);
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+.hdr {
+  background: var(--grey1); text-align:center;
+  padding: 22px 20px 32px;
+  position: relative; overflow: hidden;
+}
+.hdr-deco {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.hdr-deco svg {
+  position: absolute; fill: rgba(255,255,255,.07);
+}
+.hd1 { top:-20px; right:-14px; width:100px; transform:rotate(-28deg); }
+.hd2 { bottom:-26px; left:6px; width:64px; transform:rotate(42deg) scaleX(-1); }
+.hd3 { top:10px; right:82px; width:44px; transform:rotate(8deg); opacity:.55; }
+
+.hdr-brand { font-size:10px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:var(--sky); margin-bottom:8px; text-align:center; }
+.hdr-title { font-family:var(--head); font-size:34px; font-weight:600; color:var(--ink); line-height:1.05; text-align:center; }
+.hdr-title em { color:var(--sky); font-style:italic; }
+.hdr-sub { font-size:13px; color:var(--grey4); margin-top:6px; font-weight:500; text-align:center; }
+.hdr-badge {
+  position: absolute; top:20px; right:20px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: var(--r999);
+  padding: 4px 10px;
+  font-size: 10px; font-weight: 700;
+  color: var(--white); letter-spacing:.8px;
+}
+
+/* ═══════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════ */
+.tabs-wrap {
+  background: var(--white);
+  border:1px solid var(--grey2);
+  padding: 5px;
+  margin: 0 16px;
+  border-radius: var(--r12);
+  display: flex; gap: 3px;
+  position: relative; top: -2px;
+  box-shadow: var(--shadow-m);
+}
+.tab-btn {
+  flex: 1; padding: 9px 4px;
+  border: none; background: transparent;
+  border-radius: var(--r8);
+  font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  color: var(--grey4); cursor: pointer;
+  transition: all .2s;
+}
+.tab-btn.on {
+  background: var(--sky);
+  color: #fbf8f1;
+  box-shadow: var(--shadow-s);
+}
+
+/* ═══════════════════════════════════════════════
+   CONTENT
+═══════════════════════════════════════════════ */
+.content { flex:1; padding: 14px 16px 40px; overflow-y:auto; }
+.pane { display:none; }
+.pane.on { display:block; }
+
+/* ═══════════════════════════════════════════════
+   CARDS / SECTIONS
+═══════════════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border-radius: var(--r16);
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-s);
+  border: 1px solid var(--grey2);
+  animation: cardIn .3s ease both;
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.card-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--sky); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::after { content:''; flex:1; height:1px; background:var(--sky5); }
+
+/* ═══════════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════════ */
+.row-2 { display:flex; gap:10px; }
+.field { flex:1; }
+.field label {
+  display:block; font-size:11px; font-weight:600;
+  color:var(--grey4); text-transform:uppercase;
+  letter-spacing:.5px; margin-bottom:5px;
+}
+.field input[type=number], .field input[type=text], .field select {
+  width:100%; padding:11px 12px;
+  border: 1.5px solid var(--grey2);
+  border-radius: var(--r8);
+  font-family: var(--font); font-size:17px; font-weight:700;
+  color: var(--ink);
+  background: var(--grey1);
+  transition: border-color .15s, box-shadow .15s;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button { -webkit-appearance:none; }
+.field input:focus, .field select:focus {
+  outline:none; border-color:var(--sky2);
+  box-shadow: 0 0 0 3px rgba(46,114,232,.12);
+  background: var(--white);
+}
+.field .hint {
+  font-size:11px; color:var(--grey3);
+  margin-top:4px; text-align:right;
+}
+.field-full { margin-bottom:12px; }
+.field-full label {
+  display:block; font-size:11px; font-weight:600;
+  color:var(--grey4); text-transform:uppercase;
+  letter-spacing:.5px; margin-bottom:5px;
+}
+.field-full input {
+  width:100%; padding:10px 12px;
+  border:1.5px solid var(--grey2); border-radius:var(--r8);
+  font-family:var(--font); font-size:13px; color:var(--ink);
+  background:var(--grey1);
+}
+.field-full input:focus { outline:none; border-color:var(--sky2); background:var(--white); }
+
+/* ═══════════════════════════════════════════════
+   SEGMENTED CONTROL
+═══════════════════════════════════════════════ */
+.seg-label {
+  font-size:11px; font-weight:600; color:var(--grey4);
+  text-transform:uppercase; letter-spacing:.5px;
+  display:block; margin-bottom:6px;
+}
+.seg {
+  display:flex;
+  border:1.5px solid var(--grey2);
+  border-radius:var(--r8); overflow:hidden;
+  margin-bottom:12px;
+}
+.seg-opt {
+  flex:1; padding:9px 6px;
+  border:none; background:var(--grey1);
+  font-family:var(--font); font-size:12px; font-weight:600;
+  color:var(--grey4); text-align:center;
+  cursor:pointer; transition:all .15s;
+  border-right:1px solid var(--grey2);
+}
+.seg-opt:last-child { border-right:none; }
+.seg-opt.on { background:var(--sky); color:var(--white); }
+
+/* ═══════════════════════════════════════════════
+   VANOS (puertas/ventanas)
+═══════════════════════════════════════════════ */
+.vanos-toggle {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 0; cursor:pointer; user-select:none;
+}
+.vanos-toggle-label {
+  font-size:13px; font-weight:600; color:var(--ink2);
+  display:flex; align-items:center; gap:8px;
+}
+.vanos-toggle svg { width:16px; height:16px; color:var(--sky2); }
+.toggle-btn {
+  width:38px; height:22px;
+  background:var(--grey2); border-radius:var(--r999);
+  position:relative; transition:background .2s; cursor:pointer;
+  border:none; flex-shrink:0;
+}
+.toggle-btn::after {
+  content:''; position:absolute;
+  top:3px; left:3px;
+  width:16px; height:16px;
+  border-radius:50%; background:var(--white);
+  transition:transform .2s; box-shadow:var(--shadow-s);
+}
+.toggle-btn.on { background:var(--sky); }
+.toggle-btn.on::after { transform:translateX(16px); }
+.vanos-body { overflow:hidden; max-height:0; transition:max-height .3s ease; }
+.vanos-body.open { max-height:300px; }
+.vano-row { display:flex; gap:8px; align-items:flex-end; margin-bottom:8px; }
+.vano-row .field { margin-bottom:0; }
+.btn-del-vano {
+  width:36px; height:36px; flex-shrink:0;
+  border:1.5px solid var(--grey2); border-radius:var(--r8);
+  background:var(--grey1); color:var(--grey4);
+  cursor:pointer; font-size:16px; display:flex;
+  align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.btn-del-vano:hover { background:var(--err-bg); color:var(--err); border-color:var(--err); }
+.btn-add-vano {
+  width:100%; padding:8px; margin-top:4px;
+  border:1.5px dashed var(--grey3); border-radius:var(--r8);
+  background:transparent; color:var(--sky2); font-family:var(--font);
+  font-size:12px; font-weight:600; cursor:pointer;
+  transition:all .15s;
+}
+.btn-add-vano:hover { background:var(--sky6); border-color:var(--sky2); }
+
+/* ═══════════════════════════════════════════════
+   CHIPS RESUMEN
+═══════════════════════════════════════════════ */
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.chip {
+  background:var(--sky6); border:1px solid var(--sky5);
+  border-radius:var(--r999); padding:5px 11px;
+  font-size:11px; font-weight:600; color:var(--sky);
+}
+.chip.warn { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
+
+/* ═══════════════════════════════════════════════
+   TARJETAS DE MATERIAL
+═══════════════════════════════════════════════ */
+.mat-group-title {
+  font-size:10px; font-weight:700; letter-spacing:1px;
+  text-transform:uppercase; color:var(--grey3);
+  margin:10px 0 6px; padding-left:2px;
+}
+.mat {
+  display:flex; align-items:center;
+  padding:11px 12px; border-radius:var(--r12);
+  border:1px solid var(--grey2); background:var(--grey1);
+  margin-bottom:7px; gap:11px;
+  transition:border-color .15s, box-shadow .15s;
+  animation: cardIn .3s ease both;
+}
+.mat:hover { border-color:var(--sky4); box-shadow:var(--shadow-s); }
+.mat.a-warn { background:var(--warn-bg); border-color:var(--warn); }
+
+.mat-icon {
+  width:36px; height:36px; border-radius:var(--r8);
+  background:var(--sky6); display:flex; align-items:center;
+  justify-content:center; flex-shrink:0;
+}
+.mat-icon svg { width:18px; height:18px; color:var(--sky2); }
+.mat.a-warn .mat-icon { background:var(--warn-bg); }
+.mat.a-warn .mat-icon svg { color:var(--warn); }
+
+.mat-info { flex:1; min-width:0; }
+.mat-name { font-size:13px; font-weight:600; color:var(--ink); line-height:1.2; }
+.mat.a-warn .mat-name { color:#92400E; }
+.mat-spec { font-size:11px; color:var(--grey4); margin-top:2px; line-height:1.4; }
+.mat-alert-msg { font-size:11px; color:var(--warn); font-weight:600; margin-top:3px; }
+
+.mat-qty-wrap { text-align:right; flex-shrink:0; }
+.mat-qty { font-size:26px; font-weight:800; color:var(--sky); font-family:var(--head); line-height:1; }
+.mat.a-warn .mat-qty { color:#92400E; }
+.mat-unit { font-size:10px; color:var(--grey3); margin-top:1px; font-weight:500; }
+
+/* ═══════════════════════════════════════════════
+   BOTONES
+═══════════════════════════════════════════════ */
+.btn-primary {
+  width:100%; padding:14px 20px;
+  background:linear-gradient(135deg, var(--sky) 0%, var(--sky2) 100%);
+  color:var(--white); border:none; border-radius:var(--r12);
+  font-family:var(--font); font-size:14px; font-weight:700;
+  cursor:pointer; margin-top:10px;
+  box-shadow: 0 4px 16px rgba(18,85,204,.35);
+  transition: opacity .15s, transform .1s, box-shadow .15s;
+  letter-spacing:.2px;
+}
+.btn-primary:hover { box-shadow: 0 6px 22px rgba(18,85,204,.45); }
+.btn-primary:active { opacity:.88; transform:scale(.99); }
+
+.btn-secondary {
+  width:100%; padding:12px;
+  background:var(--white); color:var(--sky);
+  border:1.5px solid var(--sky4); border-radius:var(--r12);
+  font-family:var(--font); font-size:13px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:all .15s;
+}
+.btn-secondary:hover { background:var(--sky6); }
+
+.btn-share {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-share svg { width:16px; height:16px; }
+
+/* ═══════════════════════════════════════════════
+   ESTADO VACÍO
+═══════════════════════════════════════════════ */
+.empty {
+  text-align:center; padding:48px 20px;
+  color:var(--grey3); font-size:13px; line-height:1.6;
+}
+.empty-icon { font-size:40px; margin-bottom:12px; opacity:.6; }
+
+/* ═══════════════════════════════════════════════
+   LISTA DE COMPRAS
+═══════════════════════════════════════════════ */
+.summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.sum-card {
+  background:var(--sky6); border:1px solid var(--sky5);
+  border-radius:var(--r12); padding:11px 12px;
+}
+.sum-lbl { font-size:10px; font-weight:700; color:var(--sky); text-transform:uppercase; letter-spacing:.5px; }
+.sum-val { font-size:20px; font-weight:800; color:var(--ink2); font-family:var(--head); margin-top:2px; }
+
+.tbl-wrap {
+  border-radius:var(--r12); overflow:hidden;
+  border:1px solid var(--grey2); margin-bottom:10px;
+}
+table.tbl { width:100%; border-collapse:collapse; font-size:12px; }
+table.tbl th {
+  background:var(--ink2); color:var(--white);
+  padding:9px 8px; text-align:left;
+  font-size:10px; font-weight:700;
+  letter-spacing:.5px; text-transform:uppercase;
+}
+table.tbl td {
+  padding:10px 8px; border-bottom:1px solid var(--grey2);
+  color:var(--grey4); vertical-align:top;
+}
+table.tbl tr:last-child td { border-bottom:none; }
+table.tbl tr:nth-child(even) td { background:var(--sky6); }
+table.tbl .tbl-total td {
+  background:var(--ink2); color:var(--white);
+  font-weight:700; font-size:13px; border:none;
+}
+.tbl-name { font-weight:600; color:var(--ink); display:flex; align-items:center; gap:5px; }
+.tbl-name svg { width:13px; height:13px; opacity:.6; }
+.tbl-spec { font-size:10px; color:var(--grey3); margin-top:2px; }
+.tbl-qty { font-size:17px; font-weight:800; color:var(--sky); font-family:var(--head); text-align:center; }
+.nota { font-size:10px; color:var(--grey3); text-align:center; line-height:1.6; margin-top:8px; }
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+.ftr {
+  text-align:center; padding:12px 16px 24px;
+  font-size:10px; color:var(--grey3); line-height:1.7;
+}
+.ftr strong { color:var(--sky3); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE & PRINT
+═══════════════════════════════════════════════ */
+@media(max-width:430px) { .shell { max-width:100%; } }
+@media print {
+  body { background:white!important; }
+  .hdr-deco, .tabs-wrap, .btn-primary, .btn-secondary, .seg { display:none!important; }
+  .pane { display:block!important; }
+  .hdr { background:var(--ink2)!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .card, .mat { break-inside:avoid; }
+}
+@media(min-width:768px){.content{padding:18px 24px 48px}.row-2{gap:16px}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-deco">
+      <svg class="hd1" viewBox="0 0 100 80"><polygon points="0,40 100,0 88,38 0,40"/><polygon points="0,40 100,0 90,42 0,40"/><polygon points="88,38 100,0 100,80 88,38"/><polygon points="88,38 90,42 100,80 88,38"/></svg>
+      <svg class="hd3" viewBox="0 0 100 80"><polygon points="0,40 100,0 88,38 0,40"/><polygon points="0,40 100,0 90,42 0,40"/><polygon points="88,38 100,0 100,80 88,38"/><polygon points="88,38 90,42 100,80 88,38"/></svg>
+      <svg class="hd2" viewBox="0 0 100 80"><polygon points="0,40 100,0 88,38 0,40"/><polygon points="0,40 100,0 90,42 0,40"/><polygon points="88,38 100,0 100,80 88,38"/><polygon points="88,38 90,42 100,80 88,38"/></svg>
+    </div>
+    <div class="hdr-badge">v2.0</div>
+    <a href="negocios.html" style="display:inline-block;margin-bottom:12px;color:var(--sky);font-weight:700;text-decoration:none;font-size:13px">‹ Negocios</a>
+    <div class="hdr-brand">Alejandro Villarreal · Smart Constructions Systems</div>
+    <div class="hdr-title">Tablaroca<em> Pro</em></div>
+    <div class="hdr-sub">Calculadora profesional de materiales</div>
+    <div id="sync-status" style="margin-top:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey4)">● Guardado en este equipo</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-wrap">
+    <button class="tab-btn on" onclick="goTab('calc')">⊞ Calculadora</button>
+    <button class="tab-btn" onclick="goTab('lista')">📋 Lista de compras</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════ PANE: CALCULADORA ════════ -->
+    <div id="pane-calc" class="pane on">
+
+      <!-- DIMENSIONES -->
+      <div class="card">
+        <div class="card-title">Dimensiones del muro</div>
+        <div class="row-2">
+          <div class="field">
+            <label>Largo</label>
+            <input type="number" id="largo" value="5.00" min="0.10" max="200" step="0.01" oninput="run()">
+            <div class="hint">metros lineales</div>
+          </div>
+          <div class="field">
+            <label>Alto</label>
+            <input type="number" id="alto" value="2.44" min="0.10" max="20" step="0.01" oninput="run()">
+            <div class="hint">metros</div>
+          </div>
+        </div>
+
+        <!-- VANOS -->
+        <div style="margin-top:12px; border-top:1px solid var(--grey2); padding-top:12px;">
+          <div class="vanos-toggle" onclick="toggleVanos()">
+            <div class="vanos-toggle-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h6"/></svg>
+              Descontar puertas / ventanas
+            </div>
+            <button class="toggle-btn" id="vanos-toggle" type="button"></button>
+          </div>
+          <div class="vanos-body" id="vanos-body">
+            <div id="vanos-list"></div>
+            <button class="btn-add-vano" onclick="addVano()">+ Agregar vano</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN -->
+      <div class="card">
+        <div class="card-title">Configuración</div>
+
+        <span class="seg-label">Número de caras</span>
+        <div class="seg">
+          <button class="seg-opt" id="s1c" onclick="setCaras(1)">1 cara</button>
+          <button class="seg-opt on" id="s2c" onclick="setCaras(2)">2 caras</button>
+        </div>
+
+        <span class="seg-label">Material de panel</span>
+        <div class="seg">
+          <button class="seg-opt on" id="sTR" onclick="setMat('tr')">Tablaroca · 61 cm OC</button>
+          <button class="seg-opt" id="sDK" onclick="setMat('dk')">Durock · 40.6 cm OC</button>
+        </div>
+
+        <span class="seg-label">Calibre de perfil metálico</span>
+        <div class="seg">
+          <button class="seg-opt on" id="sC35" onclick="setCal('35')">35 mm</button>
+          <button class="seg-opt" id="sC64" onclick="setCal('64')">64 mm</button>
+        </div>
+
+        <div class="field-full">
+          <label>Nombre del proyecto</label>
+          <input type="text" id="proy" placeholder="ej. Cuarto principal — Casa García" oninput="run()">
+        </div>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div id="res-card" style="display:none">
+
+        <div class="card" id="res-chips-card">
+          <div class="card-title">Resumen del muro</div>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Estructura</div>
+          <div id="grupo-estructura"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Panel y fijación</div>
+          <div id="grupo-panel"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Acabado</div>
+          <div id="grupo-acabado"></div>
+        </div>
+
+        <button class="btn-primary" onclick="goTab('lista')">Ver lista de compras completa →</button>
+        <button class="btn-secondary btn-share" onclick="compartir()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          Compartir resultado
+        </button>
+      </div>
+
+      <div id="res-empty" class="empty">
+        <div class="empty-icon">📐</div>
+        Ingresa el largo y alto del muro<br>para calcular los materiales exactos
+      </div>
+
+    </div><!-- /pane-calc -->
+
+    <!-- ════════ PANE: LISTA ════════ -->
+    <div id="pane-lista" class="pane">
+
+      <div id="lista-empty" class="empty">
+        <div class="empty-icon">🛒</div>
+        Primero calcula los materiales<br>en la pestaña Calculadora
+      </div>
+
+      <div id="lista-ok" style="display:none">
+
+        <div class="card">
+          <div class="card-title">Información del proyecto</div>
+          <div class="summary-grid" id="sum-grid"></div>
+          <div id="sum-proyecto" style="font-size:12px;color:var(--grey4);margin-bottom:4px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Lista de compras</div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th style="width:42%">Material</th>
+                  <th style="width:13%;text-align:center">Cant.</th>
+                  <th style="width:28%">Presentación</th>
+                  <th style="width:17%;text-align:right">Fórmula</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body"></tbody>
+            </table>
+          </div>
+          <div class="nota" id="nota-oc"></div>
+        </div>
+
+        <button class="btn-primary" onclick="window.print()">
+          Imprimir / Guardar como PDF
+        </button>
+        <button class="btn-secondary" onclick="goTab('calc')">← Editar dimensiones</button>
+
+        <div class="nota" style="margin-top:14px">
+          Precios no incluidos · Cotiza con tu proveedor<br>
+          Fórmulas: <strong style="color:var(--sky2)">@a.alt_16</strong><br>
+          <strong style="color:var(--sky2)">Alejandro Villarreal · Smart Constructions Systems</strong>
+        </div>
+      </div>
+
+    </div><!-- /pane-lista -->
+
+  </div><!-- /content -->
+
+  <div class="ftr">
+    Fórmulas: <strong>@a.alt_16</strong> &nbsp;·&nbsp;
+    <strong>Alejandro Villarreal Smart Constructions Systems</strong><br>
+    v2.0 · Tablaroca Pro
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+/* ════════════════════════════════════════════════
+   ÍCONOS
+════════════════════════════════════════════════ */
+const IC = {
+  panel:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="9" height="18" rx="1"/><rect x="13" y="3" width="9" height="18" rx="1"/></svg>`,
+  poste:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="10" y="2" width="4" height="20" rx="1"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="14" y1="7" x2="18" y2="7"/><line x1="6" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="18" y2="13"/></svg>`,
+  canal:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9h20v7H2z"/><line x1="2" y1="12.5" x2="22" y2="12.5"/></svg>`,
+  s1:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="17"/><path d="M9 5.5h6M9 9h6"/><polygon points="10,17 12,22 14,17" fill="currentColor" stroke="none"/></svg>`,
+  s2:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="14"/><path d="M9 5.5h6M9 9h6"/><circle cx="12" cy="18.5" r="3.5"/></svg>`,
+  framer:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="20"/><line x1="8.5" y1="14" x2="15.5" y2="14"/></svg>`,
+  cinta:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>`,
+  compuesto: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14l2 5H3L5 4z"/><path d="M3 9v11a1 1 0 001 1h16a1 1 0 001-1V9"/><line x1="12" y1="14" x2="12" y2="17"/><line x1="10.5" y1="15.5" x2="13.5" y2="15.5"/></svg>`,
+  pintura:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v5H5z"/><path d="M5 8l2 13h10l2-13"/><line x1="9" y1="13" x2="15" y2="13"/></svg>`,
+};
+
+/* ════════════════════════════════════════════════
+   ESTADO
+════════════════════════════════════════════════ */
+let mat = 'tr', cal = '35', caras = 2, vanos = [], vanosOn = false, res = null;
+
+function setCaras(v) { caras = v; document.getElementById('s1c').classList.toggle('on', v===1); document.getElementById('s2c').classList.toggle('on', v===2); run(); }
+function setMat(v)   { mat   = v; document.getElementById('sTR').classList.toggle('on', v==='tr'); document.getElementById('sDK').classList.toggle('on', v==='dk'); run(); }
+function setCal(v)   { cal   = v; document.getElementById('sC35').classList.toggle('on', v==='35'); document.getElementById('sC64').classList.toggle('on', v==='64'); run(); }
+
+/* ─── VANOS ─── */
+function toggleVanos() {
+  vanosOn = !vanosOn;
+  document.getElementById('vanos-toggle').classList.toggle('on', vanosOn);
+  document.getElementById('vanos-body').classList.toggle('open', vanosOn);
+  if (vanosOn && vanos.length === 0) addVano();
+  run();
+}
+function addVano() {
+  const id = Date.now();
+  vanos.push({ id, tipo: 'puerta', ancho: 0.90, alto: 2.10 });
+  renderVanos(); run();
+}
+function delVano(id) {
+  vanos = vanos.filter(v => v.id !== id);
+  renderVanos(); run();
+}
+function renderVanos() {
+  document.getElementById('vanos-list').innerHTML = vanos.map((v, i) => `
+    <div class="vano-row">
+      <div class="field" style="max-width:90px">
+        <label>Tipo</label>
+        <select onchange="updVano(${v.id},'tipo',this.value)" style="font-size:13px;padding:10px 8px">
+          <option value="puerta" ${v.tipo==='puerta'?'selected':''}>Puerta</option>
+          <option value="ventana" ${v.tipo==='ventana'?'selected':''}>Ventana</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ancho (m)</label>
+        <input type="number" value="${v.ancho}" min="0.1" step="0.01" style="font-size:14px" onchange="updVano(${v.id},'ancho',+this.value)">
+      </div>
+      <div class="field">
+        <label>Alto (m)</label>
+        <input type="number" value="${v.alto}" min="0.1" step="0.01" style="font-size:14px" onchange="updVano(${v.id},'alto',+this.value)">
+      </div>
+      <button class="btn-del-vano" onclick="delVano(${v.id})">✕</button>
+    </div>`).join('');
+}
+function updVano(id, key, val) {
+  const v = vanos.find(x => x.id === id);
+  if (v) { v[key] = val; run(); }
+}
+
+/* ════════════════════════════════════════════════
+   CÁLCULO PRINCIPAL
+════════════════════════════════════════════════ */
+function run() {
+  const largo = parseFloat(document.getElementById('largo').value) || 0;
+  const alto  = parseFloat(document.getElementById('alto').value)  || 0;
+
+  if (!largo || !alto) {
+    document.getElementById('res-card').style.display  = 'none';
+    document.getElementById('res-empty').style.display = 'block';
+    res = null; return;
+  }
+
+  const oc       = mat === 'tr' ? 0.61 : 0.406;
+  const ocLabel  = mat === 'tr' ? '61 cm OC' : '40.6 cm OC';
+  const nomPanel = mat === 'tr' ? 'Paneles tablaroca' : 'Paneles durock';
+
+  // Área bruta y descuento de vanos
+  const areaBruta = largo * alto;
+  const areaVanos = vanosOn
+    ? vanos.reduce((s, v) => s + (parseFloat(v.ancho)||0) * (parseFloat(v.alto)||0), 0)
+    : 0;
+  const area      = Math.max(0, areaBruta - areaVanos); // área neta por cara
+  const areaTotal = area * caras;                        // total con acabado
+
+  if (area <= 0) {
+    document.getElementById('res-card').style.display  = 'none';
+    document.getElementById('res-empty').style.display = 'block';
+    res = null; return;
+  }
+
+  // ─── ESTRUCTURA (no depende de caras) ───────────────────────
+  // Postes: floor(largo ÷ OC) + 1
+  const postesN    = Math.floor(largo / oc) + 1;
+  const postes3m   = Math.ceil((postesN * alto) / 3);
+  const postesWarn = alto > 3.05;
+  // Canales: ceil(largo ÷ 3.05) × 2
+  const canalesN   = Math.ceil(largo / 3.05) * 2;
+  // Framers: postes × 4
+  const framersN      = postesN * 4;
+  const framersBolsas = Math.ceil(framersN / 100);
+  // S2 + Taquetes: (largo × 2) ÷ 0.70
+  const s2N            = Math.ceil((largo * 2) / 0.70);
+  const taquetesBolsas = Math.ceil(s2N / 50);
+
+  // ─── PANEL Y FIJACIÓN (depende de caras, área neta) ─────────
+  // Hojas: ceil(área neta ÷ 2.4) × caras
+  const hojasXcara = Math.ceil(area / 2.4);
+  const hojasTotal = hojasXcara * caras;
+  // S1: 20 por hoja
+  const s1Total = hojasTotal * 20;
+  const s1Cajas = Math.ceil(s1Total / 100);
+  // Cinta: 1 rollo cada 10 hojas
+  const cintaRollos = Math.max(1, Math.ceil(hojasTotal / 10));
+
+  // ─── ACABADO (depende de área total) ────────────────────────
+  // Compuesto: ceil(área total ÷ 20) cajas 21.8kg
+  const compuestoCajas = Math.ceil(areaTotal / 20);
+  // Pintura Pro 1000 Plus Comex: 4 m²/L a 2 manos → solo litros
+  const pinturaLitros = Math.ceil(areaTotal / 4);
+
+  // ─── GUARDAR ESTADO ─────────────────────────────────────────
+  res = {
+    largo, alto, areaBruta, areaVanos, area, areaTotal, caras,
+    mat, cal, oc, ocLabel, nomPanel,
+    hojasXcara, hojasTotal,
+    grupos: {
+      estructura: [
+        { ic:'poste',   nombre:`Postes ${cal}mm`,    espec:`${postesN} postes · corte a ${alto}m · ${postes3m} pzas de 3m${postesWarn?' · ⚠ pide a medida':''}`, formula:`⌊largo÷${(oc*100).toFixed(1)}cm⌋+1`, qty:postes3m, unidad:'piezas de 3m', warn:postesWarn, warnMsg:'Alto >3m: solicita postes a medida o usa empalme' },
+        { ic:'canal',   nombre:`Canales ${cal}mm`,   espec:`Piso + techo · piezas de 3.05m`,                                                                     formula:`⌈largo÷3.05⌉×2`,                  qty:canalesN,        unidad:'piezas de 3.05m', warn:false },
+        { ic:'s2',      nombre:'Tornillo S2 + Taquete', espec:`(${largo.toFixed(2)}m×2)÷70cm = ${s2N} pzas · bolsas de 50`,                                      formula:`(largo×2)÷70cm`,                   qty:taquetesBolsas,  unidad:`bolsas ×50 (${s2N} pzas)`, warn:false },
+        { ic:'framer',  nombre:'Framer',              espec:`${postesN} postes × 4 = ${framersN} pzas · bolsas de 100`,                                           formula:`postes×4`,                         qty:framersBolsas,   unidad:`bolsas ×100 (${framersN} pzas)`, warn:false },
+      ],
+      panel: [
+        { ic:'panel', nombre:nomPanel,               espec:`${hojasXcara} hojas/cara × ${caras} cara(s) · 1.22×2.44m`,                                           formula:`⌈m²÷2.4⌉×${caras}`,               qty:hojasTotal,      unidad:'hojas', warn:false },
+        { ic:'s1',    nombre:'Tornillo S1 punta fina', espec:`${hojasTotal} hojas × 20 s1 = ${s1Total} pzas · cajas de 100`,                                     formula:`hojas×20`,                         qty:s1Cajas,         unidad:`cajas ×100 (${s1Total} pzas)`, warn:false },
+        { ic:'cinta', nombre:'Cinta de papel',        espec:`1 rollo c/10-12 hojas · ${hojasTotal} hojas`,                                                        formula:`⌈hojas÷10⌉`,                       qty:cintaRollos,     unidad:'rollos de 75m', warn:false },
+      ],
+      acabado: [
+        { ic:'compuesto', nombre:'Compuesto Ready Mix', espec:`1 caja × 20m² · ${areaTotal.toFixed(1)}m² (${caras} cara${caras>1?'s':''})`,                      formula:`⌈área÷20⌉`,                        qty:compuestoCajas,  unidad:'cajas de 21.8kg', warn:false },
+        { ic:'pintura',   nombre:'Pintura Pro 1000 Plus Comex', espec:`4m²/L a 2 manos · ${areaTotal.toFixed(1)}m²`,                                             formula:`⌈área÷4⌉`,                         qty:pinturaLitros,   unidad:'litros', warn:false },
+      ],
+    }
+  };
+
+  renderCalc();
+}
+
+/* ════════════════════════════════════════════════
+   RENDER CALCULADORA
+════════════════════════════════════════════════ */
+function matCard(item) {
+  return `<div class="mat${item.warn?' a-warn':''}">
+    <div class="mat-icon">${IC[item.ic]||''}</div>
+    <div class="mat-info">
+      <div class="mat-name">${item.nombre}</div>
+      <div class="mat-spec">${item.espec}</div>
+      ${item.warn&&item.warnMsg?`<div class="mat-alert-msg">⚠ ${item.warnMsg}</div>`:''}
+    </div>
+    <div class="mat-qty-wrap">
+      <div class="mat-qty">${item.qty}</div>
+      <div class="mat-unit">${item.unidad}</div>
+    </div>
+  </div>`;
+}
+
+function renderCalc() {
+  if (!res) return;
+  document.getElementById('res-empty').style.display = 'none';
+  document.getElementById('res-card').style.display  = 'block';
+
+  // Chips
+  const chips = [
+    `<span class="chip">Largo ${res.largo.toFixed(2)} m</span>`,
+    `<span class="chip">Alto ${res.alto.toFixed(2)} m</span>`,
+    `<span class="chip">${res.area.toFixed(2)} m²/cara</span>`,
+    `<span class="chip">${res.areaTotal.toFixed(2)} m² total</span>`,
+    res.areaVanos > 0 ? `<span class="chip warn">−${res.areaVanos.toFixed(2)} m² vanos</span>` : '',
+  ].filter(Boolean).join('');
+  document.getElementById('chips').innerHTML = chips;
+
+  document.getElementById('grupo-estructura').innerHTML = res.grupos.estructura.map(matCard).join('');
+  document.getElementById('grupo-panel').innerHTML      = res.grupos.panel.map(matCard).join('');
+  document.getElementById('grupo-acabado').innerHTML    = res.grupos.acabado.map(matCard).join('');
+}
+
+/* ════════════════════════════════════════════════
+   RENDER LISTA
+════════════════════════════════════════════════ */
+function goTab(t) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('pane-'+t).classList.add('on');
+  document.querySelectorAll('.tab-btn')[t==='calc'?0:1].classList.add('on');
+  if (t === 'lista') renderLista();
+}
+
+function renderLista() {
+  if (!res) {
+    document.getElementById('lista-empty').style.display = 'block';
+    document.getElementById('lista-ok').style.display    = 'none';
+    return;
+  }
+  document.getElementById('lista-empty').style.display = 'none';
+  document.getElementById('lista-ok').style.display    = 'block';
+
+  const proy = document.getElementById('proy').value.trim();
+  document.getElementById('sum-proyecto').textContent = proy ? '📁 Proyecto: ' + proy : '';
+
+  document.getElementById('sum-grid').innerHTML = `
+    <div class="sum-card"><div class="sum-lbl">Largo</div><div class="sum-val">${res.largo.toFixed(2)} m</div></div>
+    <div class="sum-card"><div class="sum-lbl">Alto</div><div class="sum-val">${res.alto.toFixed(2)} m</div></div>
+    <div class="sum-card"><div class="sum-lbl">Caras</div><div class="sum-val">${res.caras}</div></div>
+    <div class="sum-card"><div class="sum-lbl">Área total</div><div class="sum-val">${res.areaTotal.toFixed(2)} m²</div></div>
+    ${res.areaVanos > 0 ? `<div class="sum-card" style="grid-column:1/-1;background:var(--warn-bg);border-color:var(--warn)"><div class="sum-lbl" style="color:var(--warn)">Vanos descontados</div><div class="sum-val" style="color:var(--warn)">−${res.areaVanos.toFixed(2)} m²</div></div>` : ''}`;
+
+  const allItems = [
+    ...res.grupos.estructura,
+    ...res.grupos.panel,
+    ...res.grupos.acabado,
+  ];
+
+  document.getElementById('tbl-body').innerHTML =
+    allItems.map(i => `<tr>
+      <td>
+        <div class="tbl-name">${IC[i.ic]||''} ${i.nombre}</div>
+        <div class="tbl-spec">${i.espec}${i.warn&&i.warnMsg?'<br><b style="color:var(--warn)">⚠ '+i.warnMsg+'</b>':''}</div>
+      </td>
+      <td class="tbl-qty">${i.qty}</td>
+      <td style="font-size:11px;color:var(--grey4)">${i.unidad}</td>
+      <td style="font-size:10px;color:var(--grey3);text-align:right">${i.formula}</td>
+    </tr>`).join('') +
+    `<tr class="tbl-total">
+      <td colspan="2" style="color:var(--white)">TOTAL RENGLONES</td>
+      <td colspan="2" style="text-align:right;color:#93C5FD">${allItems.length} materiales</td>
+    </tr>`;
+
+  document.getElementById('nota-oc').innerHTML =
+    `Separación de postes: <strong>${res.ocLabel}</strong> · Fórmulas: <strong>@a.alt_16</strong>`;
+}
+
+/* ════════════════════════════════════════════════
+   COMPARTIR
+════════════════════════════════════════════════ */
+async function compartir() {
+  if (!res) return;
+  const proy = document.getElementById('proy').value.trim();
+  const texto = [
+    `📐 *Tablaroca Pro — ${proy || 'Sin nombre'}*`,
+    `Muro ${res.largo.toFixed(2)}m × ${res.alto.toFixed(2)}m · ${res.caras} cara(s)`,
+    `Área: ${res.areaTotal.toFixed(2)} m²`,
+    '',
+    ...res.grupos.estructura.map(i => `• ${i.nombre}: ${i.qty} ${i.unidad}`),
+    ...res.grupos.panel.map(i => `• ${i.nombre}: ${i.qty} ${i.unidad}`),
+    ...res.grupos.acabado.map(i => `• ${i.nombre}: ${i.qty} ${i.unidad}`),
+    '',
+    'Alejandro Villarreal · Smart Constructions Systems',
+  ].join('\n');
+
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Tablaroca Pro', text: texto }); return; }
+    catch(e) {}
+  }
+  // fallback: copiar al portapapeles
+  try {
+    await navigator.clipboard.writeText(texto);
+    alert('Lista copiada al portapapeles 📋');
+  } catch(e) {
+    alert('Comparte manualmente la lista desde la pestaña Lista de compras');
+  }
+}
+
+/* ════════════════════════════════════════════════
+   SPLASH
+════════════════════════════════════════════════ */
+window.addEventListener('load', () => { run(); });
+</script>
+<script>
+(function(){
+  const URL_RTDB='https://mi-horario-3746e-default-rtdb.firebaseio.com/tablarroca/state.json';
+  const KEY='tablarroca-state-v1'; let timer=null, applying=false, last='';
+  const status=document.getElementById('sync-status');
+  function collect(){ return {largo:document.getElementById('largo').value,alto:document.getElementById('alto').value,proy:document.getElementById('proy').value,caras:caras,mat:mat,cal:cal,vanosOn:vanosOn,vanos:vanos,ts:Date.now()}; }
+  function apply(s){ if(!s) return; applying=true;
+    if(s.largo!=null)document.getElementById('largo').value=s.largo;
+    if(s.alto!=null)document.getElementById('alto').value=s.alto;
+    if(s.proy!=null)document.getElementById('proy').value=s.proy;
+    if(s.caras)setCaras(s.caras); if(s.mat)setMat(s.mat); if(s.cal)setCal(String(s.cal));
+    if(Array.isArray(s.vanos)){vanos=s.vanos; renderVanos();}
+    if(s.vanosOn && !vanosOn)toggleVanos(); if(!s.vanosOn && vanosOn)toggleVanos();
+    run(); applying=false; }
+  function save(){ if(applying)return; const s=collect(); const j=JSON.stringify(s); if(j===last)return; last=j;
+    try{localStorage.setItem(KEY,j)}catch(e){}
+    clearTimeout(timer); timer=setTimeout(()=>{ fetch(URL_RTDB,{method:'PUT',headers:{'Content-Type':'application/json'},body:j}).then(r=>{status.textContent=r.ok?'● Sincronizado':'● Guardado en este equipo'}).catch(()=>{status.textContent='● Guardado en este equipo'}); },900); }
+  document.addEventListener('input',save); document.addEventListener('click',()=>setTimeout(save,50));
+  try{const local=JSON.parse(localStorage.getItem(KEY)||'null'); if(local)apply(local);}catch(e){}
+  fetch(URL_RTDB).then(r=>r.json()).then(s=>{ if(s && s.ts){apply(s); status.textContent='● Sincronizado';} }).catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+})();
+</script>
+</body>
+</html>
