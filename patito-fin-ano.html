@@ -27,16 +27,23 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
 <div class="summaryLine">Menú <b id="rangoMenu"></b> <b id="tMenu"></b><span id="comprasResumen"></span> · <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b></div>
 <div class="closedLine" id="cierreLinea"></div>
+<div class="closedLine" id="estrategiaLinea"></div>
 <p class="muted" id="estado" style="text-align:center;margin:6px 0 0"></p>
 </section>
 
 <section class="card wide"><h2 style="text-align:center">Menú 16–31</h2><p class="muted" style="text-align:center;margin-top:-6px">Recomendación: cambia la comida o el costo y el resumen se actualiza.</p><div class="days" id="dias"></div></section>
-<section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. Marca solo lo que se compre en esta quincena.</p><div id="compras"></div></section>
+<section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. <b>★ Estratégica Q1</b>: ya marcadas con el sobrante menos $200 de colchón, para aligerar la primera quincena de enero. Desmarca lo que no se compre.</p><div id="compras"></div></section>
 </div></div>
 <script>
 const KEY='patito-fin-ano-2026';
 const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-ano/state.json';
 const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
+/* Compra estratégica 20 dic 2026: sobran $829 del menú 20–31; menos $200
+   de colchón quedan $629. Se marcan $622 de lo que toca en la primera
+   quincena de enero en la proyección real (sin contar lo ya cubierto
+   como “lo pongo yo / ya había”): todo lo bimestral y trimestral más la
+   despensa mensual base. Q1 baja de $766 a $144 y quedan $207. */
+const ESTRATEGICAS_Q1=[3,5,7,8,10,11,12,13,14,17,20,21,22,24,32,33,34,40,42];
 const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
 function normalizar(){
@@ -51,6 +58,10 @@ function normalizar(){
   S.menu['19-comida']='X';S.nombres['19-comida']='Comida china';S.precios['19-comida']=135;
   S.menu['19-cena']='';S.precios['19-cena']=0;delete S.nombres['19-cena'];
   S.faltaPollo=null;S.faltaConcepto1='Falta comprar';S.cierre19Aplicado=true;cambiado=true;
+ }
+ if(!S.estrategicaQ1){
+  for(const id of ESTRATEGICAS_Q1)S.compras[id]=true;
+  S.estrategicaQ1=true;cambiado=true;
  }
  return cambiado;
 }
@@ -127,7 +138,7 @@ function dias(){
  $('dias').innerHTML=h;
 }
 function compras(){
- $('compras').innerHTML=productos.map(p=>`<label class="compra"><input type="checkbox" ${S.compras[p.id]?'checked':''} onchange="S.compras[${p.id}]=this.checked;save()"><span>${p.nombre} <small class="muted">${p.presentacion||''} · ${p.frecuencia||''}</small></span><b>${fmt((p.precioCents||0)/100)}</b></label>`).join('')||'<p class="muted">Sin compras cargadas.</p>';
+ $('compras').innerHTML=productos.map(p=>`<label class="compra"><input type="checkbox" ${S.compras[p.id]?'checked':''} onchange="S.compras[${p.id}]=this.checked;save()"><span>${p.nombre} ${ESTRATEGICAS_Q1.includes(p.id)?'<span class="badge">★ Estratégica Q1</span>':''} <small class="muted">${p.presentacion||''} · ${p.frecuencia||''}</small></span><b>${fmt((p.precioCents||0)/100)}</b></label>`).join('')||'<p class="muted">Sin compras cargadas.</p>';
 }
 function calc(){
  const hasta=cerradoHasta(), desde=Math.min(31,hasta+1);
@@ -145,6 +156,7 @@ function calc(){
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
  const nombreCierre=(S.nombres&&S.nombres['19-comida'])||'Comida china';
  $('cierreLinea').textContent='19 dic cerrado · '+nombreCierre+' '+fmt(precioComida(19,'comida'));
+ $('estrategiaLinea').textContent=comp>0?'Compras marcadas '+fmt(comp)+' · colchón tras compras '+fmt(sobra)+' (meta $200)':'';
 }
 function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:Date.now()});persist();dias();compras();calc();queuePush()}}
 calc();
