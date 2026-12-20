@@ -343,6 +343,10 @@
   .pasado-item .check-nombre{color:var(--dim)}
   .pasado-nota{display:block;font-size:.875rem;color:#14663a;font-weight:600;line-height:1.3}
   .btn-deshacer{flex:none;min-height:3.25rem;padding:.375rem .875rem;border-radius:9999px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.9375rem;font-weight:700;cursor:pointer}
+  .badge-estrategica{display:inline-block;font-size:.72rem;font-weight:800;color:#7a5200;background:rgba(224,168,0,.22);border:1px solid rgba(224,168,0,.65);border-radius:9999px;padding:.05rem .5rem;margin-left:.35rem;vertical-align:middle}
+  .checkpoint-card{margin-top:1rem;padding:.875rem 1rem;border-radius:var(--radius);border:1.5px dashed rgba(224,168,0,.8);background:rgba(224,168,0,.08);text-align:center}
+  .checkpoint-card p{margin:0 0 .625rem;font-size:.9375rem;line-height:1.45}
+  .btn-checkpoint{min-height:3rem;padding:.5rem 1.125rem;border-radius:9999px;border:2px solid #b07d2b;background:var(--surface);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer}
   .compras-leyenda{margin:.75rem 0 0;padding:.625rem .875rem;border-radius:var(--radius);border:1px dashed rgba(230,73,128,.45);font-size:.9375rem;line-height:1.45}
   @media (max-width:26rem){ .check-item{gap:.625rem;padding:.75rem;flex-wrap:wrap} .check-precio{font-size:1.0625rem} .btn-pongo-yo{padding:.375rem .5625rem;font-size:.8125rem;margin-left:auto;max-width:9.5rem;text-align:center} }
   /* Maestra: tarjetas Compras y Gastos fijos */
@@ -2381,6 +2385,39 @@ function deshacerPasado(x){
   delete compra.pasados[x.id];
   guardarCompra();
 }
+/* Checkpoint compras estratégicas Q1 (20 dic 2026): las 19 compras
+   marcadas en la prueba fin de año con el sobrante menos $200 de
+   colchón ($622) se pasaron a la proyección real como ya cubiertas
+   en la quincena 1, para aligerarla de $766 a $144. El estado previo
+   completo quedó en Firebase patito/checkpoint-antes-estrategica-q1
+   y el detalle por producto en compra.checkpointEstrategicaQ1.antes,
+   para regresar con un toque si no gusta. No toca fichas ni menú. */
+function esEstrategicaQ1(x){
+  var cp = compra.checkpointEstrategicaQ1;
+  return !!(cp && cp.aplicado && Array.isArray(cp.ids) && cp.ids.indexOf(x.id) !== -1);
+}
+function alternarCheckpointEstrategica(){
+  var cp = compra.checkpointEstrategicaQ1;
+  if (!cp || !Array.isArray(cp.ids)) return;
+  if (!compra.pasados || typeof compra.pasados !== "object") compra.pasados = {};
+  if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
+  cp.ids.forEach(function(id){
+    var x = compra.productos.filter(function(y){ return y.id === id; })[0];
+    if (!x) return;
+    if (cp.aplicado){
+      var antes = (cp.antes && cp.antes[id]) || {};
+      if (antes.pasado) compra.pasados[id] = antes.pasado; else delete compra.pasados[id];
+      if (antes.ultimaCompra) x.ultimaCompra = antes.ultimaCompra; else delete x.ultimaCompra;
+      if (antes.marcado) compra.marcados[id] = true; else delete compra.marcados[id];
+    } else {
+      compra.pasados[id] = { quincena: 1, fecha: "2027-01-03", ultimaAnterior: x.ultimaCompra || null, estrategicaQ1: true };
+      x.ultimaCompra = "2027-01-03";
+      delete compra.marcados[id];
+    }
+  });
+  cp.aplicado = !cp.aplicado;
+  guardarCompra();
+}
 /* Cierra una compra: lo palomeado reinicia su cuenta desde esa fecha;
    lo no palomeado sigue tocando en la siguiente, sin atraso ni castigo. */
 function cerrarCompra(fecha){
@@ -2690,6 +2727,7 @@ function renderCompras(){
       '<ul class="check-lista">' + pasados.map(function(x){
         return '<li><div class="check-item pasado-item">' +
           '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
+          (esEstrategicaQ1(x) ? '<span class="badge-estrategica">★ Estratégica Q1</span>' : '') +
           '<span class="pasado-nota">Vuelve en la compra del ' + fechaLarga(siguienteCompraDeProducto(x)) + '</span></span>' +
           '<span class="check-precio" style="color:#14663a">−' + dinero(x.precioCents || 0) + '</span>' +
           '<button type="button" class="btn-deshacer" data-deshacer-pasado="' + x.id + '" aria-label="Deshacer: que ' + esc(x.nombre || "producto") + ' sí se cuente en esta quincena">Deshacer</button>' +
@@ -2697,12 +2735,22 @@ function renderCompras(){
       }).join("") + '</ul>' +
     '</section>' : "";
 
+  var cpEstrategica = compra.checkpointEstrategicaQ1;
+  var seccionCheckpoint = (cpEstrategica && Array.isArray(cpEstrategica.ids)) ?
+    '<section class="checkpoint-card" aria-label="Checkpoint compras estratégicas quincena 1">' +
+      '<p>' + (cpEstrategica.aplicado
+        ? '<strong>★ Estratégica Q1 aplicada:</strong> ' + cpEstrategica.ids.length + ' compras (' + dinero(cpEstrategica.totalCents || 0) + ') ya cubiertas con el sobrante de diciembre menos $200 de colchón. La quincena 1 baja de $766 a $144 en compras.'
+        : '<strong>Checkpoint:</strong> regresaste a como estaba antes de las compras estratégicas Q1. La quincena 1 vuelve a contar ' + dinero(cpEstrategica.totalCents || 0) + ' más en compras.') +
+      '</p><button type="button" class="btn-checkpoint" id="checkpoint-estrategica">' +
+      (cpEstrategica.aplicado ? '↩ Regresar al checkpoint' : '★ Volver a aplicar estratégicas Q1') +
+      '</button></section>' : "";
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Compras</h1>' +
     '<p class="siguiente-compra">Siguiente compra: ' + fechaLarga(fecha) + '</p>' +
     '<p style="margin:.25rem 0 0">Esto es lo que toca comprar esa vez, según el tiempo de cada cosa, con su precio. Los precios y los tiempos se cambian solo en <strong>Maestra</strong>, en la tarjeta <strong>Compras</strong>, y aquí se actualizan solos.</p>' +
     '<p class="compras-leyenda"><strong>Palomita ✓</strong> = ya se compró con dinero de la quincena, sigue contando. ' +
     '<strong style="color:#14663a">Lo pongo yo / ya había en casa</strong> = lo pone Alonso o ya lo tenían, no sale de la quincena y pasa a la próxima vez; la proyección y la gráfica se actualizan solas.</p>' +
+    seccionCheckpoint +
     ((total || pasados.length) ?
       '<section class="card compras-total-card" aria-label="Total de esta compra">' +
         '<p class="etq">Total de esta compra (sale de la quincena)</p>' +
@@ -2768,6 +2816,13 @@ function renderCompras(){
       render();
       window.scrollTo(0, y);
     });
+  });
+  var btnCheckpoint = document.getElementById("checkpoint-estrategica");
+  if (btnCheckpoint) btnCheckpoint.addEventListener("click", function(){
+    alternarCheckpointEstrategica();
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
   });
   var desmarcar = document.getElementById("desmarcar-todo");
   if (desmarcar) desmarcar.addEventListener("click", function(){
