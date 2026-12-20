@@ -6,7 +6,7 @@
 .wrap{max-width:1180px;margin:auto;padding:14px}.k{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b5603a}
 h1{font-family:Fraunces,serif;font-size:clamp(28px,5vw,44px);margin:2px 0;text-align:center}h1 em{color:#b5603a}h2{font-family:Fraunces,serif;margin:0 0 12px}
 .pill{display:inline-block;background:#b5603a;color:#fbf8f1;border-radius:999px;padding:6px 12px;font-weight:800}
-.grid{display:grid;gap:12px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:14px}.top h2,.top h3{text-align:center}.moneyGrid{display:grid;gap:0 14px}.distGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.distGrid input{width:82px}.distGrid .row{gap:6px}.faltaRow{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee3d2}.faltaRow input[type=text]{width:100%;min-width:0}.sobraLine{text-align:center;background:#fffdf8;border:1px solid #eee3d2;border-radius:12px;padding:10px;margin:10px 0}.meal{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:6px;align-items:center;margin:5px 0}.meal select{width:100%;min-width:0;margin:0}.meal input{width:82px}.dayTotal{text-align:right;font-weight:800;margin-top:7px}
+.grid{display:grid;gap:12px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:14px}.top h2,.top h3{text-align:center}.moneyGrid{display:grid;gap:0 14px}.distGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.distGrid input{width:82px}.distGrid .row{gap:6px}.faltaRow{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee3d2}.faltaRow input[type=text]{width:100%;min-width:0}.sobraLine{text-align:center;background:#fffdf8;border:1px solid #eee3d2;border-radius:12px;padding:10px;margin:10px 0}.meal{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:6px;align-items:center;margin:5px 0}.meal select{width:100%;min-width:0;margin:0}.meal input{width:82px}.customMeal{grid-column:2/4;width:100%!important}.dayTotal{text-align:right;font-weight:800;margin-top:7px}.dayHead{display:flex;justify-content:space-between;gap:8px;align-items:center}.badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#b5603a;background:#f4efe4;border-radius:999px;padding:3px 8px}.otros{margin-top:8px;padding-top:8px;border-top:1px dashed #d8c9b2}.otro{display:grid;grid-template-columns:minmax(0,1fr) 82px 34px;gap:6px;margin:5px 0}.otro input{width:100%;min-width:0}.otro button{padding:7px 0}.addOtro{background:#fffdf8;color:#b5603a;border:1px solid #d8c9b2;width:100%;margin-top:5px}.summary{text-align:center}.summary .row{justify-content:center;gap:12px}.summaryLine{font-size:18px;text-align:center;padding:8px 0}.closedLine{text-align:center;color:#6f6255;padding-top:6px}input:disabled,select:disabled,button:disabled{opacity:.72}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee3d2}.row:last-child{border:0}
 input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
 input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
@@ -23,35 +23,38 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <p style="text-align:center;margin:6px 0"><span class="pill" id="sync">Sincronizando…</span></p>
 
 <div class="grid">
-<section class="card wide top"><h2>Control de la quincena</h2>
-<div class="moneyGrid">
-<div class="row"><span>Tienen de los $3,000</span><input type="number" min="0" step="0.01" id="tienen" oninput="S.tienen=+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Se sumó</span><input type="number" min="0" step="0.01" id="sumaExtra" oninput="S.sumaExtra=+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Disponible real</span><b id="dispReal"></b></div>
-<div class="row"><span>Deuda que queda</span><input type="number" min="0" step="0.01" id="deuda" oninput="S.deuda=+this.value||0;calc()" onchange="save()"></div>
-</div>
-<div class="faltaRow"><input type="text" id="faltaConcepto1" aria-label="Concepto que falta comprar" oninput="S.faltaConcepto1=this.value" onchange="save()"><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaPollo" oninput="S.faltaPollo=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
-<div class="faltaRow"><input type="text" id="faltaConcepto2" aria-label="Otro concepto que falta comprar" oninput="S.faltaConcepto2=this.value" onchange="save()"><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaComida" oninput="S.faltaComida=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
+<section class="card wide top summary"><h2>Resumen real</h2>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
-<div class="sobraLine">Si gastan el menú de abajo (<b id="tMenu"></b>) y las compras marcadas (<b id="tCompras"></b>), <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b> de lo asignado (<b id="quedan"></b>).</div>
-<h3>Distribución</h3><div class="distGrid" id="dist"></div>
-<h3>Precio real de comida por día</h3>
-<p class="muted" style="text-align:center;margin:0">Solo control visual; no se suma ni se vincula.</p>
-<div class="realDays" id="realesArriba"></div>
-<p class="muted" id="estado" style="text-align:center"></p>
-<p style="text-align:center;margin:8px 0 0"><button onclick="reiniciar()">Reiniciar prueba</button></p>
+<div class="summaryLine">Menú <b id="rangoMenu"></b> <b id="tMenu"></b><span id="comprasResumen"></span> · <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b></div>
+<div class="closedLine" id="cierreLinea"></div>
+<p class="muted" id="estado" style="text-align:center;margin:6px 0 0"></p>
 </section>
 
-<section class="card wide"><h2>Menú 16–31</h2><div class="days" id="dias"></div></section>
+<section class="card wide"><h2 style="text-align:center">Menú 16–31</h2><p class="muted" style="text-align:center;margin-top:-6px">Recomendación: cambia la comida o el costo y el resumen se actualiza.</p><div class="days" id="dias"></div></section>
 <section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. Marca solo lo que se compre en esta quincena.</p><div id="compras"></div></section>
 </div></div>
 <script>
 const KEY='patito-fin-ano-2026';
 const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-ano/state.json';
-const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},updatedAt:0};
+const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
 const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
-S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
+function normalizar(){
+ S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.nombres=S.nombres||{};S.otros=S.otros||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;
+ if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';
+ if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);
+ if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
+ let cambiado=false;
+ if(!S.cierre19Aplicado&&(+S.faltaPollo||0)===135&&/comida china/i.test(S.faltaConcepto1||'')){
+  S.cierre19={concepto:S.faltaConcepto1,monto:135};
+  S.menu['19-desayuno']='';S.precios['19-desayuno']=0;delete S.nombres['19-desayuno'];
+  S.menu['19-comida']='X';S.nombres['19-comida']='Comida china';S.precios['19-comida']=135;
+  S.menu['19-cena']='';S.precios['19-cena']=0;delete S.nombres['19-cena'];
+  S.faltaPollo=null;S.faltaConcepto1='Falta comprar';S.cierre19Aplicado=true;cambiado=true;
+ }
+ return cambiado;
+}
+const migroLocal=normalizar();
 let platillos=[],productos=[],cal=[],pushTimer=null,pushing=false;
 const $=id=>document.getElementById(id), fmt=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const costo=p=>(p.ingredientes||[]).reduce((a,i)=>a+(i.precioCents||0),0)/100;
@@ -65,7 +68,7 @@ async function push(){
   const r=await fetch(SYNC_URL,{cache:'no-store'});const remote=await r.json();
   if(remote&&(remote.updatedAt||0)>S.updatedAt){adopt(remote)}
   else{
-   if(!S.updatedAt)S.updatedAt=Date.now();
+   S.updatedAt=Math.max(Date.now(),(remote&&remote.updatedAt||0)+1);
    const w=await fetch(SYNC_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
    if(!w.ok)throw new Error(w.status);
    persist();setSync('Guardado ✓ · sincronizado');
@@ -74,8 +77,9 @@ async function push(){
  pushing=false;
 }
 function adopt(remote){
- S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
- persist();dist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
+ S=Object.assign({},DEF,remote);const migro=normalizar();
+ persist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
+ if(migro){persist();queuePush()}
 }
 async function pull(){
  try{
@@ -89,36 +93,36 @@ async function pull(){
   else setSync('Guardado ✓ · sincronizado');
  }catch(e){setSync('Sin conexión · guardado en este equipo')}
 }
-function dist(){
- const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['pollito','Pollito'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
- $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
- for(const k of ['tienen','sumaExtra','deuda','faltaPollo','faltaComida','faltaConcepto1','faltaConcepto2']){const e=$(k);if(e&&document.activeElement!==e)e.value=(S[k]===null||S[k]===undefined)?'':S[k]}
- realesArriba();
-}
 function opciones(sel){
  let h='<option value="">Sobra / nada · $0</option><option value="E" '+(sel==='E'?'selected':'')+'>E · Elena manda comida · $0</option><option value="A" '+(sel==='A'?'selected':'')+'>A · comen fuera · $0</option>';
- h+=platillos.map(p=>`<option value="${p.numero}" ${String(sel)===String(p.numero)?'selected':''}>${p.numero}. ${p.nombre} · ${fmt(costo(p))}</option>`).join('');
+ h+='<option value="X" '+(sel==='X'?'selected':'')+'>Otra comida…</option>';h+=platillos.map(p=>`<option value="${p.numero}" ${String(sel)===String(p.numero)?'selected':''}>${p.numero}. ${p.nombre} · ${fmt(costo(p))}</option>`).join('');
  return h;
 }
 function precioComida(d,t){const k=d+'-'+t;if(S.precios[k]!==undefined&&S.precios[k]!==null&&S.precios[k]!=='')return +S.precios[k]||0;const p=platillos.find(x=>String(x.numero)===String(S.menu[k]));return p?costo(p):0}
-function esperadoDia(d){let total=0;for(const t of ['desayuno','comida','cena'])total+=precioComida(d,t);return total}
-function cambiarComida(d,t,v){S.menu[d+'-'+t]=v;delete S.precios[d+'-'+t];save();dias();calc()}
-function cambiarPrecio(d,t,v,guardar){const k=d+'-'+t;if(v===''||v===null)delete S.precios[k];else S.precios[k]=Math.max(0,+v||0);const total=$('totalDia-'+d);if(total)total.textContent=fmt(esperadoDia(d));if(guardar)save();else calc()}
-function tieneReal(d){return S.reales[d]!==undefined&&S.reales[d]!==null&&S.reales[d]!==''}
-function realesArriba(){
- const nombres=['dom','lun','mar','mié','jue','vie','sáb'];let h='';
- for(let d=16;d<=31;d++){const fecha=new Date(2026,11,d);h+=`<div class="realDay"><label>${nombres[fecha.getDay()]} ${d}</label><input type="number" min="0" step="0.01" placeholder="—" id="realTop-${d}" value="${tieneReal(d)?S.reales[d]:''}" onchange="guardarRealVisual(${d},this.value)"></div>`}
- $('realesArriba').innerHTML=h;
-}
-function guardarRealVisual(d,v){if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);save()}
+function otrosDia(d){return Array.isArray(S.otros[d])?S.otros[d]:[]}
+function totalDia(d){let total=0;for(const t of ['desayuno','comida','cena'])total+=precioComida(d,t);for(const o of otrosDia(d))total+=+o.monto||0;return total}
+function cerradoHasta(){const hoy=new Date();let hasta=19;if(hoy.getFullYear()===2026&&hoy.getMonth()===11)hasta=Math.max(19,Math.min(31,hoy.getDate()-1));else if(hoy>new Date(2026,11,31))hasta=31;return hasta}
+function estaCerrado(d){return d<=cerradoHasta()}
+function refrescarDia(d){const total=$('totalDia-'+d);if(total)total.textContent=fmt(totalDia(d));calc()}
+function cambiarComida(d,t,v){const k=d+'-'+t;S.menu[k]=v;delete S.precios[k];if(v!=='X')delete S.nombres[k];save();dias();calc()}
+function cambiarNombre(d,t,v){S.nombres[d+'-'+t]=v}
+function cambiarPrecio(d,t,v,guardar){const k=d+'-'+t;if(v===''||v===null)delete S.precios[k];else S.precios[k]=Math.max(0,+v||0);refrescarDia(d);if(guardar)save()}
+function agregarOtro(d){if(estaCerrado(d))return;if(!Array.isArray(S.otros[d]))S.otros[d]=[];S.otros[d].push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),concepto:'Otro gasto',monto:0});save();dias();calc()}
+function cambiarOtro(d,id,campo,v,guardar){const o=otrosDia(d).find(x=>String(x.id)===String(id));if(!o)return;o[campo]=campo==='monto'?Math.max(0,+v||0):v;refrescarDia(d);if(guardar)save()}
+function quitarOtro(d,id){S.otros[d]=otrosDia(d).filter(x=>String(x.id)!==String(id));save();dias();calc()}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
  for(let d=16;d<=31;d++){
-  const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{};
+  const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{}, cerrado=estaCerrado(d), dis=cerrado?' disabled':'';
   for(const t of ['desayuno','comida','cena']) if(cal.length&&S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
-  h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
-   ['desayuno','comida','cena'].map(t=>`<div class="meal"><label class="muted">${t}</label><select onchange="cambiarComida(${d},'${t}',this.value)">${opciones(S.menu[d+'-'+t])}</select><input type="number" min="0" step="0.01" aria-label="Precio ${t} ${d} dic" value="${precioComida(d,t)||''}" placeholder="$0" oninput="cambiarPrecio(${d},'${t}',this.value)" onchange="cambiarPrecio(${d},'${t}',this.value,true)"></div>`).join('')+
-   `<div class="dayTotal">Total día <span id="totalDia-${d}">${fmt(esperadoDia(d))}</span></div></div>`;
+  h+=`<div class="day"><div class="dayHead"><b>${nombres[fecha.getDay()]} ${d} dic</b><span class="badge">${cerrado?'Cerrado':'Recomendación'}</span></div>`+
+   ['desayuno','comida','cena'].map(t=>{
+    const k=d+'-'+t, sel=S.menu[k];
+    return `<div class="meal"><label class="muted">${t}</label><select${dis} onchange="cambiarComida(${d},'${t}',this.value)">${opciones(sel)}</select><input type="number" min="0" step="0.01" aria-label="Costo ${t} ${d} dic" value="${precioComida(d,t)||''}" placeholder="$0"${dis} oninput="cambiarPrecio(${d},'${t}',this.value)" onchange="cambiarPrecio(${d},'${t}',this.value,true)">${sel==='X'?`<input class="customMeal" type="text" aria-label="Nombre ${t} ${d} dic" placeholder="¿Qué fue?" value="${esc(S.nombres[k]||'')}"${dis} oninput="cambiarNombre(${d},'${t}',this.value)" onchange="save()">`:''}</div>`;
+   }).join('')+
+   `<div class="otros">${otrosDia(d).map(o=>`<div class="otro"><input type="text" aria-label="Otro gasto ${d} dic" value="${esc(o.concepto||'Otro gasto')}"${dis} oninput="cambiarOtro(${d},'${o.id}','concepto',this.value)" onchange="cambiarOtro(${d},'${o.id}','concepto',this.value,true)"><input type="number" min="0" step="0.01" aria-label="Monto otro gasto ${d} dic" value="${o.monto||''}" placeholder="$0"${dis} oninput="cambiarOtro(${d},'${o.id}','monto',this.value)" onchange="cambiarOtro(${d},'${o.id}','monto',this.value,true)">${cerrado?'':`<button type="button" aria-label="Quitar otro gasto" onclick="quitarOtro(${d},'${o.id}')">×</button>`}</div>`).join('')}${cerrado?'':`<button type="button" class="addOtro" onclick="agregarOtro(${d})">+ Otro gasto</button>`}</div>`+
+   `<div class="dayTotal">Total día <span id="totalDia-${d}">${fmt(totalDia(d))}</span></div></div>`;
  }
  $('dias').innerHTML=h;
 }
@@ -126,26 +130,30 @@ function compras(){
  $('compras').innerHTML=productos.map(p=>`<label class="compra"><input type="checkbox" ${S.compras[p.id]?'checked':''} onchange="S.compras[${p.id}]=this.checked;save()"><span>${p.nombre} <small class="muted">${p.presentacion||''} · ${p.frecuencia||''}</small></span><b>${fmt((p.precioCents||0)/100)}</b></label>`).join('')||'<p class="muted">Sin compras cargadas.</p>';
 }
 function calc(){
- const quedan=S.sueldo+S.extra-S.ahorro-S.pasaje-(S.pollito||0)-S.telmex-S.recarga;
- let menu=0;for(let d=16;d<=31;d++)menu+=esperadoDia(d);
+ const hasta=cerradoHasta(), desde=Math.min(31,hasta+1);
+ let cerrado=0;for(let d=19;d<=hasta;d++)cerrado+=totalDia(d);
+ let menu=0;for(let d=desde;d<=31;d++)menu+=totalDia(d);
  const comp=productos.filter(p=>S.compras[p.id]).reduce((a,p)=>a+(p.precioCents||0)/100,0);
- const sobra=quedan-menu-comp;
- $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tCompras').textContent=fmt(comp);
- $('sobraLbl').textContent=sobra>=0?'sobran':'faltan';$('sobra').textContent=fmt(Math.abs(sobra));
- $('sobra').className='big '+(sobra>=0?'pos':'neg');
- const disponibleReal=(+S.tienen||0)+(+S.sumaExtra||0);
- const quedaReal=disponibleReal-(+S.deuda||0)-(+S.faltaPollo||0)-(+S.faltaComida||0);
- $('dispReal').textContent=fmt(disponibleReal);
+ const quedaReal=(+S.tienen||0)+(+S.sumaExtra||0)-(+S.deuda||0)-cerrado;
+ const sobra=quedaReal-menu-comp;
  $('quedaRealLbl').textContent=quedaReal>=0?'Queda real':'Falta real';
  $('quedaReal').textContent=fmt(Math.abs(quedaReal));$('quedaReal').className='big '+(quedaReal>=0?'pos':'neg');
+ $('rangoMenu').textContent=desde<=31?desde+'–31':'—';
+ $('tMenu').textContent=fmt(menu);
+ $('comprasResumen').innerHTML=comp>0?' + compras <b>'+fmt(comp)+'</b>':'';
+ $('sobraLbl').textContent=sobra>=0?'sobran':'faltan';$('sobra').textContent=fmt(Math.abs(sobra));
+ $('sobra').className='big '+(sobra>=0?'pos':'neg');
+ const nombreCierre=(S.nombres&&S.nombres['19-comida'])||'Comida china';
+ $('cierreLinea').textContent='19 dic cerrado · '+nombreCierre+' '+fmt(precioComida(19,'comida'));
 }
-function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
-dist();calc();
+function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:Date.now()});persist();dias();compras();calc();queuePush()}}
+calc();
 fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
  platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
  $('estado').textContent='';
  dias();compras();persist();calc();pull();
 }).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc();pull()});
+if(migroLocal){persist();queuePush()}
 setInterval(pull,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 window.addEventListener('focus',pull);window.addEventListener('online',pull);
