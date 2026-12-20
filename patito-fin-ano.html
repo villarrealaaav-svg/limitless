@@ -3,54 +3,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4efe4;color:#2a2520;font-family:"Hanken Grotesk",system-ui,sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:18px}.k{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b5603a}
-h1{font-family:Fraunces,serif;font-size:clamp(30px,6vw,54px);margin:4px 0}h1 em{color:#b5603a}h2{font-family:Fraunces,serif;margin:0 0 12px}
+.wrap{max-width:1180px;margin:auto;padding:14px}.k{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b5603a}
+h1{font-family:Fraunces,serif;font-size:clamp(28px,5vw,44px);margin:2px 0;text-align:center}h1 em{color:#b5603a}h2{font-family:Fraunces,serif;margin:0 0 12px}
 .pill{display:inline-block;background:#b5603a;color:#fbf8f1;border-radius:999px;padding:6px 12px;font-weight:800}
-.grid{display:grid;gap:14px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:16px}
+.grid{display:grid;gap:12px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:14px}.top h2,.top h3{text-align:center}.moneyGrid{display:grid;gap:0 14px}.distGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.distGrid input{width:82px}.distGrid .row{gap:6px}.faltaRow{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee3d2}.faltaRow input[type=text]{width:100%;min-width:0}.sobraLine{text-align:center;background:#fffdf8;border:1px solid #eee3d2;border-radius:12px;padding:10px;margin:10px 0}.meal{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:6px;align-items:center;margin:5px 0}.meal select{width:100%;min-width:0;margin:0}.meal input{width:82px}.dayTotal{text-align:right;font-weight:800;margin-top:7px}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee3d2}.row:last-child{border:0}
 input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
 input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
 .days{display:grid;gap:10px}.day{border:1px solid #e3d8c6;border-radius:12px;padding:12px;background:#fffdf8}.day b{display:block;margin-bottom:8px}
-.day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}.realDays{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;text-align:left}.realDay{border:1px solid #eee3d2;border-radius:12px;padding:8px;background:#fffdf8}.realDay label{display:block;font-size:13px;margin-bottom:5px}.realDay input{width:100%}
+.day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}.realDays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.realDay{border:1px solid #eee3d2;border-radius:10px;padding:6px;background:#fffdf8}.realDay label{display:block;font-size:12px;margin-bottom:4px}.realDay input{width:100%;padding:7px 4px}
 button{background:#b5603a;color:#fbf8f1;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
-@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}.days{grid-template-columns:1fr 1fr}.realDays{grid-template-columns:repeat(4,1fr)}.wide{grid-column:1/-1}}
-@media(min-width:1100px){.days{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px){.moneyGrid{grid-template-columns:1fr 1fr}}@media(min-width:768px){.days{grid-template-columns:1fr 1fr}.realDays{grid-template-columns:repeat(8,1fr)}.wide{grid-column:1/-1}}
+@media(min-width:1100px){.days{grid-template-columns:repeat(3,1fr)}}
 </style></head><body><div class="wrap">
 <a href="casa.html">← Casa</a>
-<div class="k">16 al 31 de diciembre de 2026</div>
-<h1>Patito · <em>prueba fin de año</em></h1>
-<p><span class="pill">Prueba fin de año · se desecha</span></p>
-<p class="muted">Copia ligera de una sola quincena para probar la distribución. No toca la proyección real. Se sincroniza entre dispositivos.</p>
-<p><span class="pill" id="sync">Sincronizando…</span></p>
+<div class="k" style="text-align:center">16 al 31 de diciembre de 2026 · prueba</div>
+<h1>Patito · <em>fin de año</em></h1>
+<p style="text-align:center;margin:6px 0"><span class="pill" id="sync">Sincronizando…</span></p>
 
 <div class="grid">
-<section class="card wide" style="text-align:center"><h2>Actualizador real · hoy 19 dic al desayuno</h2>
-<p class="muted">Tienen $2,329 de los $3,000. Alonso les pagó $210: se suma a lo que tienen y se resta de su deuda, que queda en $26. Se modifica a mano y se sincroniza.</p>
+<section class="card wide top"><h2>Control de la quincena</h2>
+<div class="moneyGrid">
 <div class="row"><span>Tienen de los $3,000</span><input type="number" min="0" step="0.01" id="tienen" oninput="S.tienen=+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Alonso les pagó</span><input type="number" min="0" step="0.01" id="sumaExtra" oninput="S.sumaExtra=+this.value||0;calc()" onchange="save()"></div>
+<div class="row"><span>Se sumó</span><input type="number" min="0" step="0.01" id="sumaExtra" oninput="S.sumaExtra=+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span>Disponible real</span><b id="dispReal"></b></div>
 <div class="row"><span>Deuda que queda</span><input type="number" min="0" step="0.01" id="deuda" oninput="S.deuda=+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Falta comprar: pollo</span><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaPollo" oninput="S.faltaPollo=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
-<div class="row"><span>Falta comprar: comida</span><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaComida" oninput="S.faltaComida=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
+</div>
+<div class="faltaRow"><input type="text" id="faltaConcepto1" aria-label="Concepto que falta comprar" oninput="S.faltaConcepto1=this.value" onchange="save()"><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaPollo" oninput="S.faltaPollo=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
+<div class="faltaRow"><input type="text" id="faltaConcepto2" aria-label="Otro concepto que falta comprar" oninput="S.faltaConcepto2=this.value" onchange="save()"><input type="number" min="0" step="0.01" placeholder="Precio" id="faltaComida" oninput="S.faltaComida=this.value===''?null:+this.value||0;calc()" onchange="save()"></div>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
+<div class="sobraLine">Si gastan el menú de abajo (<b id="tMenu"></b>) y las compras marcadas (<b id="tCompras"></b>), <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b> de lo asignado (<b id="quedan"></b>).</div>
+<h3>Distribución</h3><div class="distGrid" id="dist"></div>
 <h3>Precio real de comida por día</h3>
-<p class="muted">Edítalo aquí o en el menú de abajo: es el mismo dato y se actualiza en los dos lados.</p>
+<p class="muted" style="text-align:center;margin:0">Solo control visual; no se suma ni se vincula.</p>
 <div class="realDays" id="realesArriba"></div>
+<p class="muted" id="estado" style="text-align:center"></p>
+<p style="text-align:center;margin:8px 0 0"><button onclick="reiniciar()">Reiniciar prueba</button></p>
 </section>
-
-<section class="card"><h2>Distribución</h2><div id="dist"></div>
-<div class="row"><span>Quedan para comida y compras</span><b class="big" id="quedan"></b></div></section>
-
-<section class="card"><h2>Resumen</h2>
-<div class="row"><span>Comida esperada del menú</span><b id="tMenu"></b></div>
-<div class="row"><span>Gasto real registrado</span><b id="tReal"></b></div>
-<div class="row"><span>Diferencia real contra esperado</span><b id="tDif"></b></div>
-<div class="row"><span>Comida ajustada de la prueba</span><b id="tAjustada"></b></div>
-<div class="row"><span>Compras marcadas</span><b id="tCompras"></b></div>
-<div class="row"><span id="sobraLbl">Sobra</span><b class="big" id="sobra"></b></div>
-<p class="muted" id="estado">Cargando platillos y compras de la proyección real…</p>
-<button onclick="reiniciar()">Reiniciar prueba</button></section>
 
 <section class="card wide"><h2>Menú 16–31</h2><div class="days" id="dias"></div></section>
 <section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. Marca solo lo que se compre en esta quincena.</p><div id="compras"></div></section>
@@ -58,10 +48,10 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <script>
 const KEY='patito-fin-ano-2026';
 const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-ano/state.json';
-const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,menu:{},compras:{},reales:{},updatedAt:0};
+const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},updatedAt:0};
 const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
-S.menu=S.menu||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
+S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
 let platillos=[],productos=[],cal=[],pushTimer=null,pushing=false;
 const $=id=>document.getElementById(id), fmt=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const costo=p=>(p.ingredientes||[]).reduce((a,i)=>a+(i.precioCents||0),0)/100;
@@ -84,7 +74,7 @@ async function push(){
  pushing=false;
 }
 function adopt(remote){
- S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
+ S=Object.assign({},DEF,remote);S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.pollito=S.pollito||0;if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
  persist();dist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
 }
 async function pull(){
@@ -102,40 +92,33 @@ async function pull(){
 function dist(){
  const f=[['sueldo','Sueldo quincenal'],['ahorro','Ahorro'],['pasaje','Pasaje'],['pollito','Pollito'],['telmex','Telmex'],['recarga','Recarga'],['extra','Ingreso extra']];
  $('dist').innerHTML=f.map(([k,l])=>`<div class="row"><span>${l}</span><input type="number" min="0" step="1" value="${S[k]}" onchange="S['${k}']=+this.value||0;save()"></div>`).join('');
- for(const k of ['tienen','sumaExtra','deuda','faltaPollo','faltaComida']){const e=$(k);if(e&&document.activeElement!==e)e.value=(S[k]===null||S[k]===undefined)?'':S[k]}
+ for(const k of ['tienen','sumaExtra','deuda','faltaPollo','faltaComida','faltaConcepto1','faltaConcepto2']){const e=$(k);if(e&&document.activeElement!==e)e.value=(S[k]===null||S[k]===undefined)?'':S[k]}
  realesArriba();
 }
 function opciones(sel){
- let h='<option value="">Sobra / nada · $0</option><option value="E" '+(sel==='E'?'selected':'')+'>E · Elena manda comida · $0</option><option value="A" '+(sel==='A'?'selected':'')+'>A · Alonso invita · $0</option>';
+ let h='<option value="">Sobra / nada · $0</option><option value="E" '+(sel==='E'?'selected':'')+'>E · Elena manda comida · $0</option><option value="A" '+(sel==='A'?'selected':'')+'>A · comen fuera · $0</option>';
  h+=platillos.map(p=>`<option value="${p.numero}" ${String(sel)===String(p.numero)?'selected':''}>${p.numero}. ${p.nombre} · ${fmt(costo(p))}</option>`).join('');
  return h;
 }
-function esperadoDia(d){let total=0;for(const t of ['desayuno','comida','cena']){const p=platillos.find(x=>String(x.numero)===String(S.menu[d+'-'+t]));if(p)total+=costo(p)}return total}
+function precioComida(d,t){const k=d+'-'+t;if(S.precios[k]!==undefined&&S.precios[k]!==null&&S.precios[k]!=='')return +S.precios[k]||0;const p=platillos.find(x=>String(x.numero)===String(S.menu[k]));return p?costo(p):0}
+function esperadoDia(d){let total=0;for(const t of ['desayuno','comida','cena'])total+=precioComida(d,t);return total}
+function cambiarComida(d,t,v){S.menu[d+'-'+t]=v;delete S.precios[d+'-'+t];save();dias();calc()}
+function cambiarPrecio(d,t,v,guardar){const k=d+'-'+t;if(v===''||v===null)delete S.precios[k];else S.precios[k]=Math.max(0,+v||0);const total=$('totalDia-'+d);if(total)total.textContent=fmt(esperadoDia(d));if(guardar)save();else calc()}
 function tieneReal(d){return S.reales[d]!==undefined&&S.reales[d]!==null&&S.reales[d]!==''}
 function realesArriba(){
  const nombres=['dom','lun','mar','mié','jue','vie','sáb'];let h='';
- for(let d=16;d<=31;d++){const fecha=new Date(2026,11,d);h+=`<div class="realDay"><label>${nombres[fecha.getDay()]} ${d} dic</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" id="realTop-${d}" value="${tieneReal(d)?S.reales[d]:''}" oninput="actualizarReal(${d},this.value,'arriba')" onchange="actualizarReal(${d},this.value,'arriba',true)"></div>`}
+ for(let d=16;d<=31;d++){const fecha=new Date(2026,11,d);h+=`<div class="realDay"><label>${nombres[fecha.getDay()]} ${d}</label><input type="number" min="0" step="0.01" placeholder="—" id="realTop-${d}" value="${tieneReal(d)?S.reales[d]:''}" onchange="guardarRealVisual(${d},this.value)"></div>`}
  $('realesArriba').innerHTML=h;
 }
-function actualizarReal(d,v,origen,guardar){
- if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);
- const otro=$(origen==='arriba'?'realDia-'+d:'realTop-'+d);if(otro)otro.value=tieneReal(d)?S.reales[d]:'';
- const rv=$('realVal-'+d),rd=$('realDif-'+d),e=esperadoDia(d);
- if(rv)rv.textContent=tieneReal(d)?fmt(+S.reales[d]||0):'—';
- if(rd){rd.textContent=tieneReal(d)?fmt((+S.reales[d]||0)-e):'—';rd.className=tieneReal(d)?(((+S.reales[d]||0)-e)<=0?'pos':'neg'):''}
- if(guardar)save();else calc();
-}
+function guardarRealVisual(d,v){if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);save()}
 function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
  for(let d=16;d<=31;d++){
   const fecha=new Date(2026,11,d), base=cal[(d-16)%14]||{};
   for(const t of ['desayuno','comida','cena']) if(cal.length&&S.menu[d+'-'+t]===undefined) S.menu[d+'-'+t]=(base[t]&&base[t][0])||'';
   h+=`<div class="day"><b>${nombres[fecha.getDay()]} ${d} dic</b>`+
-   ['desayuno','comida','cena'].map(t=>`<label class="muted">${t}</label><select onchange="S.menu['${d}-${t}']=this.value;save();dias();calc()">${opciones(S.menu[d+'-'+t])}</select>`).join('')+
-   `<div class="real"><label class="muted">Precio real gastado este día</label><input type="number" min="0" step="0.01" placeholder="Sin registrar" id="realDia-${d}" value="${tieneReal(d)?S.reales[d]:''}" oninput="actualizarReal(${d},this.value,'dia')" onchange="actualizarReal(${d},this.value,'dia',true)">
-   <div class="row"><span>Esperado</span><b>${fmt(esperadoDia(d))}</b></div>
-   <div class="row"><span>Real</span><b id="realVal-${d}">${tieneReal(d)?fmt(+S.reales[d]||0):'—'}</b></div>
-   <div class="row"><span>Diferencia</span><b id="realDif-${d}" class="${tieneReal(d)?((+S.reales[d]||0)-esperadoDia(d)<=0?'pos':'neg'):''}">${tieneReal(d)?fmt((+S.reales[d]||0)-esperadoDia(d)):'—'}</b></div></div></div>`;
+   ['desayuno','comida','cena'].map(t=>`<div class="meal"><label class="muted">${t}</label><select onchange="cambiarComida(${d},'${t}',this.value)">${opciones(S.menu[d+'-'+t])}</select><input type="number" min="0" step="0.01" aria-label="Precio ${t} ${d} dic" value="${precioComida(d,t)||''}" placeholder="$0" oninput="cambiarPrecio(${d},'${t}',this.value)" onchange="cambiarPrecio(${d},'${t}',this.value,true)"></div>`).join('')+
+   `<div class="dayTotal">Total día <span id="totalDia-${d}">${fmt(esperadoDia(d))}</span></div></div>`;
  }
  $('dias').innerHTML=h;
 }
@@ -144,14 +127,11 @@ function compras(){
 }
 function calc(){
  const quedan=S.sueldo+S.extra-S.ahorro-S.pasaje-(S.pollito||0)-S.telmex-S.recarga;
- let menu=0,real=0,esperadoReal=0,ajustada=0;
- for(let d=16;d<=31;d++){const e=esperadoDia(d);menu+=e;if(tieneReal(d)){real+=(+S.reales[d]||0);esperadoReal+=e;ajustada+=(+S.reales[d]||0)}else ajustada+=e}
+ let menu=0;for(let d=16;d<=31;d++)menu+=esperadoDia(d);
  const comp=productos.filter(p=>S.compras[p.id]).reduce((a,p)=>a+(p.precioCents||0)/100,0);
- const sobra=quedan-ajustada-comp;
- $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tReal').textContent=fmt(real);
- $('tDif').textContent=fmt(real-esperadoReal);$('tDif').className=(real-esperadoReal)<=0?'pos':'neg';
- $('tAjustada').textContent=fmt(ajustada);$('tCompras').textContent=fmt(comp);
- $('sobraLbl').textContent=sobra>=0?'Sobra':'Falta';$('sobra').textContent=fmt(Math.abs(sobra));
+ const sobra=quedan-menu-comp;
+ $('quedan').textContent=fmt(quedan);$('tMenu').textContent=fmt(menu);$('tCompras').textContent=fmt(comp);
+ $('sobraLbl').textContent=sobra>=0?'sobran':'faltan';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
  const disponibleReal=(+S.tienen||0)+(+S.sumaExtra||0);
  const quedaReal=disponibleReal-(+S.deuda||0)-(+S.faltaPollo||0)-(+S.faltaComida||0);
@@ -159,11 +139,11 @@ function calc(){
  $('quedaRealLbl').textContent=quedaReal>=0?'Queda real':'Falta real';
  $('quedaReal').textContent=fmt(Math.abs(quedaReal));$('quedaReal').className='big '+(quedaReal>=0?'pos':'neg');
 }
-function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,menu:{},compras:{},reales:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
+function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},updatedAt:Date.now()});persist();dist();dias();compras();calc();queuePush()}}
 dist();calc();
 fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
  platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
- $('estado').textContent='Platillos y compras leídos de la proyección real, sin modificarla.';
+ $('estado').textContent='';
  dias();compras();persist();calc();pull();
 }).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc();pull()});
 setInterval(pull,5000);
