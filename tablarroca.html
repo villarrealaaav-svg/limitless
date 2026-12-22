@@ -866,8 +866,9 @@ window.addEventListener('load', () => { run(); });
     try{localStorage.setItem(KEY,j)}catch(e){}
     clearTimeout(timer); timer=setTimeout(()=>{ fetch(URL_RTDB,{method:'PUT',headers:{'Content-Type':'application/json'},body:j}).then(r=>{status.textContent=r.ok?'● Sincronizado':'● Guardado en este equipo'}).catch(()=>{status.textContent='● Guardado en este equipo'}); },900); }
   document.addEventListener('input',save); document.addEventListener('click',()=>setTimeout(save,50));
-  try{const local=JSON.parse(localStorage.getItem(KEY)||'null'); if(local)apply(local);}catch(e){}
-  fetch(URL_RTDB).then(r=>r.json()).then(s=>{ if(s && s.ts){apply(s); status.textContent='● Sincronizado';} }).catch(()=>{});
+  let localTs=0;
+  try{const local=JSON.parse(localStorage.getItem(KEY)||'null'); if(local){localTs=local.ts||0; apply(local);}}catch(e){}
+  fetch(URL_RTDB).then(r=>r.json()).then(s=>{ if(s && s.ts){ if(s.ts>localTs){apply(s); try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}} status.textContent='● Sincronizado'; } }).catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 })();
 </script>
