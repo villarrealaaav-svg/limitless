@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Control · Limitless AV</title>
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe4;--card:#fbf8f1;--card-hover:#f7f2e8;
+  --ink:#2a2520;--ink-soft:#5a5247;--ink-muted:#8a7d70;
+  --line:#ddd3bf;--line-soft:#ede7d9;
+  --clay:#b5603a;--clay-pale:rgba(181,96,58,.10);--clay-dark:#8f4a2a;
+  --ok:#3a7a3e;--warn:#b98a2f;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-ui:'Hanken Grotesk',system-ui,sans-serif;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:14px;--radius-pill:999px;
+  --shadow-sm:0 2px 8px -2px rgba(42,37,32,.08);
+  --shadow-md:0 6px 20px -6px rgba(42,37,32,.14);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --t-fast:.15s;--t-med:.25s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--font-ui);
+  line-height:1.5;min-height:100dvh;
+  background-image:radial-gradient(circle at 20% -10%,#faf6ec 0%,transparent 50%);
+  background-attachment:fixed;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 1.25rem}
+@media(min-width:768px){.wrap{max-width:880px}}
+@media(min-width:1100px){.wrap{max-width:1180px}}
+
+/* ── Encabezado centrado ── */
+header{padding:2rem 0 1.4rem;text-align:center}
+.back-link{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-size:.78rem;font-weight:600;color:var(--ink-muted);
+  text-decoration:none;letter-spacing:.04em;margin-bottom:1.1rem;
+  transition:color var(--t-fast);
+}
+.back-link:hover{color:var(--clay)}
+.back-link svg{width:14px;height:14px}
+.kicker{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--clay);font-weight:700}
+h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2rem,7vw,2.8rem);line-height:1;letter-spacing:-.02em;margin-top:.5rem}
+h1 em{font-style:italic;color:var(--clay)}
+.header-sub{font-size:.85rem;color:var(--ink-soft);margin-top:.6rem}
+#reloj{font-size:.8rem;color:var(--ink-muted);font-variant-numeric:tabular-nums;margin-top:.35rem;letter-spacing:.04em}
+
+/* ── Tablero ── */
+.board{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:2rem}
+@media(min-width:768px){.board{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.board{grid-template-columns:1fr 1fr 1fr}}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:1.15rem 1.25rem;box-shadow:var(--shadow-sm);
+}
+.panel h2{
+  font-size:.65rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-muted);display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem;
+}
+.panel h2::after{content:'';flex:1;height:1px;background:var(--line-soft)}
+.big{font-family:var(--font-display);font-weight:600;font-size:1.9rem;line-height:1.05;letter-spacing:-.01em;text-align:center}
+.big-sub{text-align:center;font-size:.8rem;color:var(--ink-soft);margin-top:.3rem}
+.rows{margin-top:.85rem}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.42rem 0;border-top:1px solid var(--line-soft);font-size:.86rem}
+.row:first-child{border-top:none}
+.row .k{color:var(--ink-soft)}
+.row .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.45rem;vertical-align:1px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.clay{background:var(--clay)}
+.panel-link{
+  display:inline-flex;align-items:center;gap:.35rem;margin-top:.9rem;
+  font-size:.8rem;font-weight:700;color:var(--clay);text-decoration:none;
+}
+.panel-link:hover{color:var(--clay-dark)}
+.panel-link svg{width:13px;height:13px}
+.proj{padding:.6rem 0;border-top:1px solid var(--line-soft)}
+.proj:first-of-type{border-top:none;padding-top:.1rem}
+.proj-name{font-weight:700;font-size:.92rem}
+.proj-next{font-size:.82rem;color:var(--ink-soft);margin-top:.15rem}
+.proj-next b{color:var(--ink)}
+.quick{display:flex;flex-direction:column;gap:.6rem}
+.quick a{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  background:var(--card-hover);border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  padding:.75rem 1rem;text-decoration:none;color:inherit;font-weight:600;font-size:.9rem;
+  transition:border-color var(--t-fast),transform var(--t-med) var(--ease-out);
+}
+.quick a:hover{border-color:var(--clay);transform:translateY(-1px)}
+.quick a span{font-size:.75rem;color:var(--ink-muted);font-weight:500}
+.quick a svg{width:14px;height:14px;color:var(--line);flex-shrink:0}
+footer{text-align:center;font-family:var(--font-display);font-style:italic;color:var(--ink-muted);font-size:.85rem;padding:.5rem 0 2.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back-link" href="personal.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      Personal
+    </a>
+    <div class="kicker">Solo Alejandro · Panel privado</div>
+    <h1>Mi <em>Control</em></h1>
+    <p class="header-sub">Tu vida en 30 segundos: dinero, metas, proyectos, familia y trabajo.</p>
+    <div id="reloj"></div>
+  </header>
+
+  <div class="board" id="board"></div>
+
+  <footer>El sistema trabaja para ti.</footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   DATOS EDITABLES — actualiza aquí las cifras y textos.
+   No hace falta tocar el resto de la página.
+   ════════════════════════════════════════════════════════════════ */
+const DATA = {
+  dinero: {
+    apartados: 5000,
+    apartadosDetalle: "$4,000 en efectivo + $1,000 en Klar",
+    cumpleanosSarai: 750,           // dentro de los apartados
+    enMano: 355,
+    pagosDeHoy: [
+      { concepto: "Deuda Gansito", monto: 26 },
+      { concepto: "Telmex casa calle 3", monto: 239 },
+      { concepto: "Mantel", monto: 80 }
+    ],
+    proximoPago: { concepto: "Telmex casa calle 3", vence: "24 dic 2026", monto: 239, nota: "tu parte" }
+  },
+  metas2027: {
+    fondoSemanal: 450,              // por fondo: colchón y diciembre
+    salirDeAplazo: "27 feb 2027",
+    metaDeVida: "Viaje a Japón"
+  },
+  proyectos: [
+    { nombre: "Melamina Tab", estado: "En curso", color: "ok",
+      siguiente: "Probar el plugin en SketchUp con una cocina real",
+      enlace: "negocios.html", enlaceTexto: "Abrir Negocios" },
+    { nombre: "Plugin SketchUp v1.1", estado: "Listo, sin probar en vivo", color: "warn",
+      siguiente: "Instalar el .rbz en tu lap y probarlo dentro de SketchUp",
+      enlace: "", enlaceTexto: "" },
+    { nombre: "Láser Falcon 10W", estado: "Meta de enero", color: "clay",
+      siguiente: "Vigilancia de precio activa: avisar si baja de $5,000",
+      enlace: "", enlaceTexto: "" },
+    { nombre: "Protocolos de seguridad familiar", estado: "Arranca 26 dic", color: "clay",
+      siguiente: "Inventario primero: casas, vehículos, radios, documentos y rutas",
+      enlace: "", enlaceTexto: "" }
+  ],
+  enlaces: {
+    proyeccion2027: "",  // ← pegar aquí el link de compartir de Proyección 2027 cuando se tenga
+    gamaSur: "https://villarrealaaav-svg.github.io/gama-sur/",
+    controlOficina: "https://villarrealaaav-svg.github.io/gama-sur/control-oficina.html"
+  },
+  gsNotas: {
+    app: "mi-control",
+    proposito: "Panel privado de Alejandro: dinero, metas 2027, proyectos, familia hoy y trabajo en una pantalla.",
+    datos: "Las cifras viven en el objeto DATA al inicio del script de esta página; se actualizan editando ese bloque.",
+    privacidad: "Solo Alejandro. Su tarjeta vive en Personal (personal.html), nunca en Casa.",
+    actualizado: "2026-12-22"
+  }
+};
+
+/* ── Render (no editar salvo que cambie la estructura) ── */
+const $ = n => document.createTextNode(n);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.appendChild($(txt)); return e; };
+const fmt = n => "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 0 });
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+const board = document.getElementById("board");
+
+function panel(titulo) {
+  const s = el("section", "panel");
+  s.appendChild(el("h2", null, titulo));
+  board.appendChild(s);
+  return s;
+}
+function row(parent, k, v) {
+  const r = el("div", "row");
+  r.appendChild(el("span", "k", k));
+  r.appendChild(el("span", "v", v));
+  parent.appendChild(r);
+  return r;
+}
+function link(parent, href, texto) {
+  if (!href) return;
+  const a = el("a", "panel-link", texto);
+  a.href = href;
+  a.insertAdjacentHTML("beforeend", arrow);
+  parent.appendChild(a);
+}
+
+/* 1 · DINERO */
+(function () {
+  const d = DATA.dinero, s = panel("Dinero");
+  s.appendChild(el("div", "big", fmt(d.apartados)));
+  s.appendChild(el("div", "big-sub", "apartados · " + d.apartadosDetalle));
+  const rows = el("div", "rows");
+  row(rows, "Cumpleaños de Saraí (dentro)", fmt(d.cumpleanosSarai));
+  const pagosTxt = d.pagosDeHoy.map(p => p.concepto + " " + fmt(p.monto)).join(" · ");
+  row(rows, "En mano tras pagos de hoy", fmt(d.enMano));
+  row(rows, "Pagos de hoy", pagosTxt);
+  row(rows, "Próximo pago · " + d.proximoPago.concepto, d.proximoPago.vence + " · " + fmt(d.proximoPago.monto) + " (" + d.proximoPago.nota + ")");
+  s.appendChild(rows);
+  link(s, DATA.enlaces.proyeccion2027, "Ver Proyección 2027");
+})();
+
+/* 2 · METAS 2027 */
+(function () {
+  const m = DATA.metas2027, s = panel("Metas 2027");
+  s.appendChild(el("div", "big", fmt(m.fondoSemanal) + "/sem"));
+  s.appendChild(el("div", "big-sub", "por fondo, cada semana"));
+  const rows = el("div", "rows");
+  row(rows, "Fondo colchón", fmt(m.fondoSemanal) + " / semana");
+  row(rows, "Fondo diciembre", fmt(m.fondoSemanal) + " / semana");
+  row(rows, "Salir de Aplazo", m.salirDeAplazo);
+  row(rows, "Meta de vida", m.metaDeVida);
+  s.appendChild(rows);
+  link(s, DATA.enlaces.proyeccion2027, "Ver Proyección 2027");
+})();
+
+/* 3 · PROYECTOS */
+(function () {
+  const s = panel("Proyectos · siguiente paso");
+  DATA.proyectos.forEach(p => {
+    const d = el("div", "proj");
+    const name = el("div", "proj-name");
+    const dot = el("span", "dot " + p.color);
+    name.appendChild(dot);
+    name.appendChild($ (p.nombre + " — " + p.estado));
+    d.appendChild(name);
+    const next = el("div", "proj-next");
+    next.appendChild(el("b", null, "Siguiente paso: "));
+    next.appendChild($(p.siguiente));
+    d.appendChild(next);
+    if (p.enlace) link(d, p.enlace, p.enlaceTexto);
+    s.appendChild(d);
+  });
+})();
+
+/* 4 · FAMILIA HOY */
+(function () {
+  const s = panel("Familia hoy · accesos de Alejandro");
+  const q = el("div", "quick");
+  [["Organizador de Gansito", "gansito.html", "rutina y pendientes de Nadia"],
+   ["Proyección de Patito", "patito.html", "quincena de Saraí"],
+   ["Despacho Control", "patito-categoria.html", "expedientes de Sarai"]
+  ].forEach(([t, href, sub]) => {
+    const a = el("a");
+    a.href = href;
+    const left = el("div");
+    left.appendChild($(t));
+    left.appendChild(document.createElement("br"));
+    left.appendChild(el("span", null, sub));
+    a.appendChild(left);
+    a.insertAdjacentHTML("beforeend", arrow);
+    q.appendChild(a);
+  });
+  s.appendChild(q);
+})();
+
+/* 5 · TRABAJO */
+(function () {
+  const s = panel("Trabajo · Gama Sur");
+  s.appendChild(el("div", "big", "9:00 – 17:00"));
+  s.appendChild(el("div", "big-sub", "lunes a viernes · comida 13:00 – 14:00"));
+  const rows = el("div", "rows");
+  row(rows, "Sábado", "9:00 – 13:00");
+  row(rows, "Jefe", "Francisco Cab · Gama Sur");
+  row(rows, "Sede", "Hotel Mia City Guayabal");
+  s.appendChild(rows);
+  link(s, DATA.enlaces.controlOficina, "Abrir Control Oficina");
+  link(s, DATA.enlaces.gamaSur, "Abrir Gama Sur");
+})();
+
+/* Reloj con segundos */
+(function () {
+  const r = document.getElementById("reloj");
+  function tick() {
+    const f = new Date();
+    r.textContent = f.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }) +
+      " · " + f.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+</script>
+</body>
+</html>
