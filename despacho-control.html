@@ -459,7 +459,11 @@ async function init(){
   let local=null;try{local=JSON.parse(lsGet('dc_state')||'null')}catch(e){}
   try{
     const o=await fetchRemote();
-    if(o&&o.version===STATE_VERSION)applyState(o);
+    const localTs=(local&&local.version===STATE_VERSION)?(local.updatedAt||0):0;
+    const remoteTs=(o&&o.version===STATE_VERSION)?(o.updatedAt||0):0;
+    if(o&&o.version===STATE_VERSION&&remoteTs>localTs)applyState(o);
+    else if(local&&local.version===STATE_VERSION&&localTs>0){applyState(local);schedulePush()}
+    else if(o&&o.version===STATE_VERSION)applyState(o);
     else{S={...buildSeed(),bit:[]};loaded={casos:true,comps:true,concil:true,arch:true,tar:true,sis:true,bit:true};await pushState()}
   }catch(e){
     netErr=true;

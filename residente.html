@@ -184,6 +184,7 @@ const LINK_COL = {clienteId:"clientes", obraId:"obras", presupuestoId:"presupues
 let fullDoc = {}, state = {}, activeTab = "resumen", searchText = "";
 let weekMonday = mondayOf(todayISO());
 let unsub = null, saving = false, loaded = false, ejemploLocal = false;
+let localTs = 0;
 
 const list = k => Array.isArray(state[k]) ? state[k] : [];
 const byId = (k,id) => list(k).find(x => isObj(x) && x.id === id);
@@ -291,7 +292,10 @@ function startListening(){
     if(saving) return;
     ejemploLocal = false;
     if(snap.exists()){
-      fullDoc = snap.data() || {};
+      const _d = snap.data() || {};
+      if((_d._ts||0) && localTs && _d._ts <= localTs) return;
+      if(_d._ts) localTs = _d._ts;
+      fullDoc = _d;
       state = isObj(fullDoc.state) ? fullDoc.state : {};
     } else { fullDoc = {}; state = {}; }
     loaded = true;
@@ -313,7 +317,8 @@ async function save(silent){
   if(ejemploLocal){ render(); return true; }
   saving = true; if(!silent) setSync("wait", "Guardando…");
   try{
-    const payload = {...fullDoc, state};
+    localTs = Date.now();
+    const payload = {...fullDoc, state, _ts: localTs};
     await setDoc(docRef, payload);
     fullDoc = payload;
     setSync("ok", "Guardado ✓");

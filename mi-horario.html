@@ -259,8 +259,11 @@ const getDone=d=>{try{return new Set(JSON.parse(localStorage.getItem(dk(d))||'[]
 const saveDone=(d,s)=>{
   const key=dk(d),arr=[...s];
   try{localStorage.setItem(key,JSON.stringify(arr))}catch{}
-  if(fireDb)fireDb.ref('s/'+key).set(arr).catch(()=>{});
+  const ts=Date.now();
+  try{localStorage.setItem(key+'_ts',String(ts))}catch{}
+  if(fireDb){fireDb.ref('s/'+key+'_ts').set(ts).catch(()=>{});fireDb.ref('s/'+key).set(arr).catch(()=>{});}
 };
+const localTsOf=key=>{try{return parseInt(localStorage.getItem(key+'_ts')||'0',10)||0}catch{return 0}};
 const hasRec=d=>localStorage.getItem(dk(d))!==null;
 const toggleBlock=(date,i)=>{const s=getDone(date);s.has(i)?s.delete(i):s.add(i);saveDone(date,s)};
 
@@ -271,10 +274,14 @@ function watchDate(date){
   if(_watchKey===key)return;
   if(_watchRef){_watchRef.off();_watchRef=null;}
   _watchKey=key;
+  let remoteTs=0;
+  fireDb.ref('s/'+key+'_ts').on('value',tsSnap=>{remoteTs=parseInt(tsSnap.val()||'0',10)||0;});
   _watchRef=fireDb.ref('s/'+key);
   _watchRef.on('value',snap=>{
     const arr=snap.val();
     if(!Array.isArray(arr))return;
+    if(remoteTs&&localTsOf(key)&&remoteTs<=localTsOf(key))return;
+    if(remoteTs>localTsOf(key)){try{localStorage.setItem(key+'_ts',String(remoteTs))}catch{}}
     const cur=JSON.stringify([...getDone(date)].sort((a,b)=>a-b));
     const inc=JSON.stringify([...arr].sort((a,b)=>a-b));
     if(cur===inc)return;
@@ -677,9 +684,13 @@ if(fireDb){
   [0,-1,-2,-3,-4,-5,-6].forEach(off=>{
     const d=new Date();d.setDate(d.getDate()+off);d.setHours(0,0,0,0);
     const key=dk(d);
-    fireDb.ref('s/'+key).once('value').then(snap=>{
+    fireDb.ref('s/'+key).once('value').then(async snap=>{
       const arr=snap.val();
       if(!Array.isArray(arr))return;
+      let remoteTs=0;
+      try{const tsSnap=await fireDb.ref('s/'+key+'_ts').once('value');remoteTs=parseInt(tsSnap.val()||'0',10)||0;}catch{}
+      if(remoteTs&&localTsOf(key)&&remoteTs<=localTsOf(key))return;
+      if(remoteTs>localTsOf(key)){try{localStorage.setItem(key+'_ts',String(remoteTs))}catch{}}
       try{localStorage.setItem(key,JSON.stringify(arr))}catch{}
     }).catch(()=>{});
   });
