@@ -20,7 +20,7 @@
   --font-ui:'Hanken Grotesk',system-ui,sans-serif;
   --radius-sm:8px;--radius-md:12px;--radius-lg:14px;--radius-pill:999px;
   --shadow-sm:0 2px 8px -2px rgba(42,37,32,.08);
-  --shadow-md:0 6px 20px -6px rgba(42,37,32,.14);
+  --shadow-md:0 10px 28px -10px rgba(42,37,32,.20);
   --ease-out:cubic-bezier(.22,1,.36,1);
   --t-fast:.15s;--t-med:.25s;
 }
@@ -32,69 +32,154 @@ body{
   background-attachment:fixed;
 }
 .wrap{max-width:640px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.wrap{max-width:880px}}
-@media(min-width:1100px){.wrap{max-width:1180px}}
+@media(min-width:768px){.wrap{max-width:920px}}
+@media(min-width:1100px){.wrap{max-width:1240px}}
+@media(min-width:1600px){.wrap{max-width:1400px}}
 
-/* ── Encabezado centrado ── */
-header{padding:2rem 0 1.4rem;text-align:center}
+/* ── Encabezado de tablero ── */
+header{padding:2.2rem 0 1.6rem;text-align:center}
 .back-link{
   display:inline-flex;align-items:center;gap:.4rem;
   font-size:.78rem;font-weight:600;color:var(--ink-muted);
-  text-decoration:none;letter-spacing:.04em;margin-bottom:1.1rem;
+  text-decoration:none;letter-spacing:.04em;margin-bottom:1.2rem;
   transition:color var(--t-fast);
 }
 .back-link:hover{color:var(--clay)}
 .back-link svg{width:14px;height:14px}
-.kicker{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--clay);font-weight:700}
-h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2rem,7vw,2.8rem);line-height:1;letter-spacing:-.02em;margin-top:.5rem}
+.kicker{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--clay);font-weight:700}
+#saludo{font-size:.95rem;color:var(--ink-soft);margin-top:1rem;font-weight:500}
+h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2.6rem,8vw,4rem);line-height:1;letter-spacing:-.02em;margin-top:.35rem}
+@media(min-width:1600px){h1{font-size:4.6rem}}
 h1 em{font-style:italic;color:var(--clay)}
-.header-sub{font-size:.85rem;color:var(--ink-soft);margin-top:.6rem}
-#reloj{font-size:.8rem;color:var(--ink-muted);font-variant-numeric:tabular-nums;margin-top:.35rem;letter-spacing:.04em}
+.header-sub{font-size:.9rem;color:var(--ink-soft);margin-top:.65rem}
+.clock-pill{
+  display:inline-flex;align-items:center;gap:.55rem;margin-top:1.1rem;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-pill);
+  padding:.45rem 1.1rem;font-size:.82rem;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;letter-spacing:.03em;box-shadow:var(--shadow-sm);
+}
+.clock-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.clock-pill b{color:var(--ink);font-weight:700}
+
+/* ── Franja de KPIs ── */
+.kpis{display:grid;grid-template-columns:1fr;gap:.9rem;margin-bottom:1.1rem}
+@media(min-width:768px){.kpis{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding:1.15rem 1.3rem 1.05rem;text-align:center;
+}
+.kpi.primary{border-top:3px solid var(--clay);box-shadow:var(--shadow-md)}
+.kpi-label{font-size:.64rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-muted)}
+.kpi-value{
+  font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;line-height:1.05;
+  font-size:clamp(2rem,5.5vw,2.7rem);margin-top:.45rem;font-variant-numeric:tabular-nums;
+}
+@media(min-width:1600px){.kpi-value{font-size:3.1rem}}
+.kpi-sub{font-size:.79rem;color:var(--ink-soft);margin-top:.4rem}
+.kpi-sub b{color:var(--ink);font-weight:600}
 
 /* ── Tablero ── */
-.board{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:2rem}
+.board{display:grid;grid-template-columns:1fr;gap:1.1rem;margin-bottom:2rem}
 @media(min-width:768px){.board{grid-template-columns:1fr 1fr}}
-@media(min-width:1100px){.board{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:1100px){
+  .board{grid-template-columns:repeat(12,1fr)}
+  .span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-12{grid-column:span 12}
+}
 .panel{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
-  padding:1.15rem 1.25rem;box-shadow:var(--shadow-sm);
+  padding:1.35rem 1.45rem;box-shadow:var(--shadow-sm);
 }
 .panel h2{
-  font-size:.65rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ink-muted);display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem;
+  font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-muted);display:flex;align-items:center;gap:.7rem;margin-bottom:1rem;
 }
 .panel h2::after{content:'';flex:1;height:1px;background:var(--line-soft)}
-.big{font-family:var(--font-display);font-weight:600;font-size:1.9rem;line-height:1.05;letter-spacing:-.01em;text-align:center}
-.big-sub{text-align:center;font-size:.8rem;color:var(--ink-soft);margin-top:.3rem}
-.rows{margin-top:.85rem}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.42rem 0;border-top:1px solid var(--line-soft);font-size:.86rem}
+.big{font-family:var(--font-display);font-weight:600;font-size:2.2rem;line-height:1.05;letter-spacing:-.01em;text-align:center;font-variant-numeric:tabular-nums}
+.big-sub{text-align:center;font-size:.82rem;color:var(--ink-soft);margin-top:.35rem}
+.rows{margin-top:1rem}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line-soft);font-size:.88rem}
 .row:first-child{border-top:none}
 .row .k{color:var(--ink-soft)}
-.row .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.45rem;vertical-align:1px}
+.row .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.row.destacada{
+  background:var(--clay-pale);border-top:none;border-radius:var(--radius-sm);
+  padding:.6rem .75rem;margin-top:.35rem;
+}
+.row.destacada .k{color:var(--ink);font-weight:600}
+.row.destacada .v{color:var(--clay-dark)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.45rem;vertical-align:1px;flex-shrink:0}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.clay{background:var(--clay)}
 .panel-link{
-  display:inline-flex;align-items:center;gap:.35rem;margin-top:.9rem;
-  font-size:.8rem;font-weight:700;color:var(--clay);text-decoration:none;
+  display:inline-flex;align-items:center;gap:.35rem;margin-top:1rem;
+  font-size:.82rem;font-weight:700;color:var(--clay);text-decoration:none;
 }
 .panel-link:hover{color:var(--clay-dark)}
 .panel-link svg{width:13px;height:13px}
-.proj{padding:.6rem 0;border-top:1px solid var(--line-soft)}
-.proj:first-of-type{border-top:none;padding-top:.1rem}
-.proj-name{font-weight:700;font-size:.92rem}
-.proj-next{font-size:.82rem;color:var(--ink-soft);margin-top:.15rem}
+.cta{
+  display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;
+  background:var(--clay);color:#fbf8f1;border-radius:var(--radius-pill);
+  padding:.6rem 1.2rem;font-size:.85rem;font-weight:700;text-decoration:none;
+  transition:background var(--t-fast);
+}
+.cta:hover{background:var(--clay-dark)}
+.cta svg{width:13px;height:13px}
+.links-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.4rem}
+.links-line .panel-link{margin-top:1rem}
+
+/* ── Barras de avance (Metas) ── */
+.meter{margin-top:1rem}
+.meter:first-of-type{margin-top:.4rem}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.87rem}
+.meter-head .m-name{font-weight:600}
+.meter-head .m-meta{color:var(--ink-muted);font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{height:9px;background:var(--line-soft);border-radius:var(--radius-pill);margin-top:.45rem;overflow:hidden}
+.fill{height:100%;background:var(--clay);border-radius:var(--radius-pill);width:0;transition:width .8s var(--ease-out)}
+.meter-cap{font-size:.77rem;color:var(--ink-soft);margin-top:.4rem;font-variant-numeric:tabular-nums}
+.chip{
+  display:inline-flex;align-items:center;gap:.35rem;background:var(--clay-pale);color:var(--clay-dark);
+  border-radius:var(--radius-pill);padding:.18rem .65rem;font-size:.74rem;font-weight:700;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+
+/* ── Proyectos: tarjetas ejecutivas ── */
+.proj{
+  background:var(--card-hover);border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  padding:.95rem 1.1rem;margin-top:.8rem;
+}
+.proj:first-of-type{margin-top:.2rem}
+.proj-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.proj-name{font-family:var(--font-display);font-weight:600;font-size:1.08rem;letter-spacing:-.01em}
+.proj-estado{
+  display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;
+}
+.proj-next{font-size:.85rem;color:var(--ink-soft);margin-top:.45rem}
 .proj-next b{color:var(--ink)}
-.quick{display:flex;flex-direction:column;gap:.6rem}
+.proj .panel-link{margin-top:.6rem}
+
+/* ── Familia hoy ── */
+.quick{display:flex;flex-direction:column;gap:.65rem}
 .quick a{
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
   background:var(--card-hover);border:1px solid var(--line-soft);border-radius:var(--radius-md);
-  padding:.75rem 1rem;text-decoration:none;color:inherit;font-weight:600;font-size:.9rem;
+  padding:.85rem 1.05rem;text-decoration:none;color:inherit;font-weight:600;font-size:.93rem;
   transition:border-color var(--t-fast),transform var(--t-med) var(--ease-out);
 }
 .quick a:hover{border-color:var(--clay);transform:translateY(-1px)}
-.quick a span{font-size:.75rem;color:var(--ink-muted);font-weight:500}
+.quick a span{font-size:.76rem;color:var(--ink-muted);font-weight:500}
 .quick a svg{width:14px;height:14px;color:var(--line);flex-shrink:0}
-footer{text-align:center;font-family:var(--font-display);font-style:italic;color:var(--ink-muted);font-size:.85rem;padding:.5rem 0 2.5rem}
+
+/* ── Trabajo: bloques de horario ── */
+.stats{display:grid;grid-template-columns:1fr;gap:.7rem;margin-top:.2rem}
+@media(min-width:560px){.stats{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card-hover);border:1px solid var(--line-soft);border-radius:var(--radius-md);padding:.8rem 1rem;text-align:center}
+.stat .s-label{font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted)}
+.stat .s-value{font-family:var(--font-display);font-weight:600;font-size:1.12rem;margin-top:.3rem;font-variant-numeric:tabular-nums}
+.stat .s-sub{font-size:.76rem;color:var(--ink-soft);margin-top:.15rem}
+
+footer{text-align:center;font-family:var(--font-display);font-style:italic;color:var(--ink-muted);font-size:.88rem;padding:.5rem 0 2.5rem}
 </style>
 </head>
 <body>
@@ -104,12 +189,14 @@ footer{text-align:center;font-family:var(--font-display);font-style:italic;color
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       Personal
     </a>
-    <div class="kicker">Solo Alejandro · Panel privado</div>
+    <div class="kicker">Panel ejecutivo · Solo Alejandro</div>
+    <p id="saludo"></p>
     <h1>Mi <em>Control</em></h1>
     <p class="header-sub">Tu vida en 30 segundos: dinero, metas, proyectos, familia y trabajo.</p>
-    <div id="reloj"></div>
+    <div class="clock-pill"><span class="pulse"></span><span id="reloj"></span></div>
   </header>
 
+  <div class="kpis" id="kpis"></div>
   <div class="board" id="board"></div>
 
   <footer>El sistema trabaja para ti.</footer>
@@ -172,67 +259,121 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const fmt = n => "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 0 });
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 const board = document.getElementById("board");
+const kpis = document.getElementById("kpis");
 
-function panel(titulo) {
-  const s = el("section", "panel");
+function panel(titulo, span) {
+  const s = el("section", "panel" + (span ? " span-" + span : ""));
   s.appendChild(el("h2", null, titulo));
   board.appendChild(s);
   return s;
 }
-function row(parent, k, v) {
-  const r = el("div", "row");
+function row(parent, k, v, destacada) {
+  const r = el("div", "row" + (destacada ? " destacada" : ""));
   r.appendChild(el("span", "k", k));
   r.appendChild(el("span", "v", v));
   parent.appendChild(r);
   return r;
 }
-function link(parent, href, texto) {
+function link(parent, href, texto, clase) {
   if (!href) return;
-  const a = el("a", "panel-link", texto);
+  const a = el("a", clase || "panel-link", texto);
   a.href = href;
   a.insertAdjacentHTML("beforeend", arrow);
   parent.appendChild(a);
 }
+function kpi(label, value, subHTML, primary) {
+  const k = el("div", "kpi" + (primary ? " primary" : ""));
+  k.appendChild(el("div", "kpi-label", label));
+  k.appendChild(el("div", "kpi-value", value));
+  const sub = el("div", "kpi-sub");
+  sub.innerHTML = subHTML;
+  k.appendChild(sub);
+  kpis.appendChild(k);
+}
+
+/* ── KPIs principales ── */
+(function () {
+  const d = DATA.dinero, m = DATA.metas2027;
+  kpi("Apartados", fmt(d.apartados), d.apartadosDetalle.replace(" + ", " · "), true);
+  kpi("En mano", fmt(d.enMano), "tras los pagos de hoy");
+  kpi("Próximo pago", fmt(d.proximoPago.monto),
+      "<b>" + d.proximoPago.concepto + "</b> · vence " + d.proximoPago.vence + " (" + d.proximoPago.nota + ")");
+  kpi("Fondos 2027", fmt(m.fondoSemanal * 2) + "/sem",
+      "colchón " + fmt(m.fondoSemanal) + " + diciembre " + fmt(m.fondoSemanal));
+})();
 
 /* 1 · DINERO */
 (function () {
-  const d = DATA.dinero, s = panel("Dinero");
+  const d = DATA.dinero, s = panel("Dinero", 7);
   s.appendChild(el("div", "big", fmt(d.apartados)));
   s.appendChild(el("div", "big-sub", "apartados · " + d.apartadosDetalle));
   const rows = el("div", "rows");
-  row(rows, "Cumpleaños de Saraí (dentro)", fmt(d.cumpleanosSarai));
-  const pagosTxt = d.pagosDeHoy.map(p => p.concepto + " " + fmt(p.monto)).join(" · ");
+  row(rows, "Cumpleaños de Saraí (dentro de apartados)", fmt(d.cumpleanosSarai));
+  d.pagosDeHoy.forEach(p => row(rows, "Pago de hoy · " + p.concepto, fmt(p.monto)));
   row(rows, "En mano tras pagos de hoy", fmt(d.enMano));
-  row(rows, "Pagos de hoy", pagosTxt);
-  row(rows, "Próximo pago · " + d.proximoPago.concepto, d.proximoPago.vence + " · " + fmt(d.proximoPago.monto) + " (" + d.proximoPago.nota + ")");
+  row(rows, "Próximo pago · " + d.proximoPago.concepto,
+      d.proximoPago.vence + " · " + fmt(d.proximoPago.monto) + " (" + d.proximoPago.nota + ")", true);
   s.appendChild(rows);
   link(s, DATA.enlaces.proyeccion2027, "Ver Proyección 2027");
 })();
 
 /* 2 · METAS 2027 */
 (function () {
-  const m = DATA.metas2027, s = panel("Metas 2027");
-  s.appendChild(el("div", "big", fmt(m.fondoSemanal) + "/sem"));
-  s.appendChild(el("div", "big-sub", "por fondo, cada semana"));
+  const m = DATA.metas2027, s = panel("Metas 2027", 5);
+  s.appendChild(el("div", "big", fmt(m.fondoSemanal * 2) + "/sem"));
+  s.appendChild(el("div", "big-sub", "fondos combinados · colchón + diciembre"));
+
+  const metaAnual = 23250;
+  const ritmo = Math.min(100, Math.round(m.fondoSemanal * 52 / metaAnual * 100));
+  ["Fondo colchón", "Fondo diciembre"].forEach(nombre => {
+    const mt = el("div", "meter");
+    const head = el("div", "meter-head");
+    head.appendChild(el("span", "m-name", nombre));
+    head.appendChild(el("span", "m-meta", "meta " + fmt(metaAnual) + " / año"));
+    mt.appendChild(head);
+    const track = el("div", "track");
+    const fill = el("div", "fill");
+    fill.dataset.w = ritmo;
+    track.appendChild(fill);
+    mt.appendChild(track);
+    mt.appendChild(el("div", "meter-cap",
+      "Ritmo: " + fmt(m.fondoSemanal) + "/sem × 52 = " + fmt(m.fondoSemanal * 52) + " · cubre el " + ritmo + "% de la meta anual"));
+    s.appendChild(mt);
+  });
+
   const rows = el("div", "rows");
-  row(rows, "Fondo colchón", fmt(m.fondoSemanal) + " / semana");
-  row(rows, "Fondo diciembre", fmt(m.fondoSemanal) + " / semana");
-  row(rows, "Salir de Aplazo", m.salirDeAplazo);
-  row(rows, "Meta de vida", m.metaDeVida);
+  const rA = row(rows, "Salir de Aplazo", m.salirDeAplazo);
+  const meses = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 };
+  const partes = m.salirDeAplazo.split(" ");
+  const fecha = new Date(parseInt(partes[2], 10), meses[partes[1]], parseInt(partes[0], 10));
+  const dias = Math.ceil((fecha - new Date()) / 86400000);
+  if (dias > 0) {
+    const chip = el("span", "chip", "faltan " + dias + " días");
+    rA.querySelector(".v").appendChild(document.createTextNode("  "));
+    rA.querySelector(".v").appendChild(chip);
+  }
+  const rV = row(rows, "Meta de vida", m.metaDeVida);
+  rV.querySelector(".k").prepend(el("span", "dot clay"));
   s.appendChild(rows);
   link(s, DATA.enlaces.proyeccion2027, "Ver Proyección 2027");
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    s.querySelectorAll(".fill").forEach(f => { f.style.width = f.dataset.w + "%"; });
+  }));
 })();
 
 /* 3 · PROYECTOS */
 (function () {
-  const s = panel("Proyectos · siguiente paso");
+  const s = panel("Proyectos · siguiente paso", 7);
   DATA.proyectos.forEach(p => {
     const d = el("div", "proj");
-    const name = el("div", "proj-name");
-    const dot = el("span", "dot " + p.color);
-    name.appendChild(dot);
-    name.appendChild($ (p.nombre + " — " + p.estado));
-    d.appendChild(name);
+    const top = el("div", "proj-top");
+    top.appendChild(el("div", "proj-name", p.nombre));
+    const est = el("span", "proj-estado");
+    est.appendChild(el("span", "dot " + p.color));
+    est.appendChild($(p.estado));
+    top.appendChild(est);
+    d.appendChild(top);
     const next = el("div", "proj-next");
     next.appendChild(el("b", null, "Siguiente paso: "));
     next.appendChild($(p.siguiente));
@@ -244,7 +385,7 @@ function link(parent, href, texto) {
 
 /* 4 · FAMILIA HOY */
 (function () {
-  const s = panel("Familia hoy · accesos de Alejandro");
+  const s = panel("Familia hoy · accesos de Alejandro", 5);
   const q = el("div", "quick");
   [["Organizador de Gansito", "gansito.html", "rutina y pendientes de Nadia"],
    ["Proyección de Patito", "patito.html", "quincena de Saraí"],
@@ -265,25 +406,38 @@ function link(parent, href, texto) {
 
 /* 5 · TRABAJO */
 (function () {
-  const s = panel("Trabajo · Gama Sur");
-  s.appendChild(el("div", "big", "9:00 – 17:00"));
-  s.appendChild(el("div", "big-sub", "lunes a viernes · comida 13:00 – 14:00"));
-  const rows = el("div", "rows");
-  row(rows, "Sábado", "9:00 – 13:00");
-  row(rows, "Jefe", "Francisco Cab · Gama Sur");
-  row(rows, "Sede", "Hotel Mia City Guayabal");
-  s.appendChild(rows);
-  link(s, DATA.enlaces.controlOficina, "Abrir Control Oficina");
-  link(s, DATA.enlaces.gamaSur, "Abrir Gama Sur");
+  const s = panel("Trabajo · Gama Sur", 12);
+  const stats = el("div", "stats");
+  [["Lunes a viernes", "9:00 – 17:00", "comida 13:00 – 14:00"],
+   ["Sábado", "9:00 – 13:00", "sin comida"],
+   ["Jefe", "Francisco Cab", "dueño de Gama Sur"],
+   ["Sede", "Hotel Mia City", "Guayabal · ~30 min a Calle 3"]
+  ].forEach(([label, value, sub]) => {
+    const st = el("div", "stat");
+    st.appendChild(el("div", "s-label", label));
+    st.appendChild(el("div", "s-value", value));
+    st.appendChild(el("div", "s-sub", sub));
+    stats.appendChild(st);
+  });
+  s.appendChild(stats);
+  const linea = el("div", "links-line");
+  link(linea, DATA.enlaces.controlOficina, "Abrir Control Oficina", "cta");
+  link(linea, DATA.enlaces.gamaSur, "Abrir Gama Sur");
+  s.appendChild(linea);
 })();
 
-/* Reloj con segundos */
+/* Saludo según la hora + reloj con segundos */
 (function () {
   const r = document.getElementById("reloj");
+  const sal = document.getElementById("saludo");
   function tick() {
     const f = new Date();
-    r.textContent = f.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }) +
-      " · " + f.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const h = f.getHours();
+    sal.textContent = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", Alejandro";
+    r.innerHTML = "";
+    const fechaTxt = f.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    r.appendChild($(fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1) + " · "));
+    r.appendChild(el("b", null, f.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
   }
   tick(); setInterval(tick, 1000);
 })();
