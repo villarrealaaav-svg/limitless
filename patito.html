@@ -475,9 +475,10 @@ if (!config.historial || typeof config.historial !== "object") config.historial 
    Firebase patito/sobrante-fin-ano, dentro del árbol de ESTA proyección
    (no en el nodo de la prueba): la prueba lo actualiza en vivo y aquí se
    mantiene el último valor aunque la prueba se elimine el 31 dic o el
-   1 ene. La última lectura también queda guardada en este equipo. Un
-   ajuste manual de lo que entra en la quincena 1 sigue mandando sobre
-   este valor enlazado. */
+   1 ene. La última lectura también queda guardada en este equipo. El
+   ajuste manual de $211 que traía la quincena 1 se quitó de los datos
+   por orden de Alejandro (22 dic 2026): manda directo este valor
+   enlazado. */
 var sobranteFinAnoCents = (function(){
   try { var v = localStorage.getItem("patito-sobrante-fin-ano-v1"); if (v !== null && v !== ""){ var n = Number(v); if (isFinite(n)) return Math.round(n); } } catch (e) {}
   return null;
