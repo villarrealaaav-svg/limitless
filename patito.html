@@ -470,6 +470,18 @@ if (!config.ingresos || typeof config.ingresos !== "object") config.ingresos = {
    { "3": { estado: "pollito"|"esperar", montoCents?, hastaISO? } } */
 if (!config.alertas || typeof config.alertas !== "object") config.alertas = {};
 if (!config.historial || typeof config.historial !== "object") config.historial = {};
+/* Sobrante final de la prueba de fin de año (16–31 dic 2026), enlazado a
+   la quincena 1 de 2027 como «Sobrante de la quincena pasada». Vive en
+   Firebase patito/sobrante-fin-ano, dentro del árbol de ESTA proyección
+   (no en el nodo de la prueba): la prueba lo actualiza en vivo y aquí se
+   mantiene el último valor aunque la prueba se elimine el 31 dic o el
+   1 ene. La última lectura también queda guardada en este equipo. Un
+   ajuste manual de lo que entra en la quincena 1 sigue mandando sobre
+   este valor enlazado. */
+var sobranteFinAnoCents = (function(){
+  try { var v = localStorage.getItem("patito-sobrante-fin-ano-v1"); if (v !== null && v !== ""){ var n = Number(v); if (isFinite(n)) return Math.round(n); } } catch (e) {}
+  return null;
+})();
 var tabActual = "proyeccion";
 var abierta = null; // número de quincena abierta
 var editandoId = null;
@@ -821,7 +833,8 @@ function ajusteSobrante(numero){
 }
 function calcularCadenaSobrantes(){
   var hoja = calcularHoja();
-  var entraAutoCents = 0;
+  /* Quincena 1 de 2027: entra el sobrante enlazado de la prueba fin de año. */
+  var entraAutoCents = sobranteFinAnoCents !== null ? Math.max(0, sobranteFinAnoCents) : 0;
   var cadena = [];
   for (var numero = 1; numero <= 24; numero++){
     /* Cada quincena con su propio menú: las bloqueadas usan su foto,
@@ -978,7 +991,7 @@ function renderHoja(q, hoja){
   var cad = calcularCadenaSobrantes()[q.numero - 1];
   var ingresos = ingresosExtraDe(q.numero);
   var detalleEntra = q.numero === 1
-    ? "con lo que arrancan esta quincena"
+    ? (sobranteFinAnoCents !== null && cad.entraManualCents === null ? "de la prueba fin de año" : "con lo que arrancan esta quincena")
     : "lo que sobró la quincena pasada y se guardó para esta";
   if (cad.entraManualCents !== null) detalleEntra += " · ajustado a mano";
   var lisSobrante =
@@ -2860,6 +2873,23 @@ render();
    dispositivo viejo no pisa datos más nuevos de otro.
    ============================================================ */
 var PATITO_DB_URL = "https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json";
+var PATITO_SOBRANTE_URL = "https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/sobrante-fin-ano.json";
+function patitoCargarSobranteFinAno(){
+  fetch(PATITO_SOBRANTE_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || typeof d.sobraCents !== "number" || !isFinite(d.sobraCents)) return;
+      var nuevo = Math.round(d.sobraCents);
+      if (nuevo === sobranteFinAnoCents) return;
+      sobranteFinAnoCents = nuevo;
+      try { localStorage.setItem("patito-sobrante-fin-ano-v1", String(nuevo)); } catch (e) {}
+      var activo = document.activeElement;
+      var editando = activo && /INPUT|TEXTAREA|SELECT/.test(activo.tagName || "");
+      if (editando) patitoRenderPendiente = true;
+      else { var y = window.scrollY; render(); window.scrollTo(0, y); }
+    })
+    .catch(function(){});
+}
 var PATITO_META_KEY = "patito-sync-meta-v1";
 var patitoMeta = (function(){
   try {
@@ -2993,6 +3023,8 @@ function patitoSync(esPush){
   document.body.appendChild(pill);
   patitoGuardarLocal();
   patitoSync(false);
+  patitoCargarSobranteFinAno();
+  setInterval(function(){ if (!document.hidden) patitoCargarSobranteFinAno(); }, 15000);
   setInterval(patitoDetectarCambios, 700);
   setInterval(function(){ if (!document.hidden) patitoSync(false); }, 5000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) patitoSync(false); });
