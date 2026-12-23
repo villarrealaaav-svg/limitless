@@ -14,6 +14,7 @@ input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:
 .day select{width:100%;margin:3px 0}.real{margin-top:10px;padding-top:10px;border-top:1px dashed #d8c9b2}.real input{width:100%;margin:3px 0}.real .row{padding:3px 0;border:0}.compra{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee3d2}.compra span{flex:1}.realDays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.realDay{border:1px solid #eee3d2;border-radius:10px;padding:6px;background:#fffdf8}.realDay label{display:block;font-size:12px;margin-bottom:4px}.realDay input{width:100%;padding:7px 4px}
 button{background:#b5603a;color:#fbf8f1;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
+.ddRow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid #eee3d2;font-size:15px}.ddRow .q{font-weight:800}.ddHoy{background:#eef6ee;border:1px solid #2e7d4f;border-radius:10px}.ddHoy .dot{color:#2e7d4f}
 @media(min-width:640px){.moneyGrid{grid-template-columns:1fr 1fr}}@media(min-width:768px){.days{grid-template-columns:1fr 1fr}.realDays{grid-template-columns:repeat(8,1fr)}.wide{grid-column:1/-1}}
 @media(min-width:1100px){.days{grid-template-columns:repeat(3,1fr)}}
 </style></head><body><div class="wrap">
@@ -24,6 +25,7 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 
 <div class="grid">
 <section class="card wide top summary"><h2>Resumen real</h2>
+<div class="row"><span>Deuda Alonso</span><b class="neg" id="deudaAlonso"></b></div>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
 <div class="summaryLine">Menú <b id="rangoMenu"></b> <b id="tMenu"></b><span id="comprasResumen"></span> · <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b></div>
 <div class="closedLine" id="cierreLinea"></div>
@@ -31,6 +33,7 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 <p class="muted" id="estado" style="text-align:center;margin:6px 0 0"></p>
 </section>
 
+<section class="card wide"><h2 style="text-align:center">Día a día · cuánto debería haber</h2><p class="muted" style="text-align:center;margin-top:-6px" id="ddHoy"></p><div id="diaDia"></div></section>
 <section class="card wide"><h2 style="text-align:center">Menú 16–31</h2><p class="muted" style="text-align:center;margin-top:-6px">Recomendación: cambia la comida o el costo y el resumen se actualiza.</p><div class="days" id="dias"></div></section>
 <section class="card wide"><h2>Compras</h2><p class="muted">Tal como están en la proyección real. <b>★ Estratégica Q1</b>: ya marcadas con el sobrante menos $200 de colchón, para aligerar la primera quincena de enero. Desmarca lo que no se compre.</p><div id="compras"></div></section>
 </div></div>
@@ -154,6 +157,18 @@ function calc(){
  $('comprasResumen').innerHTML=comp>0?' + compras <b>'+fmt(comp)+'</b>':'';
  $('sobraLbl').textContent=sobra>=0?'sobran':'faltan';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
+ $('deudaAlonso').textContent='−'+fmt(Math.abs(+S.deuda||0));
+ const base=(+S.tienen||0)+(+S.sumaExtra||0)-(+S.deuda||0);
+ const hoyF=new Date(), hoyN=(hoyF.getFullYear()===2026&&hoyF.getMonth()===11)?hoyF.getDate():null;
+ const nomD=['dom','lun','mar','mié','jue','vie','sáb'];
+ let saldoDD=base, ddHtml='';
+ for(let d=19;d<=31;d++){
+  const g=totalDia(d); saldoDD-=g;
+  const f=new Date(2026,11,d), esHoy=(d===hoyN), cer=estaCerrado(d);
+  ddHtml+='<div class="ddRow'+(esHoy?' ddHoy':'')+'"><span>'+(esHoy?'<span class="dot">●</span> ':'')+nomD[f.getDay()]+' '+d+' dic'+(esHoy?' · <b>hoy</b>':cer?' · cerrado':' · plan')+'</span><span>−'+fmt(g)+'</span><b class="q '+(saldoDD>=0?'pos':'neg')+'">'+fmt(Math.abs(saldoDD))+'</b></div>';
+ }
+ $('diaDia').innerHTML=ddHtml;
+ $('ddHoy').textContent=hoyN?('Base '+fmt(base)+' (tienen + extra − deuda) · hoy '+hoyN+' dic deberían tener '+fmt(quedaReal)+' antes del gasto de hoy'):'';
  const nombreCierre=(S.nombres&&S.nombres['19-comida'])||'Comida china';
  $('cierreLinea').textContent='19 dic cerrado · '+nombreCierre+' '+fmt(precioComida(19,'comida'));
  $('estrategiaLinea').textContent=comp>0?'Compras marcadas '+fmt(comp)+' · colchón tras compras '+fmt(sobra)+' (meta $200)':'';
