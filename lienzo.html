@@ -41,24 +41,6 @@ label.chk input{width:22px;height:22px;accent-color:var(--clay)}
 <button id="undo">↩ Deshacer</button>
 <button id="redo">↪ Rehacer</button>
 </div>
-<div class="tools" role="group" aria-label="Símbolos de carpintería">
-<button data-sym="bajo">🗄️ Bajo</button>
-<button data-sym="alto">🗃️ Alto</button>
-<button data-sym="torre">▥ Torre</button>
-<button data-sym="cajon">▤ Cajón</button>
-<button data-sym="puerta">🚪 Puerta</button>
-<button data-sym="entrepano">▬ Entrepaño</button>
-<button data-sym="cubierta">▭ Cubierta</button>
-<button data-sym="zocalo">▂ Zócalo</button>
-<button data-sym="tarja">🚰 Tarja</button>
-<button data-sym="contacto">🔌 Contacto</button>
-</div>
-<div class="tools" role="group" aria-label="Cotas rápidas de altura">
-<button data-preset="Zócalo 0.10 m">📏 Zócalo 0.10 m</button>
-<button data-preset="Fondo bajo 0.56 m">📏 Fondo bajo 0.56 m</button>
-<button data-preset="Fondo alto 0.35 m">📏 Fondo alto 0.35 m</button>
-<button data-preset="Altos a 1.50 m">📏 Altos a 1.50 m</button>
-</div>
 <div class="tools" role="group" aria-label="Color y grosor">
 <button class="dot on" data-color="#1c1916" style="background:#1c1916" aria-label="Negro"></button>
 <button class="dot" data-color="#2563eb" style="background:#2563eb" aria-label="Azul"></button>
@@ -87,7 +69,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--clay)}
 <canvas id="cv"></canvas>
 <div id="printSheet"></div>
 <div class="hintbar">Dibuja con el dedo. Pellizca con dos dedos para acercar o alejar; con ✋ Mover arrastras el papel. El dibujo se guarda solo en este aparato. Las cotas van en metros (ej. 0.90 m).</div>
-<script type="application/json" id="gs-notas">{"version": "2026-12-23", "ultimo_cambio": "Lienzo Limitless versión carpintería: símbolos de mueble (bajo, alto, torre, cajón, puerta, entrepaño, cubierta, zócalo, tarja, contacto), cota en metros con botón de escala, cotas rápidas de altura (zócalo siempre 0.10 m), exporta SVG/PNG/DXF/PDF en metros, autoguardado local", "ordenes": ["solo lo pedido", "datos sagrados, sin ejemplos"], "arquitectura": "Limitless Systems, pagina general, guardado local", "pendientes": [], "riesgos": ["sin login en repo publico"]}</script>
+<script type="application/json" id="gs-notas">{"version": "2026-12-24", "ultimo_cambio": "Lienzo Limitless simplificado a boceto por orden de Alejandro: fuera la paleta de símbolos de mueble y las cotas rápidas de altura pre-estampadas; quedan trazo, recta, rectángulo, texto, cota medida en metros con escala calibrable, deshacer/rehacer, colores, grosores, zoom/pan, foto de fondo y exportar SVG/PNG/DXF/PDF. Los dibujos guardados que ya traen símbolos estampados se siguen dibujando y exportando igual (el render de símbolos se conserva; solo ya no se pueden estampar nuevos)", "ordenes": ["solo lo pedido", "datos sagrados, sin ejemplos"], "arquitectura": "Limitless Systems, pagina general, guardado local", "pendientes": [], "riesgos": ["sin login en repo publico"]}</script>
 <script>
 'use strict';
 const KEY='limitless_lienzo_v1';
@@ -95,8 +77,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let shapes=[],bg=null,showBg=true;
 let cam={x:-40,y:-40,s:1};
 let tool='draw',color='#1c1916',grosor=2;
-let escala=100,curSym=null,pendingPreset=null;
-const SYM_DEF={bajo:{w:90,h:72},alto:{w:90,h:70},torre:{w:60,h:210},cajon:{w:60,h:20},puerta:{w:45,h:70},entrepano:{w:90,h:24},cubierta:{w:120,h:16},zocalo:{w:90,h:10},tarja:{w:60,h:45},contacto:{w:22,h:36}};
+let escala=100;
 let undoStack=[],redoStack=[];
 let dpr=1,cur=null,startPt=null,panning=null;
 const pointers=new Map();let pinch=null;
@@ -179,9 +160,7 @@ function render(){
 function pushUndo(){undoStack.push(JSON.stringify(shapes));if(undoStack.length>80)undoStack.shift();redoStack=[]}
 document.getElementById('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(JSON.stringify(shapes));shapes=JSON.parse(undoStack.pop());save();render()};
 document.getElementById('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(JSON.stringify(shapes));shapes=JSON.parse(redoStack.pop());save();render()};
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;curSym=null;pendingPreset=null;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-sym]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'))});
-document.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{tool='sym';curSym=b.dataset.sym;pendingPreset=null;document.querySelectorAll('[data-sym]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'))});
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{tool='preset';pendingPreset=b.dataset.preset;curSym=null;document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('[data-sym]').forEach(x=>x.classList.remove('on'))});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{grosor=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
 function zoomCentro(f){const r=cv.getBoundingClientRect();const cx=cam.x+(r.width/2)/cam.s,cy=cam.y+(r.height/2)/cam.s;cam.s=Math.min(20,Math.max(.05,cam.s*f));cam.x=cx-(r.width/2)/cam.s;cam.y=cy-(r.height/2)/cam.s;render()}
@@ -193,8 +172,6 @@ cv.addEventListener('pointerdown',e=>{
  const w=toWorld(e);
  if(tool==='pan'){panning={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y};return}
  if(tool==='text'){const t=prompt('Escribe el texto:');if(t){pushUndo();shapes.push({t:'text',x:w.x,y:w.y,text:t,color,size:18});save();render()}return}
- if(tool==='preset'&&pendingPreset){const t=prompt('Texto de la cota (puedes editarlo):',pendingPreset);if(t&&String(t).trim()){pushUndo();shapes.push({t:'text',x:w.x,y:w.y,text:String(t).trim(),color,size:18});save();render()}return}
- if(tool==='sym'&&curSym){pushUndo();const d=SYM_DEF[curSym];shapes.push({t:'sym',kind:curSym,x:w.x,y:w.y,dw:d.w,dh:d.h,color,w:grosor});save();render();return}
  pushUndo();
  if(tool==='draw')cur={t:'path',pts:[w],color,w:grosor};
  else{startPt=w;cur={t:tool,a:w,b:w,color,w:tool==='cota'?2:grosor};if(tool==='cota')cur.text=''}
