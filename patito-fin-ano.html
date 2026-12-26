@@ -25,7 +25,7 @@ a{color:#b5603a;font-weight:800}.muted{color:#6f6255}
 
 <div class="grid">
 <section class="card wide top summary"><h2>Resumen real</h2>
-<div class="row"><span>Mi deuda</span><span class="neg" style="font-weight:800">$ <input type="number" id="deudaInput" min="0" step="0.01" aria-label="Mi deuda, en pesos" oninput="cambiarDeuda(this.value)" onchange="cambiarDeuda(this.value,true)"></span></div>
+<div style="padding:7px 0;border-bottom:1px solid #eee3d2;text-align:left"><div class="row" style="border:0;padding:0"><span><b>Gastos no previstos</b></span><b class="neg" id="npTotal"></b></div><div id="gastosNP"></div><button type="button" class="addOtro" onclick="agregarGastoNP()">+ Gasto no previsto</button></div>
 <div class="row"><span id="quedaRealLbl">Queda real</span><b class="big" id="quedaReal"></b></div>
 <div class="summaryLine">Menú <b id="rangoMenu"></b> <b id="tMenu"></b><span id="comprasResumen"></span> · <b id="sobraLbl">sobran</b> <b class="big" id="sobra"></b></div>
 <div class="closedLine" id="cierreLinea"></div>
@@ -46,14 +46,13 @@ const SYNC_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito-fin-
    y se mantiene el último valor aunque esta prueba se elimine. */
 const SOBRANTE_URL='https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/sobrante-fin-ano.json';
 let ultimoSobrantePub=null,sobranteTimer=null;
-function publicarSobrante(sobra,deuda){
- const datos={sobraCents:Math.round(sobra*100),deudaCents:Math.round((+deuda||0)*100),updatedAt:Date.now()};
- const clave=datos.sobraCents+'|'+datos.deudaCents;
+function publicarSobrante(sobra){
+ const datos={sobraCents:Math.round(sobra*100),updatedAt:Date.now()};
+ const clave=String(datos.sobraCents);
  if(clave===ultimoSobrantePub)return;ultimoSobrantePub=clave;
  clearTimeout(sobranteTimer);sobranteTimer=setTimeout(()=>{fetch(SOBRANTE_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)}).catch(()=>{ultimoSobrantePub=null})},600);
 }
-function cambiarDeuda(v,guardar){S.deuda=Math.max(0,+v||0);calc();if(guardar)save();else persist()}
-const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
+const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,gastosNP:[],faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
 /* Compra estratégica 20 dic 2026: sobran $829 del menú 20–31; menos $200
    de colchón quedan $629. Se marcan $622 de lo que toca en la primera
    quincena de enero en la proyección real (sin contar lo ya cubierto
@@ -64,9 +63,10 @@ const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
 function normalizar(){
  S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.nombres=S.nombres||{};S.otros=S.otros||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;
+ if(!Array.isArray(S.gastosNP))S.gastosNP=[];delete S.deuda; /* la deuda se eliminó de la prueba (26 dic 2026): ya no existe ni descuenta */
  if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';
  if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);
- if(S.sumaExtra===undefined)S.sumaExtra=210;if(S.deuda===undefined)S.deuda=26;
+ if(S.sumaExtra===undefined)S.sumaExtra=210;
  let cambiado=false;
  if(!S.cierre19Aplicado&&(+S.faltaPollo||0)===135&&/comida china/i.test(S.faltaConcepto1||'')){
   S.cierre19={concepto:S.faltaConcepto1,monto:135};
@@ -102,7 +102,7 @@ async function push(){
 }
 function adopt(remote){
  S=Object.assign({},DEF,remote);const migro=normalizar();
- persist();dias();compras();calc();setSync('Guardado ✓ · sincronizado');
+ persist();dias();compras();renderGastosNP();calc();setSync('Guardado ✓ · sincronizado');
  if(migro){persist();queuePush()}
 }
 async function pull(){
@@ -137,6 +137,12 @@ function cambiarPrecio(d,t,v,guardar){const k=d+'-'+t;if(v===''||v===null)delete
 function agregarOtro(d){if(estaCerrado(d))return;if(!Array.isArray(S.otros[d]))S.otros[d]=[];S.otros[d].push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),concepto:'Otro gasto',monto:0});save();dias();calc()}
 function cambiarOtro(d,id,campo,v,guardar){const o=otrosDia(d).find(x=>String(x.id)===String(id));if(!o)return;o[campo]=campo==='monto'?Math.max(0,+v||0):v;refrescarDia(d);if(guardar)save()}
 function quitarOtro(d,id){S.otros[d]=otrosDia(d).filter(x=>String(x.id)!==String(id));save();dias();calc()}
+function gastosNPList(){return Array.isArray(S.gastosNP)?S.gastosNP:[]}
+function sumaNP(){return gastosNPList().reduce((a,g)=>a+(+g.monto||0),0)}
+function agregarGastoNP(){if(!Array.isArray(S.gastosNP))S.gastosNP=[];S.gastosNP.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),concepto:'',monto:0});save();renderGastosNP()}
+function cambiarGastoNP(id,campo,v,guardar){const g=gastosNPList().find(x=>String(x.id)===String(id));if(!g)return;g[campo]=campo==='monto'?Math.max(0,+v||0):v;calc();if(guardar)save();else persist()}
+function quitarGastoNP(id){S.gastosNP=gastosNPList().filter(x=>String(x.id)!==String(id));save();renderGastosNP();calc()}
+function renderGastosNP(){const e=$('gastosNP');if(!e)return;e.innerHTML=gastosNPList().map(g=>`<div class="otro"><input type="text" aria-label="Concepto del gasto no previsto" placeholder="¿Qué gasto fue?" value="${esc(g.concepto||'')}" oninput="cambiarGastoNP('${g.id}','concepto',this.value)" onchange="cambiarGastoNP('${g.id}','concepto',this.value,true)"><input type="number" min="0" step="0.01" aria-label="Monto del gasto no previsto" value="${g.monto||''}" placeholder="$0" oninput="cambiarGastoNP('${g.id}','monto',this.value)" onchange="cambiarGastoNP('${g.id}','monto',this.value,true)"><button type="button" aria-label="Quitar gasto no previsto" onclick="quitarGastoNP('${g.id}')">×</button></div>`).join('')}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dias(){
  const nombres=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];let h='';
@@ -162,8 +168,10 @@ function calc(){
  let cerrado=0;for(let d=19;d<=hasta;d++)cerrado+=totalDia(d);
  let menu=0;for(let d=desde;d<=31;d++)menu+=totalDia(d);
  const comp=productos.filter(p=>S.compras[p.id]).reduce((a,p)=>a+(p.precioCents||0)/100,0);
- const quedaReal=(+S.tienen||0)+(+S.sumaExtra||0)-(+S.deuda||0)-cerrado;
+ const np=sumaNP();
+ const quedaReal=(+S.tienen||0)+(+S.sumaExtra||0)-cerrado-np;
  const sobra=quedaReal-menu-comp;
+ const npt=$('npTotal');if(npt)npt.textContent=np>0?'−'+fmt(np):'';
  $('quedaRealLbl').textContent=quedaReal>=0?'Queda real':'Falta real';
  $('quedaReal').textContent=fmt(Math.abs(quedaReal));$('quedaReal').className='big '+(quedaReal>=0?'pos':'neg');
  $('rangoMenu').textContent=desde<=31?desde+'–31':'—';
@@ -171,9 +179,8 @@ function calc(){
  $('comprasResumen').innerHTML=comp>0?' + compras <b>'+fmt(comp)+'</b>':'';
  $('sobraLbl').textContent=sobra>=0?'sobran':'faltan';$('sobra').textContent=fmt(Math.abs(sobra));
  $('sobra').className='big '+(sobra>=0?'pos':'neg');
- const di=$('deudaInput');if(di&&document.activeElement!==di)di.value=(+S.deuda||0)||'';
- publicarSobrante(sobra,+S.deuda||0);
- const base=(+S.tienen||0)+(+S.sumaExtra||0)-(+S.deuda||0);
+ publicarSobrante(sobra);
+ const base=(+S.tienen||0)+(+S.sumaExtra||0)-np;
  const hoyF=new Date(), hoyN=(hoyF.getFullYear()===2026&&hoyF.getMonth()===11)?hoyF.getDate():null;
  const nomD=['dom','lun','mar','mié','jue','vie','sáb'];
  let saldoDD=base, ddHtml='';
@@ -183,18 +190,18 @@ function calc(){
   ddHtml+='<div class="ddRow'+(esHoy?' ddHoy':'')+'"><span>'+(esHoy?'<span class="dot">●</span> ':'')+nomD[f.getDay()]+' '+d+' dic'+(esHoy?' · <b>hoy</b>'+(realDia(d)!=null?' · real':''):cer?' · cerrado'+(realDia(d)!=null?' · real':''):' · plan')+'</span><span>−'+fmt(g)+'</span><b class="q '+(saldoDD>=0?'pos':'neg')+'">'+fmt(Math.abs(saldoDD))+'</b></div>';
  }
  $('diaDia').innerHTML=ddHtml;
- $('ddHoy').textContent=hoyN?('Base '+fmt(base)+' (tienen + extra − deuda) · hoy '+hoyN+' dic al empezar el día había '+fmt(quedaReal)+(realDia(hoyN)!=null?(' · gasto real de hoy '+fmt(realDia(hoyN))+' → quedan '+fmt(quedaReal-realDia(hoyN))):(' · con el plan de hoy ('+fmt(totalDia(hoyN))+') quedarían '+fmt(quedaReal-totalDia(hoyN))))):'';
+ $('ddHoy').textContent=hoyN?('Base '+fmt(base)+' (tienen + extra − gastos no previstos) · hoy '+hoyN+' dic al empezar el día había '+fmt(quedaReal)+(realDia(hoyN)!=null?(' · gasto real de hoy '+fmt(realDia(hoyN))+' → quedan '+fmt(quedaReal-realDia(hoyN))):(' · con el plan de hoy ('+fmt(totalDia(hoyN))+') quedarían '+fmt(quedaReal-totalDia(hoyN))))):'';
  const nombreCierre=(S.nombres&&S.nombres['19-comida'])||'Comida china';
  $('cierreLinea').textContent='19 dic cerrado · '+nombreCierre+' '+fmt(precioComida(19,'comida'));
  $('estrategiaLinea').textContent=comp>0?'Compras marcadas '+fmt(comp)+' · colchón tras compras '+fmt(sobra)+' (meta $200)':'';
 }
-function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,deuda:26,faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:Date.now()});persist();dias();compras();calc();queuePush()}}
+function reiniciar(){if(confirm('¿Reiniciar esta prueba en todos los dispositivos?')){S=Object.assign({},DEF,{tienen:2329,sumaExtra:210,gastosNP:[],faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:Date.now()});persist();dias();compras();renderGastosNP();calc();queuePush()}}
 calc();
 fetch('https://mi-horario-3746e-default-rtdb.firebaseio.com/patito/state.json').then(r=>r.json()).then(st=>{
  platillos=(st.menu&&st.menu.platillos)||[];cal=(st.menu&&st.menu.calendario)||[];productos=(st.compra&&st.compra.productos)||[];
  $('estado').textContent='';
- dias();compras();persist();calc();pull();
-}).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();calc();pull()});
+ dias();compras();renderGastosNP();persist();calc();pull();
+}).catch(()=>{$('estado').textContent='No se pudo leer la proyección real; la distribución sigue funcionando.';dias();compras();renderGastosNP();calc();pull()});
 if(migroLocal){persist();queuePush()}
 setInterval(pull,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
