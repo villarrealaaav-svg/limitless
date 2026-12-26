@@ -610,7 +610,7 @@ function comprasDeQuincenaCalculada(numero){
   var items = [], totalCents = 0;
   fzRecLista().forEach(function(r){
     if (numero < fzInicioQ(r)) return;
-    var ap = fzApartado(r);
+    var ap = fzApartado(r, numero);
     totalCents += ap;
     items.push({
       producto: { nombre: fzNombre(r), presentacion: "", frecuencia: r.frecuencia, precioCents: fzPrecioUnitario(r) },
@@ -2383,7 +2383,54 @@ function fzNombre(r){
   return (m && m.nombre) || r.nombre || "Producto";
 }
 function fzCostoCiclo(r){ return fzPrecioUnitario(r) * fzCantidad(r) * fzVeces(r); }
-function fzApartado(r){ return Math.round(fzCostoCiclo(r) / fzPeriodoQ(r)); }
+/* Apartado de UNA compra en UNA quincena (auditoría de diciembre de
+   2026, revisado como contador): antes era el costo del ciclo entre
+   el periodo, redondeado parejo, y fallaba como en Finanzas — la
+   personalizada de 21 días cobraba el monto completo cada quincena
+   ($70 por quincena para una compra de $70 cada 3 semanas), la
+   quincenal de 15 días juntaba 24 compras al año para 25 reales,
+   la semanal suponía siempre 2 compras por quincena (hay de 3) y
+   el redondeo dejaba centavos sueltos en cada ciclo. Ahora cada
+   compra se junta con los apartados del tramo que va desde la
+   compra anterior hasta justo antes de ella: la suma de cada tramo
+   es EXACTA al centavo (el último apartado del tramo absorbe el
+   redondeo), ninguna compra se cuenta dos veces ni se pierde, y si
+   dos compras caen en la misma quincena la segunda se aparta
+   completa en esa quincena. La primera compra de la lista (la de
+   la fecha de inicio) no se junta: es la que arranca; desde ahí,
+   cada tramo junta la compra que sigue. */
+function fzQuincenaAbs(f){
+  return (f.getFullYear() - 2027) * 24 + f.getMonth() * 2 + (f.getDate() > 15 ? 2 : 1);
+}
+function fzOcurrenciasQ(r){
+  var qs = [], fin = new Date(2029, 11, 31);
+  for (var k = 0; k < 1200; k++){
+    var f = fzFechaOcurrencia(r, k);
+    if (f > fin) break;
+    qs.push(fzQuincenaAbs(f));
+  }
+  return qs;
+}
+function fzApartado(r, numero){
+  var inicioQ = fzInicioQ(r);
+  if (typeof numero !== "number" || !isFinite(numero)) numero = inicioQ;
+  if (numero < inicioQ) return 0;
+  var costo = fzPrecioUnitario(r) * fzCantidad(r);
+  if (costo <= 0) return 0;
+  var qs = fzOcurrenciasQ(r);
+  var total = 0;
+  for (var i = 1; i < qs.length; i++){
+    var desde = qs[i - 1], hasta = qs[i];
+    if (numero < desde) break;
+    if (numero >= hasta){
+      if (hasta === desde && numero === hasta) total += costo;
+      continue;
+    }
+    var largo = hasta - desde, j = numero - desde + 1;
+    total += Math.round(costo * j / largo) - Math.round(costo * (j - 1) / largo);
+  }
+  return total;
+}
 function fzInicioQ(r){
   if (!r.inicioISO) return 1;
   var q = quincenaDeFecha(fechaDesdeISO(r.inicioISO));
@@ -2424,7 +2471,7 @@ function fzProximaFecha(r){
 }
 function fzApartadoEnQuincena(numero){
   var total = 0;
-  fzRecLista().forEach(function(r){ if (numero >= fzInicioQ(r)) total += fzApartado(r); });
+  fzRecLista().forEach(function(r){ if (numero >= fzInicioQ(r)) total += fzApartado(r, numero); });
   return total;
 }
 function fzEtiquetaFrecuencia(id){
@@ -2985,7 +3032,7 @@ function renderCompras(){
       '<p class="fz-det">' + esc(fzEtiquetaFrecuencia(r.frecuencia).toLowerCase()) +
         (r.frecuencia === "personalizada" ? ' (' + Math.round(Number(r.dias) || 30) + ' días)' : '') +
         ' · primera compra: ' + (r.inicioISO ? fechaLarga(fechaDesdeISO(r.inicioISO)) : '—') + '</p>' +
-      '<p class="fz-det">Apartas <b>' + dinero(fzApartado(r)) + '</b> por quincena para esta compra' +
+      '<p class="fz-det">Apartas <b>' + dinero(fzApartado(r, enCurso)) + '</b> en la quincena en curso para esta compra' +
         (prox ? ' · próxima compra: <b>' + fechaLarga(prox) + '</b>' : '') + '</p>' +
       '<div class="fz-btnrow">' + botones + '</div></li>';
   }).join("") : '<li class="fz-card fz-vacio">Sin compras todavía. Agrega la primera aquí arriba: elige el producto de la maestra, la cantidad, la fecha y cada cuánto se compra.</li>';
