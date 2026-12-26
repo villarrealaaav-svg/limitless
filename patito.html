@@ -8,7 +8,7 @@
 <title>Proyección Quincenal Patito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
     color-scheme: light dark;
@@ -354,6 +354,41 @@
   .maestra-h{font-family:"Caveat","Segoe Script",cursive;font-size:1.875rem;font-weight:700;color:var(--accent-ink);margin:0;line-height:1.1}
   .maestra-card .compra-item,.maestra-card li.card{box-shadow:none}
   .hidden{display:none!important}
+  /* Compras con el formato de Finanzas (marca Limitless), solo dentro de .fz */
+  .fz{--fzp:#f4efe4;--fzc:#fbf8f1;--fzi:#2a2520;--fzclay:#b5603a;--fzbd:#e2d8c3;--fzmut:#7a7263;
+    font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fzi)}
+  .fz *{box-sizing:border-box}
+  .fz-card{background:var(--fzc);border:1px solid var(--fzbd);border-radius:14px;padding:1rem;margin-top:1rem;list-style:none}
+  .fz-h{font-family:"Fraunces",Georgia,serif;font-size:1.375rem;font-weight:700;line-height:1.15;margin:0;color:var(--fzi)}
+  .fz-sub{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--fzclay);margin:0}
+  .fz-nota{font-size:.9rem;color:var(--fzmut);margin:.375rem 0 0;line-height:1.45}
+  .fz-resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;margin-top:.625rem}
+  .fz-resumen div{background:var(--fzp);border:1px solid var(--fzbd);border-radius:12px;padding:.625rem .5rem;text-align:center}
+  .fz-resumen span{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fzmut)}
+  .fz-resumen b{display:block;font-size:1.125rem;margin-top:.125rem}
+  .fz-lista{list-style:none;margin:.5rem 0 0;padding:0}
+  .fz-row{display:flex;align-items:center;gap:.625rem;padding:.55rem 0;border-bottom:1px solid var(--fzbd)}
+  .fz-row:last-child{border-bottom:none}
+  .fz-nombre{flex:1;font-weight:600;line-height:1.3}
+  .fz-precio{font-weight:700;white-space:nowrap}
+  .fz-acciones{display:flex;gap:.375rem;flex:none}
+  .fz-small{display:block;font-size:.82rem;color:var(--fzmut);font-weight:500}
+  .fz-btn{min-height:2.5rem;padding:.375rem .875rem;border-radius:999px;border:1px solid var(--fzbd);background:var(--fzc);color:var(--fzi);font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .fz-btn-clay{background:var(--fzclay);border-color:var(--fzclay);color:#fff}
+  .fz-btn-danger{background:#b3352b;border-color:#b3352b;color:#fff}
+  .fz-confirma{display:inline-flex;gap:.375rem;align-items:center;flex-wrap:wrap;font-size:.9rem;font-weight:700}
+  .fz-btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+  .fz-lbl{display:block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--fzmut);margin:.625rem 0 .25rem}
+  .fz-inp{width:100%;border:1px solid var(--fzbd);border-radius:8px;background:#fff;color:var(--fzi);padding:.5rem .75rem;font-size:1rem;font-family:inherit;min-height:2.75rem}
+  .fz-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  @media (max-width:26rem){ .fz-grid2{grid-template-columns:1fr} .fz-resumen{grid-template-columns:1fr 1fr 1fr} }
+  .fz-rowedit{list-style:none;padding:.25rem 0 .75rem;border-bottom:1px solid var(--fzbd)}
+  .fz-reccard{margin-top:.75rem}
+  .fz-rec-top{display:flex;justify-content:space-between;gap:.75rem;font-size:1.05rem}
+  .fz-rec-top span{font-weight:700}
+  .fz-det{margin:.25rem 0 0;font-size:.9375rem;color:var(--fzmut);line-height:1.45}
+  .fz-det b{color:var(--fzi)}
+  .fz-vacio{border-style:dashed;text-align:center;color:var(--fzmut);font-weight:600}
 </style>
 </head>
 <body>
@@ -496,14 +531,16 @@ function calcularHoja(){
   return { ahorroCents: ahorroCents, gastosApartados: gastosApartados, totalGuardarCents: total, quedanCents: config.sueldoCents - total };
 }
 
-/* Compras que tocan en UNA quincena de la proyección, a precio completo,
-   según el tiempo de cada producto y anclado desde la quincena 1:
-   lo semanal cuenta 2 veces por quincena, lo quincenal sale en cada
-   hoja, lo mensual cada 2 quincenas, lo bimestral cada 4, lo trimestral
-   cada 6, lo semestral cada 12 y lo anual cada 24. Lee los productos de
-   la tarjeta Compras de Maestra, así que si cambian precios o tiempos,
-   cada hojita se recalcula sola. (compra se define más abajo; esto solo
-   se llama al dibujar, ya con todo cargado.) */
+/* NOTA (sistema nuevo de compras): las hojas ya no cuentan las
+   compras a precio completo en la quincena en que tocan. Ahora cada
+   compra recurrente (compra.recurrentes, ver el bloque «Sistema nuevo
+   de compras») se va apartando poco a poco cada quincena y la
+   quincena en que toca queda cubierta con lo apartado. Las funciones
+   viejas basadas en compra.productos (tocaEnQuincena, pasados,
+   prorrateos) quedan solo como historial del modelo anterior: los
+   datos no se borran, pero ya no mandan en las hojas ni en el
+   Resumen. COMPRA_PERIODO_QUINCENAS se conserva porque lo siguen
+   leyendo esas funciones viejas. */
 var COMPRA_PERIODO_QUINCENAS = {
   semanal: 1, quincenal: 1, mensual: 2, bimestral: 4,
   trimestral: 6, semestral: 12, anual: 24
@@ -569,21 +606,22 @@ function noIniciadosTotalAnualCents(){
   return suma;
 }
 function comprasDeQuincenaCalculada(numero){
-  var items = [], itemsPasados = [], totalCents = 0, totalPasadosCents = 0;
-  compra.productos.forEach(function(x){
-    if (!tocaEnQuincena(x, numero)) return;
-    var veces = (x.frecuencia === "semanal") ? 2 : 1;
-    var totalItem = (x.precioCents || 0) * veces;
-    var pasado = pasadoDe(x);
-    if (pasado && pasado.quincena === numero){
-      itemsPasados.push({ producto: x, veces: veces, totalCents: totalItem });
-      totalPasadosCents += totalItem;
-      return;
-    }
-    items.push({ producto: x, veces: veces, totalCents: totalItem });
-    totalCents += totalItem;
+  asegurarSistemaCompras();
+  var items = [], totalCents = 0;
+  fzRecLista().forEach(function(r){
+    if (numero < fzInicioQ(r)) return;
+    var ap = fzApartado(r);
+    totalCents += ap;
+    items.push({
+      producto: { nombre: fzNombre(r), presentacion: "", frecuencia: r.frecuencia, precioCents: fzPrecioUnitario(r) },
+      veces: fzCantidad(r) * fzVeces(r),
+      totalCents: ap,
+      apartadoCents: ap,
+      costoCents: fzCostoCiclo(r),
+      toca: fzTocaEn(r, numero)
+    });
   });
-  return { items: items, totalCents: totalCents, itemsPasados: itemsPasados, totalPasadosCents: totalPasadosCents };
+  return { items: items, totalCents: totalCents, itemsPasados: [], totalPasadosCents: 0 };
 }
 /* Memoria por quincena: al terminar una quincena, lo que resultó en
    platillos/fichas (menu.historial) y en compras (compra.historial) y la
@@ -603,7 +641,10 @@ function comprasDeQuincena(numero){
   if (foto && Array.isArray(foto.items)){
     function reponer(it){
       return { producto: { nombre: it.nombre, presentacion: it.presentacion || "", frecuencia: it.frecuencia, precioCents: it.precioCents || 0 },
-               veces: it.veces || 1, totalCents: it.totalCents || 0 };
+               veces: it.veces || 1, totalCents: it.totalCents || 0,
+               apartadoCents: (typeof it.apartadoCents === "number" ? it.apartadoCents : undefined),
+               costoCents: (typeof it.costoCents === "number" ? it.costoCents : undefined),
+               toca: !!it.toca };
     }
     return { items: foto.items.map(reponer), totalCents: foto.totalCents || 0,
              itemsPasados: (foto.itemsPasados || []).map(reponer), totalPasadosCents: foto.totalPasadosCents || 0,
@@ -640,7 +681,8 @@ function asegurarBloqueos(){
       function fotoItem(it){
         return { nombre: it.producto.nombre || "Producto", presentacion: it.producto.presentacion || "",
                  frecuencia: it.producto.frecuencia, precioCents: it.producto.precioCents || 0,
-                 veces: it.veces, totalCents: it.totalCents };
+                 veces: it.veces, totalCents: it.totalCents,
+                 apartadoCents: it.apartadoCents, costoCents: it.costoCents, toca: !!it.toca };
       }
       compra.historial[numero] = {
         items: cq.items.map(fotoItem), totalCents: cq.totalCents,
@@ -898,6 +940,7 @@ var app = document.getElementById("app");
 
 function render(){
   asegurarBloqueos();
+  asegurarSistemaCompras();
   var tabs = document.querySelectorAll(".tabbtn");
   tabs.forEach(function(b){
     var activo = b.getAttribute("data-tab") === tabActual;
@@ -936,17 +979,17 @@ function renderProyeccion(){
     if (alertaDe(q.numero) && alertaDe(q.numero).estado === "pollito" && sobra < 0)
       estado += ' <span class="qestado" style="background:rgba(47,158,110,.15);color:#14663a">🐤 Pollito lo resuelve</span>';
     var estadoTxt = q.numero < enCurso ? 'Quincena terminada y bloqueada. ' : (q.numero === enCurso ? 'Quincena en curso. ' : '');
-    return '<li><button type="button" class="qbtn" data-q="' + q.numero + '" aria-label="' + estadoTxt + 'Abrir la hoja de la quincena ' + q.numero + ', ' + esc(q.rango) + '. Compras de esa quincena ' + dinero(comprasQ.totalCents) + ', ' + etiqueta.toLowerCase() + ' ' + dinero(Math.abs(sobra)) + '">' +
+    return '<li><button type="button" class="qbtn" data-q="' + q.numero + '" aria-label="' + estadoTxt + 'Abrir la hoja de la quincena ' + q.numero + ', ' + esc(q.rango) + '. Apartado de compras de esa quincena ' + dinero(comprasQ.totalCents) + ', ' + etiqueta.toLowerCase() + ' ' + dinero(Math.abs(sobra)) + '">' +
       '<span class="qnum">' + q.numero + '</span>' +
-      '<span class="qmid"><b>Quincena ' + q.numero + ' · ' + esc(q.mes) + estado + '</b><span>' + esc(q.rango) + ' de 2027 · compras ' + dinero(comprasQ.totalCents) + (entra > 0 ? ' · + sobrante ' + dinero(entra) : '') + (ingresosQ > 0 ? ' · + ingresos extra ' + dinero(ingresosQ) : '') + '</span></span>' +
+      '<span class="qmid"><b>Quincena ' + q.numero + ' · ' + esc(q.mes) + estado + '</b><span>' + esc(q.rango) + ' de 2027 · apartado de compras ' + dinero(comprasQ.totalCents) + (entra > 0 ? ' · + sobrante ' + dinero(entra) : '') + (ingresosQ > 0 ? ' · + ingresos extra ' + dinero(ingresosQ) : '') + '</span></span>' +
       '<span class="qder"><span>' + etiqueta + '</span><b class="' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</b></span>' +
       '</button></li>';
   }).join("");
   app.innerHTML =
     '<div class="pt">' +
       '<h1 class="titulo">Mi proyección 2027</h1>' +
-      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y las <strong>compras que tocan</strong> en esa quincena según el tiempo de cada producto.</p>' +
-      '<p class="small dim" style="margin:.25rem 0 0">Lo de cada quincena sale en cada hoja a su precio completo; lo mensual cada 2 quincenas, lo de 2 meses cada 4, y así, contando desde la quincena 1. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. La <strong>quincena en curso es la ' + enCurso + '</strong> y se puede modificar en el transcurso; al terminar, su hoja queda <strong>🔒 bloqueada</strong> tal como resultó en platillos y compras, y los cambios de fichas o precios aplican de la quincena en curso en adelante, sin reescribir las terminadas.</p>' +
+      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y el <strong>apartado de compras</strong> de esa quincena, que se va juntando para cada compra según su tiempo.</p>' +
+      '<p class="small dim" style="margin:.25rem 0 0">De las compras se aparta un poco cada quincena según el tiempo de cada producto, y la quincena en que toca una compra queda cubierta con lo apartado. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. La <strong>quincena en curso es la ' + enCurso + '</strong> y se puede modificar en el transcurso; al terminar, su hoja queda <strong>🔒 bloqueada</strong> tal como resultó en platillos y compras, y los cambios de fichas o precios aplican de la quincena en curso en adelante, sin reescribir las terminadas.</p>' +
       (function(){ var al = primeraAlertaFaltante(cadena); return al ? alertaHtml(al) : ""; })() +
       '<ul class="lista">' + items + '</ul>' +
     '</div>';
@@ -1030,20 +1073,39 @@ function renderHoja(q, hoja){
       '<span class="peso-input">$<input id="ingreso-monto" inputmode="decimal" placeholder="0" aria-label="Monto del ingreso extra, en pesos"></span>' +
       '<button type="button" class="btn-hoja" id="btn-ingreso-agregar">＋ Agregar</button>' +
     '</div></li>';
+  var nTocaLis = comprasQ.items.filter(function(it){ return it.toca; }).length;
   var lisVida = [
     { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
     { concepto: "Compras (despensa)", detalle: (comprasQ.items.length
-        ? "lo que toca esta quincena · " + comprasQ.items.length + (comprasQ.items.length === 1 ? " producto" : " productos")
-        : "nada toca comprar esta quincena") +
-        (comprasQ.itemsPasados.length
-          ? " · " + dinero(comprasQ.totalPasadosCents) + " lo pongo yo / ya había en casa, no sale de esta quincena"
-          : ""),
+        ? "apartado de esta quincena · se va juntando para tus compras" +
+          (nTocaLis
+            ? " · " + nTocaLis + (nTocaLis === 1 ? " compra toca" : " compras tocan") + " y queda cubierta con lo apartado"
+            : " · nada toca esta quincena")
+        : "todavía no hay compras en tu lista · agrégalas en la pestaña Compras"),
       apartado: comprasQ.totalCents }
   ].map(renglonHtml).join("");
   var sobra = queda;
 
   var desgloseHtml = "";
-  if (comprasQ.items.length || comprasQ.itemsPasados.length){
+  if (comprasQ.items.length && typeof comprasQ.items[0].apartadoCents === "number"){
+    var filasAp = comprasQ.items.map(function(it){
+      var detAp = "apartas " + dinero(it.apartadoCents) + " esta quincena" +
+        (it.toca
+          ? " · toca esta quincena: " + dinero(it.costoCents || 0) + " · cubierta con lo apartado"
+          : " · se sigue juntando");
+      return '<li><span class="prod">' + esc(it.producto.nombre || "Producto") +
+        '<small>' + esc(detAp) + '</small></span>' +
+        '<span class="precio-prod">' + dinero(it.apartadoCents) + '</span></li>';
+    }).join("");
+    var nTocaDes = comprasQ.items.filter(function(it){ return it.toca; }).length;
+    desgloseHtml =
+      '<details class="desglose-compras">' +
+        '<summary>Desglose del apartado de compras (' + dinero(comprasQ.totalCents) + ' esta quincena · ' +
+          nTocaDes + (nTocaDes === 1 ? ' compra toca' : ' compras tocan') + ')</summary>' +
+        '<ul class="desglose">' + filasAp + '</ul>' +
+      '</details>';
+  }
+  if (!desgloseHtml && (comprasQ.items.length || comprasQ.itemsPasados.length)){
     var filas = comprasQ.items.map(function(it){
       var x = it.producto;
       var detalleProd = etiquetaCompraFrecuencia(x.frecuencia) +
@@ -1117,11 +1179,11 @@ function renderHoja(q, hoja){
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
         pasarHtml +
         (alertaActiva(q.numero, sobra) ? alertaHtml(cad) : alertaResueltaHtml(q.numero)) +
-        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, y las compras de Maestra: lo de cada quincena sale en cada hoja a su precio completo, lo mensual cada 2 quincenas, lo de 2 meses cada 4, lo de 3 meses cada 6, contando desde la quincena 1. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
+        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, Las compras salen de tu lista de compras recurrentes de la pestaña Compras: cada quincena se aparta un poco para cada una según su tiempo, y la quincena en que toca queda cubierta con lo apartado, sin descontar de golpe. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
         (bloqueada
           ? 'Esta hoja está bloqueada: es el historial de cómo resultó esta quincena.'
           : 'Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas; las quincenas ya terminadas quedan bloqueadas y no se mueven. Aquí también puedes agregar ingresos extra de esta quincena, como bonos o trabajos extra.') +
-        ' Lo que se marque con el botón “Lo pongo yo / ya había en casa” en Compras no sale de esta quincena y vuelve a contar en su próxima ocasión.</p>' +
+        '</p>' +
       '</article>' +
     '</div>';
   document.getElementById("btn-volver").addEventListener("click", function(){ abierta = null; render(); });
@@ -1241,8 +1303,12 @@ function renderMaestra(){
       '</section>' +
       '<section aria-label="Compras" class="card maestra-card">' +
         '<h2 class="maestra-h">Compras</h2>' +
-        '<p class="small dim" style="margin:.125rem 0 0">Aquí se modifican los <strong>precios</strong>, el <strong>tiempo</strong> (cada cuánto se compra) y <strong>desde cuándo se empieza a comprar</strong> cada producto —si ya lo tienen en casa, se programa para después y no se cuenta hasta esa quincena—, y se aplican solos al escribir. La pestaña Compras muestra la lista con el precio de cada producto y el total visible de la siguiente compra, solo para palomear; si agregas o borras un producto aquí, aparece o desaparece allá, y el prorrateo y las gráficas se recalculan al instante.</p>' +
-        compraEditorHtml() +
+        '<p class="small dim" style="margin:.125rem 0 0">Las compras ahora funcionan como en Finanzas: una <strong>maestra de precios</strong> con los precios de Patito y las <strong>compras recurrentes</strong> que se van apartando poco a poco cada quincena; la quincena en que toca una compra queda cubierta con lo apartado. Todo eso se captura y se edita en la pestaña <strong>Compras</strong>, y se refleja solo en cada hoja y en el Resumen.</p>' +
+        '<div class="card" style="margin-top:.875rem">' +
+          '<p style="margin:0">Apartado de compras cada quincena: <strong>' + dinero(fzApartadoEnQuincena(numeroQuincenaEnCurso())) + '</strong></p>' +
+          '<p style="margin:.25rem 0 0">Productos en la maestra de precios: <strong>' + fzMaestraLista().length + '</strong> · Compras recurrentes: <strong>' + fzRecLista().length + '</strong></p>' +
+          '<button type="button" class="btn-primary" id="ir-a-compras" style="margin-top:.75rem">Ir a Compras</button>' +
+        '</div>' +
       '</section>' +
     '</div>';
 
@@ -1335,7 +1401,8 @@ function renderMaestra(){
       } else if (aviso){ aviso.remove(); }
     });
   });
-  bindCompraEditor();
+  var btnIrCompras = document.getElementById("ir-a-compras");
+  if (btnIrCompras) btnIrCompras.addEventListener("click", function(){ tabActual = "compra"; render(); });
 }
 
 /* Al cambiar sueldo/porcentajes solo se actualizan los textos de resumen, sin re-render completo (para no perder el foco). */
@@ -2053,7 +2120,7 @@ function textoResumenPatito(){
   if (cadena.entraCents > 0) lineas.push("↩️ Sobrante de la quincena pasada: +" + dinero(cadena.entraCents));
   if (cadena.ingresosCents > 0) lineas.push("🎁 Ingresos extra: +" + dinero(cadena.ingresosCents));
   lineas.push("🍽️ Comida del menú: " + dinero(menuQ.totalCents));
-  lineas.push("🛒 Compras que tocan: " + dinero(comprasQ.totalCents));
+  lineas.push("🛒 Apartado de compras: " + dinero(comprasQ.totalCents));
   lineas.push(cadena.sobraCents >= 0
     ? "✅ Te sobra: " + dinero(cadena.sobraCents)
     : "⚠️ Te falta: " + dinero(Math.abs(cadena.sobraCents)) +
@@ -2072,12 +2139,13 @@ function renderResumen(){
   var menuProxima = costoMenuQuincena(proxima);
   var menuAnualCents = 0, ingresosAnualCents = 0;
   for (var qq = 1; qq <= 24; qq++){ menuAnualCents += costoMenuQuincena(qq).totalCents; ingresosAnualCents += totalIngresosExtraCents(qq); }
-  var despensaQ = Math.round(totalesCompra().quincenaCents);
-  /* Lo que se marque "Lo pongo yo / ya había en casa" baja la despensa de esa
-     quincena en la gráfica y el total anual, al momento. */
-  var despensaCurso = Math.max(0, despensaQ - pasadosProrrateadosCents(enCurso) - noIniciadosProrrateadosCents(enCurso));
-  var despensaProxima = Math.max(0, despensaQ - pasadosProrrateadosCents(proxima) - noIniciadosProrrateadosCents(proxima));
-  var despensaAnual = Math.max(0, despensaQ * 24 - pasadosTotalCents() - noIniciadosTotalAnualCents());
+  /* La despensa del Resumen es el apartado de compras de cada quincena,
+     el mismo número de cada hoja: lo que se va juntando para las compras
+     recurrentes según su tiempo. */
+  var despensaCurso = comprasDeQuincena(enCurso).totalCents;
+  var despensaProxima = comprasDeQuincena(proxima).totalCents;
+  var despensaAnual = 0;
+  for (var qd = 1; qd <= 24; qd++) despensaAnual += comprasDeQuincena(qd).totalCents;
   var qCurso = QUINCENAS[enCurso - 1];
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
@@ -2097,7 +2165,7 @@ function renderResumen(){
       '<button type="button" class="btn-primary" id="btn-copiar-resumen" style="margin-top:.75rem">📋 Copiar resumen</button>' +
       '<p class="small dim" id="copiar-resumen-estado" style="margin:.5rem 0 0;text-align:center"></p>' +
     '</section>' +
-    '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el equivalente por quincena de Compras: lo que dura 2 meses cuenta la mitad cada mes, y así con cada tiempo. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
+    '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el apartado de compras de cada quincena: cada compra se va juntando poco a poco según su tiempo, y la quincena en que toca queda cubierta con lo apartado. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
   var btnCopiar = document.getElementById("btn-copiar-resumen");
   if (btnCopiar) btnCopiar.addEventListener("click", function(){
@@ -2218,6 +2286,162 @@ if (typeof compra.fechaLista !== "string") compra.fechaLista = null;
 var nextCompraId = 1;
 compra.productos.forEach(function(x){ if (x.id >= nextCompraId) nextCompraId = x.id + 1; });
 var confirmandoBorrarCompraId = null;
+
+/* ============================================================
+   Sistema nuevo de compras (el de Finanzas de Alejandro, con la
+   información de Patito): maestra de precios propia de esta app
+   y compras recurrentes que se van APARTANDO poco a poco cada
+   quincena; la quincena en que toca una compra queda cubierta
+   con lo apartado, sin descontar de golpe. Vive dentro de la
+   sección compra del estado (claves nuevas maestraPrecios y
+   recurrentes): los datos de siempre (productos, pasados,
+   checkpoint) NO se tocan ni se borran, solo dejan de mandar en
+   las hojas. Las compras recurrentes arrancan en cero: Alonso
+   las carga él mismo con producto, cantidad, fecha y tiempo.
+   ============================================================ */
+var FZ_FRECUENCIAS = [
+  { id: "semanal",       etiqueta: "Semanal (7 días)",        periodoQ: 1 },
+  { id: "quincenal",     etiqueta: "Quincenal (15 días)",     periodoQ: 1 },
+  { id: "mensual",       etiqueta: "Mensual (30 días)",       periodoQ: 2 },
+  { id: "bimestral",     etiqueta: "Bimestral (60 días)",     periodoQ: 4 },
+  { id: "trimestral",    etiqueta: "Trimestral (90 días)",    periodoQ: 6 },
+  { id: "semestral",     etiqueta: "Semestral (180 días)",    periodoQ: 12 },
+  { id: "anual",         etiqueta: "Anual (365 días)",        periodoQ: 24 },
+  { id: "personalizada", etiqueta: "Personalizado (cada X días)", periodoQ: 0 }
+];
+/* Precios reales de Patito (los que reportaron Sarai y Gansito y
+   Alonso aplicó el 23 dic 2026): mandan sobre cualquier lista. */
+var FZ_REALES = [
+  ["Atún", 25], ["Queso", 35], ["Jamón", 30], ["Chuleta", 30], ["Bistec", 50],
+  ["Tortilla", 12], ["Ajo", 10], ["Plátano", 10], ["Galletas Saladitas", 15]
+];
+var fzEditMaestraId = null, fzConfirmaMaestraId = null;
+var fzEditRecId = null, fzConfirmaRecId = null;
+
+function fzMaestraLista(){
+  if (!Array.isArray(compra.maestraPrecios)) compra.maestraPrecios = [];
+  return compra.maestraPrecios;
+}
+function fzRecLista(){
+  if (!Array.isArray(compra.recurrentes)) compra.recurrentes = [];
+  return compra.recurrentes;
+}
+function fzSiguienteId(lista){
+  var n = 1;
+  (lista || []).forEach(function(x){ if (x && x.id >= n) n = x.id + 1; });
+  return n;
+}
+function fzMaestraPorId(id){
+  var lista = fzMaestraLista();
+  for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+  return null;
+}
+/* Siembra única de la maestra: los precios reales de Patito más los
+   productos habituales de su despensa tal como ya están en la app
+   (si no hubiera, la propuesta). Las compras recurrentes NO se
+   siembran: arrancan en cero, como pidió Alonso. */
+function asegurarSistemaCompras(){
+  if (typeof compra === "undefined" || !compra || typeof compra !== "object") return;
+  fzMaestraLista(); fzRecLista();
+  if (compra.sistemaComprasV2) return;
+  var vistos = {};
+  var lista = [];
+  FZ_REALES.forEach(function(par){
+    vistos[normalizarNombre(par[0])] = true;
+    lista.push({ nombre: par[0], precioCents: Math.round(par[1] * 100) });
+  });
+  var base = (Array.isArray(compra.productos) && compra.productos.length) ? compra.productos : compraPropuesta();
+  base.forEach(function(x){
+    var n = normalizarNombre(x && x.nombre || "");
+    if (!n || vistos[n]) return;
+    vistos[n] = true;
+    lista.push({ nombre: x.nombre, precioCents: Math.round(Number(x.precioCents) || 0) });
+  });
+  lista.forEach(function(m, i){ m.id = i + 1; });
+  compra.maestraPrecios = lista;
+  compra.sistemaComprasV2 = true;
+  guardarCompra();
+}
+function fzPeriodoQ(r){
+  if (r.frecuencia === "personalizada"){
+    var d = Math.max(1, Math.round(Number(r.dias) || 30));
+    return Math.max(1, Math.round(d / 15));
+  }
+  for (var i = 0; i < FZ_FRECUENCIAS.length; i++)
+    if (FZ_FRECUENCIAS[i].id === r.frecuencia) return FZ_FRECUENCIAS[i].periodoQ || 2;
+  return 2;
+}
+function fzVeces(r){ return r.frecuencia === "semanal" ? 2 : 1; }
+function fzCantidad(r){ return Math.max(1, Math.round(Number(r.cantidad) || 1)); }
+function fzPrecioUnitario(r){
+  var m = fzMaestraPorId(r.maestraId);
+  if (m) return Math.round(Number(m.precioCents) || 0);
+  return Math.round(Number(r.precioCents) || 0);
+}
+function fzNombre(r){
+  var m = fzMaestraPorId(r.maestraId);
+  return (m && m.nombre) || r.nombre || "Producto";
+}
+function fzCostoCiclo(r){ return fzPrecioUnitario(r) * fzCantidad(r) * fzVeces(r); }
+function fzApartado(r){ return Math.round(fzCostoCiclo(r) / fzPeriodoQ(r)); }
+function fzInicioQ(r){
+  if (!r.inicioISO) return 1;
+  var q = quincenaDeFecha(fechaDesdeISO(r.inicioISO));
+  return Math.min(24, Math.max(1, q));
+}
+function fzFechaOcurrencia(r, k){
+  var base = r.inicioISO ? fechaDesdeISO(r.inicioISO) : new Date(2027, 0, 1);
+  switch (r.frecuencia){
+    case "semanal": return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7 * k);
+    case "quincenal": return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 15 * k);
+    case "mensual": return sumarMeses(base, k);
+    case "bimestral": return sumarMeses(base, 2 * k);
+    case "trimestral": return sumarMeses(base, 3 * k);
+    case "semestral": return sumarMeses(base, 6 * k);
+    case "anual": return sumarMeses(base, 12 * k);
+    case "personalizada":
+      var d = Math.max(1, Math.round(Number(r.dias) || 30));
+      return new Date(base.getFullYear(), base.getMonth(), base.getDate() + d * k);
+  }
+  return sumarMeses(base, k);
+}
+function fzTocaEn(r, numero){
+  var fin = new Date(2027, 11, 31);
+  for (var k = 0; k < 60; k++){
+    var f = fzFechaOcurrencia(r, k);
+    if (f > fin) break;
+    if (quincenaDeFecha(f) === numero) return true;
+  }
+  return false;
+}
+function fzProximaFecha(r){
+  var hoy = hoyFecha();
+  for (var k = 0; k < 60; k++){
+    var f = fzFechaOcurrencia(r, k);
+    if (f >= hoy) return f;
+  }
+  return null;
+}
+function fzApartadoEnQuincena(numero){
+  var total = 0;
+  fzRecLista().forEach(function(r){ if (numero >= fzInicioQ(r)) total += fzApartado(r); });
+  return total;
+}
+function fzEtiquetaFrecuencia(id){
+  for (var i = 0; i < FZ_FRECUENCIAS.length; i++)
+    if (FZ_FRECUENCIAS[i].id === id) return FZ_FRECUENCIAS[i].etiqueta;
+  return id;
+}
+function fzOpcionesFrecuencia(sel){
+  return FZ_FRECUENCIAS.map(function(f){
+    return '<option value="' + f.id + '"' + (f.id === sel ? " selected" : "") + '>' + f.etiqueta + '</option>';
+  }).join("");
+}
+function fzOpcionesMaestra(selId){
+  return fzMaestraLista().map(function(m){
+    return '<option value="' + m.id + '"' + (m.id === selId ? " selected" : "") + '>' + esc(m.nombre) + ' · ' + dinero(m.precioCents) + '</option>';
+  }).join("");
+}
 
 function guardarCompra(){
   try { localStorage.setItem(COMPRA_KEY, JSON.stringify(compra)); } catch (e) {}
@@ -2689,167 +2913,240 @@ function bindCompraEditor(){
 }
 
 
-/* ---------- Compras: solo la lista, para palomear ---------- */
+/* ---------- Compras: maestra de precios + compras recurrentes ----------
+   Formato de Finanzas de Alejandro: la maestra trae un precio por
+   producto y las compras recurrentes solo jalan de ahí; cada compra
+   se va apartando poco a poco y la quincena en que toca queda
+   cubierta con lo apartado. Todo se refleja solo en las hojas de la
+   proyección y en el Resumen, sin capturar nada dos veces. */
 function renderCompras(){
-  revisarCompraPasada();
-  var fecha = proximaFechaCompra();
-  if (compra.fechaLista !== fechaISO(fecha)){
-    compra.fechaLista = fechaISO(fecha);
-    guardarCompra();
-  }
-  var pasados = compra.productos.filter(function(x){ return pasadoActivo(x, fecha); });
-  var tocan = compra.productos.filter(function(x){
-    return tocaEnCompra(x, fecha) && !pasadoActivo(x, fecha);
-  });
-  var total = tocan.length;
-  var marcados = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
-  var totalCents = 0, marcadosCents = 0, pasadosCents = 0;
-  tocan.forEach(function(x){
-    totalCents += x.precioCents || 0;
-    if (compra.marcados[x.id]) marcadosCents += x.precioCents || 0;
-  });
-  pasados.forEach(function(x){ pasadosCents += x.precioCents || 0; });
-  var secciones = COMPRA_CATEGORIAS.map(function(cat){
-    var items = tocan.filter(function(x){ return x.categoria === cat.id; });
-    if (!items.length) return "";
-    var subtotalCat = 0;
-    items.forEach(function(x){ subtotalCat += x.precioCents || 0; });
-    var filas = items.map(function(x){
-      var hecho = !!compra.marcados[x.id];
-      return '<li><div class="check-item' + (hecho ? " hecho" : "") + '">' +
-        '<label class="check-label">' +
-        '<input type="checkbox" data-check-id="' + x.id + '"' + (hecho ? " checked" : "") +
-          ' aria-label="Marcar ' + esc(x.nombre || "producto") + ' como ya comprado con dinero de la quincena, cuesta ' + dinero(x.precioCents || 0) + '">' +
-        '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
-        (x.presentacion ? '<span class="check-pres">' + esc(x.presentacion) + '</span>' : '') +
-        '</span></label><span class="check-precio">' + dinero(x.precioCents || 0) + '</span>' +
-        '<button type="button" class="btn-pongo-yo" data-pasar-id="' + x.id + '" aria-label="Lo pongo yo o ya había en casa: ' + esc(x.nombre || "producto") + ' no sale de la quincena y pasa a la próxima vez">Lo pongo yo /<br>ya había en casa<small>pasa a la próxima vez</small></button>' +
-        '</div></li>';
-    }).join("");
-    return '<section aria-label="' + esc(cat.nombre) + '">' +
-      '<div class="cat-cab"><h2>' + esc(cat.nombre) + '</h2>' +
-      '<span class="subtotal"><span>subtotal</span>' + dinero(subtotalCat) + '</span></div>' +
-      '<p class="small dim" style="margin:0">' + esc(cat.detalle) + '</p>' +
-      '<ul class="check-lista">' + filas + '</ul>' +
-    '</section>';
-  }).join("");
-  var seccionPasados = pasados.length ?
-    '<section aria-label="Lo pongo yo o ya había en casa esta vez">' +
-      '<div class="cat-cab"><h2>Lo pongo yo / ya había en casa</h2>' +
-      '<span class="subtotal"><span>no sale de la quincena</span>' + dinero(pasadosCents) + '</span></div>' +
-      '<p class="small dim" style="margin:0">Esto ya quedó cubierto, porque lo puso Alonso o ya había en casa: no se cuenta en esta quincena y vuelve a contar en su próxima ocasión.</p>' +
-      '<ul class="check-lista">' + pasados.map(function(x){
-        return '<li><div class="check-item pasado-item">' +
-          '<span class="check-main"><span class="check-nombre">' + esc(x.nombre || "Producto") + '</span>' +
-          (esEstrategicaQ1(x) ? '<span class="badge-estrategica">★ Estratégica Q1</span>' : '') +
-          '<span class="pasado-nota">Vuelve en la compra del ' + fechaLarga(siguienteCompraDeProducto(x)) + '</span></span>' +
-          '<span class="check-precio" style="color:#14663a">−' + dinero(x.precioCents || 0) + '</span>' +
-          '<button type="button" class="btn-deshacer" data-deshacer-pasado="' + x.id + '" aria-label="Deshacer: que ' + esc(x.nombre || "producto") + ' sí se cuente en esta quincena">Deshacer</button>' +
-          '</div></li>';
-      }).join("") + '</ul>' +
-    '</section>' : "";
+  asegurarSistemaCompras();
+  var maestra = fzMaestraLista();
+  var recs = fzRecLista();
+  var enCurso = numeroQuincenaEnCurso();
+  var apartadoCurso = fzApartadoEnQuincena(enCurso);
+  var apartadoAnual = 0;
+  for (var q = 1; q <= 24; q++) apartadoAnual += fzApartadoEnQuincena(q);
 
-  var cpEstrategica = compra.checkpointEstrategicaQ1;
-  var seccionCheckpoint = (cpEstrategica && Array.isArray(cpEstrategica.ids)) ?
-    '<section class="checkpoint-card" aria-label="Checkpoint compras estratégicas quincena 1">' +
-      '<p>' + (cpEstrategica.aplicado
-        ? '<strong>★ Estratégica Q1 aplicada:</strong> ' + cpEstrategica.ids.length + ' compras (' + dinero(cpEstrategica.totalCents || 0) + ') ya cubiertas con el sobrante de diciembre menos $200 de colchón. La quincena 1 baja de $766 a $144 en compras.'
-        : '<strong>Checkpoint:</strong> regresaste a como estaba antes de las compras estratégicas Q1. La quincena 1 vuelve a contar ' + dinero(cpEstrategica.totalCents || 0) + ' más en compras.') +
-      '</p><button type="button" class="btn-checkpoint" id="checkpoint-estrategica">' +
-      (cpEstrategica.aplicado ? '↩ Regresar al checkpoint' : '★ Volver a aplicar estratégicas Q1') +
-      '</button></section>' : "";
+  var filasMaestra = maestra.length ? maestra.map(function(m){
+    if (fzEditMaestraId === m.id){
+      return '<li class="fz-rowedit">' +
+        '<div class="fz-grid2">' +
+          '<div><label class="fz-lbl" for="fzm-nombre">Producto</label>' +
+          '<input class="fz-inp" id="fzm-nombre" maxlength="60" value="' + esc(m.nombre) + '"></div>' +
+          '<div><label class="fz-lbl" for="fzm-precio">Precio ($)</label>' +
+          '<input class="fz-inp" id="fzm-precio" inputmode="decimal" value="' + (m.precioCents / 100) + '"></div>' +
+        '</div>' +
+        '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" data-fzm-listo="' + m.id + '">Listo</button></div>' +
+      '</li>';
+    }
+    var botones = (fzConfirmaMaestraId === m.id)
+      ? '<span class="fz-confirma">¿Borrar? <button type="button" class="fz-btn fz-btn-danger" data-fzm-borrar-si="' + m.id + '">Sí, borrar</button>' +
+        '<button type="button" class="fz-btn" data-fzm-borrar-no="1">No</button></span>'
+      : '<button type="button" class="fz-btn" data-fzm-editar="' + m.id + '">Editar</button>' +
+        '<button type="button" class="fz-btn" data-fzm-borrar="' + m.id + '">Borrar</button>';
+    return '<li class="fz-row"><span class="fz-nombre">' + esc(m.nombre) + '</span>' +
+      '<span class="fz-precio">' + dinero(m.precioCents) + '</span>' +
+      '<span class="fz-acciones">' + botones + '</span></li>';
+  }).join("") : '<li class="fz-row"><span class="fz-nombre">Sin productos todavía: agrega el primero aquí abajo.</span></li>';
+
+  function camposRec(prefijo, r){
+    var esNueva = !r;
+    var productoSel = esNueva ? (maestra.length ? maestra[0].id : 0) : r.maestraId;
+    return '<div><label class="fz-lbl" for="' + prefijo + '-producto">Producto de la maestra</label>' +
+      '<select class="fz-inp" id="' + prefijo + '-producto">' + fzOpcionesMaestra(productoSel) + '</select></div>' +
+      '<div class="fz-grid2">' +
+        '<div><label class="fz-lbl" for="' + prefijo + '-cantidad">Cantidad</label>' +
+        '<input class="fz-inp" id="' + prefijo + '-cantidad" inputmode="numeric" value="' + (esNueva ? 1 : fzCantidad(r)) + '"></div>' +
+        '<div><label class="fz-lbl" for="' + prefijo + '-frecuencia">Temporalidad</label>' +
+        '<select class="fz-inp" id="' + prefijo + '-frecuencia">' + fzOpcionesFrecuencia(esNueva ? "mensual" : r.frecuencia) + '</select></div>' +
+      '</div>' +
+      '<div class="fz-grid2">' +
+        '<div><label class="fz-lbl" for="' + prefijo + '-fecha">Primera compra (fecha)</label>' +
+        '<input class="fz-inp" id="' + prefijo + '-fecha" type="date" value="' + (esNueva ? fechaISO(hoyFecha()) : (r.inicioISO || "")) + '"></div>' +
+        '<div><label class="fz-lbl" for="' + prefijo + '-dias">Cada cuántos días (solo personalizado)</label>' +
+        '<input class="fz-inp" id="' + prefijo + '-dias" inputmode="numeric" value="' + (esNueva ? 30 : (Math.round(Number(r.dias) || 30))) + '"></div>' +
+      '</div>';
+  }
+
+  var filasRecs = recs.length ? recs.map(function(r){
+    if (fzEditRecId === r.id){
+      return '<li class="fz-card fz-reccard">' + camposRec("fzr", r) +
+        '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" data-fzr-listo="' + r.id + '">Listo</button></div></li>';
+    }
+    var prox = fzProximaFecha(r);
+    var botones = (fzConfirmaRecId === r.id)
+      ? '<span class="fz-confirma">¿Borrar esta compra? <button type="button" class="fz-btn fz-btn-danger" data-fzr-borrar-si="' + r.id + '">Sí, borrar</button>' +
+        '<button type="button" class="fz-btn" data-fzr-borrar-no="1">No</button></span>'
+      : '<button type="button" class="fz-btn" data-fzr-editar="' + r.id + '">Editar</button>' +
+        '<button type="button" class="fz-btn" data-fzr-borrar="' + r.id + '">Borrar</button>';
+    return '<li class="fz-card fz-reccard">' +
+      '<div class="fz-rec-top"><b>' + esc(fzNombre(r)) + ' ×' + fzCantidad(r) + '</b><span>' + dinero(fzCostoCiclo(r)) + '</span></div>' +
+      '<p class="fz-det">' + esc(fzEtiquetaFrecuencia(r.frecuencia).toLowerCase()) +
+        (r.frecuencia === "personalizada" ? ' (' + Math.round(Number(r.dias) || 30) + ' días)' : '') +
+        ' · primera compra: ' + (r.inicioISO ? fechaLarga(fechaDesdeISO(r.inicioISO)) : '—') + '</p>' +
+      '<p class="fz-det">Apartas <b>' + dinero(fzApartado(r)) + '</b> por quincena para esta compra' +
+        (prox ? ' · próxima compra: <b>' + fechaLarga(prox) + '</b>' : '') + '</p>' +
+      '<div class="fz-btnrow">' + botones + '</div></li>';
+  }).join("") : '<li class="fz-card fz-vacio">Sin compras todavía. Agrega la primera aquí arriba: elige el producto de la maestra, la cantidad, la fecha y cada cuánto se compra.</li>';
+
+  var ocurrencias = [];
+  recs.forEach(function(r){
+    var fin = new Date(2027, 11, 31);
+    for (var k = 0; k < 60; k++){
+      var f = fzFechaOcurrencia(r, k);
+      if (f > fin) break;
+      if (f >= hoyFecha()) ocurrencias.push({ fecha: f, r: r });
+    }
+  });
+  ocurrencias.sort(function(a, b){ return a.fecha - b.fecha; });
+  var filasProx = ocurrencias.length ? ocurrencias.slice(0, 10).map(function(o){
+    return '<li class="fz-row"><span class="fz-nombre">' + esc(fzNombre(o.r)) + ' ×' + fzCantidad(o.r) +
+      '<small class="fz-small">' + fechaLarga(o.fecha) + ' · cubierta con lo apartado</small></span>' +
+      '<span class="fz-precio">' + dinero(fzCostoCiclo(o.r)) + '</span></li>';
+  }).join("") : '<li class="fz-row"><span class="fz-nombre">Nada próximo por ahora.</span></li>';
+
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Compras</h1>' +
-    '<p class="siguiente-compra">Siguiente compra: ' + fechaLarga(fecha) + '</p>' +
-    '<p style="margin:.25rem 0 0">Esto es lo que toca comprar esa vez, según el tiempo de cada cosa, con su precio. Los precios y los tiempos se cambian solo en <strong>Maestra</strong>, en la tarjeta <strong>Compras</strong>, y aquí se actualizan solos.</p>' +
-    '<p class="compras-leyenda"><strong>Palomita ✓</strong> = ya se compró con dinero de la quincena, sigue contando. ' +
-    '<strong style="color:#14663a">Lo pongo yo / ya había en casa</strong> = lo pone Alonso o ya lo tenían, no sale de la quincena y pasa a la próxima vez; la proyección y la gráfica se actualizan solas.</p>' +
-    seccionCheckpoint +
-    ((total || pasados.length) ?
-      '<section class="card compras-total-card" aria-label="Total de esta compra">' +
-        '<p class="etq">Total de esta compra (sale de la quincena)</p>' +
-        '<p class="total" id="compras-total">' + dinero(totalCents) + '</p>' +
-        '<p class="detalle-total">Ya palomeado: <b id="compras-palomeado">' + dinero(marcadosCents) + '</b>' +
-        (pasados.length ? ' · Lo pongo yo / ya había en casa: <b style="color:#14663a">' + dinero(pasadosCents) + '</b>' : '') +
-        ' · Falta: <b id="compras-falta">' + dinero(totalCents - marcadosCents) + '</b></p>' +
+    '<p style="margin:.25rem 0 0">Ahora tus compras funcionan como las de Finanzas: una <strong>maestra de precios</strong> con tus precios, y <strong>compras recurrentes</strong> que se van <strong>apartando poco a poco</strong> cada quincena. La quincena en que toca una compra queda <strong>cubierta con lo apartado</strong>, sin descontar de golpe, y todo se refleja solo en cada hoja de la proyección y en el Resumen.</p>' +
+    '<div class="fz">' +
+      '<section class="fz-card" aria-label="Tu apartado de compras">' +
+        '<p class="fz-sub">Tu apartado de compras</p>' +
+        '<div class="fz-resumen">' +
+          '<div><span>Apartas por quincena</span><b>' + dinero(apartadoCurso) + '</b></div>' +
+          '<div><span>En el año</span><b>' + dinero(apartadoAnual) + '</b></div>' +
+          '<div><span>Compras en tu lista</span><b>' + recs.length + '</b></div>' +
+        '</div>' +
       '</section>' +
-      '<div class="compras-cab"><span class="avance" id="compras-avance">' + marcados + ' de ' + total + ' comprados' +
-      (pasados.length ? ' · ' + pasados.length + ' lo pongo yo / ya había en casa' : '') + '</span>' +
-      '<button type="button" class="btn-ghost" id="desmarcar-todo"' + (marcados ? "" : " disabled") + '>Desmarcar todo</button></div>' +
-      secciones +
-      seccionPasados +
-      '<button type="button" class="btn-primary" id="ya-se-hizo" style="margin-top:1.5rem"' + (marcados ? "" : " disabled") + '>Ya se hizo esta compra</button>' +
-      '<p class="small dim" style="margin:.5rem 0 0;text-align:center">Al tocarlo, lo palomeado reinicia su cuenta y la lista pasa a la siguiente compra. Lo que no palomees sigue apareciendo en la siguiente, sin atraso. Lo marcado “lo pongo yo / ya había en casa” ya reinició su cuenta y vuelve en su próxima ocasión.</p>'
-    :
-      '<div class="card" style="margin-top:1.25rem;border-style:dashed;text-align:center"><p style="margin:0;font-size:1.125rem;font-weight:700">Nada toca en esta compra</p>' +
-      '<p class="small dim" style="margin:.375rem 0 0">Todo está surtido por ahora. Cuando algo vuelva a tocar según su tiempo, aparecerá aquí solo.</p></div>'
-    ) +
-    '</div>';
+      '<section class="fz-card" aria-label="Maestra de precios">' +
+        '<h2 class="fz-h">Maestra de precios</h2>' +
+        '<p class="fz-nota">Un precio por producto, como la de Sarai: lo cambias aquí y se actualiza en todas tus compras.</p>' +
+        '<ul class="fz-lista">' + filasMaestra + '</ul>' +
+        '<div class="fz-grid2" style="margin-top:.75rem">' +
+          '<div><label class="fz-lbl" for="fzm-nuevo-nombre">Producto nuevo</label>' +
+          '<input class="fz-inp" id="fzm-nuevo-nombre" maxlength="60" placeholder="Ej. Arroz"></div>' +
+          '<div><label class="fz-lbl" for="fzm-nuevo-precio">Precio ($)</label>' +
+          '<input class="fz-inp" id="fzm-nuevo-precio" inputmode="decimal" placeholder="$"></div>' +
+        '</div>' +
+        '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" id="fzm-agregar">Agregar</button></div>' +
+      '</section>' +
+      '<section class="fz-card" aria-label="Nueva compra recurrente">' +
+        '<h2 class="fz-h">Nueva compra recurrente</h2>' +
+        camposRec("fzn", null) +
+        '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" id="fzn-agregar">Agregar compra</button></div>' +
+        '<p class="fz-nota">De cada compra apartas un poco cada quincena —su monto repartido entre las quincenas que faltan para que toque—, así la quincena de la compra ya está cubierta y el sobrante no se cae de golpe.</p>' +
+      '</section>' +
+      '<section aria-label="Compras recurrentes">' +
+        '<h2 class="fz-h" style="margin-top:1.25rem">Compras recurrentes</h2>' +
+        '<ul class="fz-lista">' + filasRecs + '</ul>' +
+      '</section>' +
+      '<section class="fz-card" aria-label="Próximas compras">' +
+        '<h2 class="fz-h">Próximas compras</h2>' +
+        '<ul class="fz-lista">' + filasProx + '</ul>' +
+      '</section>' +
+    '</div></div>';
 
-  app.querySelectorAll("[data-check-id]").forEach(function(el){
-    el.addEventListener("change", function(){
-      var id = el.getAttribute("data-check-id");
-      if (el.checked) compra.marcados[id] = true; else delete compra.marcados[id];
-      guardarCompra();
-      var item = el.closest(".check-item");
-      if (item) item.classList.toggle("hecho", el.checked);
-      var n = tocan.filter(function(x){ return compra.marcados[x.id]; }).length;
-      var avance = document.getElementById("compras-avance");
-      if (avance) avance.textContent = n + " de " + total + " comprados" +
-        (pasados.length ? " · " + pasados.length + " lo pongo yo / ya había en casa" : "");
-      var sumaMarcados = 0;
-      tocan.forEach(function(x){ if (compra.marcados[x.id]) sumaMarcados += x.precioCents || 0; });
-      var palomeado = document.getElementById("compras-palomeado");
-      if (palomeado) palomeado.textContent = dinero(sumaMarcados);
-      var falta = document.getElementById("compras-falta");
-      if (falta) falta.textContent = dinero(totalCents - sumaMarcados);
-      var btn = document.getElementById("desmarcar-todo");
-      if (btn) btn.disabled = !n;
-      var yaBtn = document.getElementById("ya-se-hizo");
-      if (yaBtn) yaBtn.disabled = !n;
-    });
-  });
-  app.querySelectorAll("[data-pasar-id]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id = Number(b.getAttribute("data-pasar-id"));
-      var x = compra.productos.filter(function(y){ return y.id === id; })[0];
-      if (!x) return;
-      pasarProducto(x, fecha);
-      var y = window.scrollY;
-      render();
-      window.scrollTo(0, y);
-    });
-  });
-  app.querySelectorAll("[data-deshacer-pasado]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var id = Number(b.getAttribute("data-deshacer-pasado"));
-      var x = compra.productos.filter(function(y){ return y.id === id; })[0];
-      if (!x) return;
-      deshacerPasado(x);
-      var y = window.scrollY;
-      render();
-      window.scrollTo(0, y);
-    });
-  });
-  var btnCheckpoint = document.getElementById("checkpoint-estrategica");
-  if (btnCheckpoint) btnCheckpoint.addEventListener("click", function(){
-    alternarCheckpointEstrategica();
+  function deNuevo(){
     var y = window.scrollY;
     render();
     window.scrollTo(0, y);
-  });
-  var desmarcar = document.getElementById("desmarcar-todo");
-  if (desmarcar) desmarcar.addEventListener("click", function(){
-    compra.marcados = {};
+  }
+  function leerRec(prefijo){
+    var m = fzMaestraPorId(Number(document.getElementById(prefijo + "-producto").value));
+    if (!m) return null;
+    var fecha = document.getElementById(prefijo + "-fecha").value;
+    return {
+      maestraId: m.id,
+      nombre: m.nombre,
+      precioCents: m.precioCents,
+      cantidad: Math.max(1, Math.round(Number(document.getElementById(prefijo + "-cantidad").value) || 1)),
+      frecuencia: document.getElementById(prefijo + "-frecuencia").value,
+      dias: Math.max(1, Math.round(Number(document.getElementById(prefijo + "-dias").value) || 30)),
+      inicioISO: /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : fechaISO(hoyFecha())
+    };
+  }
+  var btnMzAgregar = document.getElementById("fzm-agregar");
+  if (btnMzAgregar) btnMzAgregar.addEventListener("click", function(){
+    var nombre = document.getElementById("fzm-nuevo-nombre").value.trim();
+    var cents = parsePesos(document.getElementById("fzm-nuevo-precio").value);
+    if (!nombre || cents === null || cents < 0) return;
+    var lista = fzMaestraLista();
+    lista.push({ id: fzSiguienteId(lista), nombre: nombre, precioCents: cents });
     guardarCompra();
-    var y = window.scrollY;
-    render();
-    window.scrollTo(0, y);
+    deNuevo();
   });
-  var yaSeHizo = document.getElementById("ya-se-hizo");
-  if (yaSeHizo) yaSeHizo.addEventListener("click", function(){
-    cerrarCompra(fecha);
-    render();
+  app.querySelectorAll("[data-fzm-editar]").forEach(function(b){
+    b.addEventListener("click", function(){ fzEditMaestraId = Number(b.getAttribute("data-fzm-editar")); fzConfirmaMaestraId = null; deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzm-listo]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var m = fzMaestraPorId(Number(b.getAttribute("data-fzm-listo")));
+      if (m){
+        var nombre = document.getElementById("fzm-nombre").value.trim();
+        var cents = parsePesos(document.getElementById("fzm-precio").value);
+        if (nombre) m.nombre = nombre;
+        if (cents !== null && cents >= 0) m.precioCents = cents;
+        guardarCompra();
+      }
+      fzEditMaestraId = null;
+      deNuevo();
+    });
+  });
+  app.querySelectorAll("[data-fzm-borrar]").forEach(function(b){
+    b.addEventListener("click", function(){ fzConfirmaMaestraId = Number(b.getAttribute("data-fzm-borrar")); deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzm-borrar-no]").forEach(function(b){
+    b.addEventListener("click", function(){ fzConfirmaMaestraId = null; deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzm-borrar-si]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-fzm-borrar-si"));
+      compra.maestraPrecios = fzMaestraLista().filter(function(m){ return m.id !== id; });
+      fzConfirmaMaestraId = null;
+      guardarCompra();
+      deNuevo();
+    });
+  });
+  var btnRecAgregar = document.getElementById("fzn-agregar");
+  if (btnRecAgregar) btnRecAgregar.addEventListener("click", function(){
+    var datos = leerRec("fzn");
+    if (!datos) return;
+    var lista = fzRecLista();
+    datos.id = fzSiguienteId(lista);
+    lista.push(datos);
+    guardarCompra();
+    deNuevo();
+  });
+  app.querySelectorAll("[data-fzr-editar]").forEach(function(b){
+    b.addEventListener("click", function(){ fzEditRecId = Number(b.getAttribute("data-fzr-editar")); fzConfirmaRecId = null; deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzr-listo]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-fzr-listo"));
+      var datos = leerRec("fzr");
+      if (datos){
+        datos.id = id;
+        compra.recurrentes = fzRecLista().map(function(r){ return r.id === id ? datos : r; });
+        guardarCompra();
+      }
+      fzEditRecId = null;
+      deNuevo();
+    });
+  });
+  app.querySelectorAll("[data-fzr-borrar]").forEach(function(b){
+    b.addEventListener("click", function(){ fzConfirmaRecId = Number(b.getAttribute("data-fzr-borrar")); deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzr-borrar-no]").forEach(function(b){
+    b.addEventListener("click", function(){ fzConfirmaRecId = null; deNuevo(); });
+  });
+  app.querySelectorAll("[data-fzr-borrar-si]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = Number(b.getAttribute("data-fzr-borrar-si"));
+      compra.recurrentes = fzRecLista().filter(function(r){ return r.id !== id; });
+      fzConfirmaRecId = null;
+      guardarCompra();
+      deNuevo();
+    });
   });
 }
 
@@ -2957,6 +3254,8 @@ function patitoAplicarSeccion(nombre, datos){
     if (platilloAbierto !== null && !platilloPorNumero(platilloAbierto)) platilloAbierto = null;
   } else {
     compra = datos;
+    if (!Array.isArray(compra.maestraPrecios)) compra.maestraPrecios = [];
+    if (!Array.isArray(compra.recurrentes)) compra.recurrentes = [];
     if (!compra.marcados || typeof compra.marcados !== "object") compra.marcados = {};
     if (!compra.pasados || typeof compra.pasados !== "object") compra.pasados = {};
     if (!compra.historial || typeof compra.historial !== "object") compra.historial = {};
