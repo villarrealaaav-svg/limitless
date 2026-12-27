@@ -1,4 +1,4 @@
-const CACHE = 'limitless-v60';
+const CACHE = 'limitless-v61';
 
 // Núcleo cacheado en install (para arranque offline). El resto se cachea lazy.
 const CORE = [
