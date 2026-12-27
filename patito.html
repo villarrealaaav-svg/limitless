@@ -2694,7 +2694,10 @@ function renderCompras(){
      Todas las ocurrencias ya vienen ajustadas a su corrida (primer o
      tercer domingo); al picar un día marcado se abre su lista con
      checks, y marcar comprado se refleja en el calendario y en la
-     Proyección. */
+     Proyección. Los días de corrida (primer y tercer domingo de cada
+     mes) se marcan SIEMPRE, haya o no compras ese día: al picarlos se
+     abre su panel con su lista o en blanco (orden de Alonso,
+     26 dic 2026). */
   var calOcc = [];
   recs.forEach(function(r){
     fzFechasCorrida(r).forEach(function(iso){
@@ -2730,16 +2733,18 @@ function renderCompras(){
     var celdas = "";
     ["D","L","M","M","J","V","S"].forEach(function(d){ celdas += '<span class="fz-cal-dow">' + d + '</span>'; });
     for (var v = 0; v < primerDow; v++) celdas += '<span></span>';
+    var corridaDia1 = fzDomingoDelMes(calAnio, calMesIdx, 1).getDate();
+    var corridaDia3 = fzDomingoDelMes(calAnio, calMesIdx, 3).getDate();
     for (var dia = 1; dia <= diasMes; dia++){
       var isoDia = fzCalMes + "-" + String(dia).padStart(2, "0");
       var listaDia = calPorFecha[isoDia] || [];
-      if (!listaDia.length){
+      if (!listaDia.length && dia !== corridaDia1 && dia !== corridaDia3){
         celdas += '<span class="fz-cal-dia' + (isoDia === hoyISO ? " hoy" : "") + '">' + dia + '</span>';
       } else {
-        var todasOk = listaDia.every(function(o){ return o.comprada; });
+        var todasOk = listaDia.length > 0 && listaDia.every(function(o){ return o.comprada; });
         var totalDia = listaDia.reduce(function(a, o){ return a + o.costo; }, 0);
         celdas += '<button type="button" class="fz-cal-btn' + (isoDia === fzCalSel ? " sel" : (todasOk ? " ok" : "")) + '" data-fzcal-dia="' + isoDia + '" aria-pressed="' + (isoDia === fzCalSel) + '">' +
-          dia + '<small>' + (todasOk ? "✓" : dinero(totalDia)) + '</small></button>';
+          dia + (listaDia.length ? '<small>' + (todasOk ? "✓" : dinero(totalDia)) + '</small>' : '') + '</button>';
       }
     }
     var diaOcc = calPorFecha[fzCalSel] || [];
@@ -2747,9 +2752,11 @@ function renderCompras(){
     var diaTodoOk = diaOcc.length > 0 && diaOcc.every(function(o){ return o.comprada; });
     var fSel = fechaDesdeISO(fzCalSel);
     var panel = '<div class="fz-dia-panel"><h3 class="fz-h" style="font-size:1.05rem;text-transform:capitalize">' +
-      DIAS_LARGO[fSel.getDay()] + ' ' + fechaLarga(fSel) + ' · ' + fzEtiquetaCorrida(fSel) + '</h3>';
+      fechaLarga(fSel) + ' · ' + fzEtiquetaCorrida(fSel) + '</h3>';
     if (!diaOcc.length){
-      panel += '<p class="fz-nota">Ese día no toca ninguna compra. Pica un día marcado del calendario.</p>';
+      var selEsCorrida = fSel.getDate() === fzDomingoDelMes(fSel.getFullYear(), fSel.getMonth(), 1).getDate() ||
+                         fSel.getDate() === fzDomingoDelMes(fSel.getFullYear(), fSel.getMonth(), 3).getDate();
+      panel += selEsCorrida ? '<ul class="fz-lista"></ul>' : '<p class="fz-nota">Ese día no toca ninguna compra. Pica un día marcado del calendario.</p>';
     } else {
       panel += '<ul class="fz-lista">' + diaOcc.map(function(o){
         return '<li class="fz-row"><button type="button" class="fz-check' + (o.comprada ? " on" : "") + '" data-fzcheck="' + o.r.id + '|' + o.fecha + '" role="checkbox" aria-checked="' + o.comprada + '" aria-label="Marcar ' + esc(fzNombre(o.r)) + ' como comprado">✓</button>' +
