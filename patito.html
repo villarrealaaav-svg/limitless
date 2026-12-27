@@ -633,8 +633,12 @@ function comprasDeQuincenaCalculada(numero){
   asegurarSistemaCompras();
   var items = [], totalCents = 0;
   fzRecLista().forEach(function(r){
-    if (numero < fzInicioQ(r)) return;
     var ap = fzApartado(r, numero);
+    var tocaR = fzTocaEn(r, numero);
+    /* La compra se desglosa desde la Q1 de su ciclo aunque la lista
+       haya empezado después (lógica de Alonso): solo se omite el
+       renglón cuando no aparta nada, no toca y la lista aún no empieza. */
+    if (ap <= 0 && !tocaR && numero < fzInicioQ(r)) return;
     totalCents += ap;
     items.push({
       producto: { nombre: fzNombre(r), presentacion: "", frecuencia: r.frecuencia, precioCents: fzPrecioUnitario(r) },
@@ -642,7 +646,8 @@ function comprasDeQuincenaCalculada(numero){
       totalCents: ap,
       apartadoCents: ap,
       costoCents: fzCostoCiclo(r),
-      toca: fzTocaEn(r, numero),
+      toca: tocaR,
+      cubierta: fzAcumuladoPara(r, numero) >= fzPrecioUnitario(r) * fzCantidad(r),
       comprada: fzCompradaEn(r, numero)
     });
   });
@@ -1099,12 +1104,13 @@ function renderHoja(q, hoja){
       '<button type="button" class="btn-hoja" id="btn-ingreso-agregar">＋ Agregar</button>' +
     '</div></li>';
   var nTocaLis = comprasQ.items.filter(function(it){ return it.toca; }).length;
+  var tocaNoCubierta = comprasQ.items.some(function(it){ return it.toca && it.cubierta === false; });
   var lisVida = [
     { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
     { concepto: "Compras (despensa)", detalle: (comprasQ.items.length
         ? "apartado de esta quincena · se va juntando para tus compras" +
           (nTocaLis
-            ? " · " + nTocaLis + (nTocaLis === 1 ? " compra toca" : " compras tocan") + " y queda cubierta con lo apartado"
+            ? " · " + nTocaLis + (nTocaLis === 1 ? " compra toca" : " compras tocan") + (tocaNoCubierta ? "" : " y queda cubierta con lo apartado")
             : " · nada toca esta quincena")
         : "todavía no hay compras en tu lista · agrégalas en la pestaña Compras"),
       apartado: comprasQ.totalCents }
@@ -1116,7 +1122,7 @@ function renderHoja(q, hoja){
     var filasAp = comprasQ.items.map(function(it){
       var detAp = "apartas " + dinero(it.apartadoCents) + " esta quincena" +
         (it.toca
-          ? " · toca esta quincena: " + dinero(it.costoCents || 0) + " · cubierta con lo apartado" + (it.comprada ? " · ✓ comprada" : "")
+          ? " · toca esta quincena: " + dinero(it.costoCents || 0) + (it.cubierta === false ? " · todavía no se junta completo con lo apartado" : " · cubierta con lo apartado") + (it.comprada ? " · ✓ comprada" : "")
           : " · se sigue juntando");
       return '<li><span class="prod">' + esc(it.producto.nombre || "Producto") +
         '<small>' + esc(detAp) + '</small></span>' +
@@ -2459,7 +2465,101 @@ function asegurarSistemaCompras(){
     compra.sistemaComprasV3 = true;
     guardarCompra();
   }
+  /* V4 (orden de Alonso, 26 dic 2026): su maestra se pone al día
+     con la de Finanzas — a cada producto que está en AMBAS maestras
+     se le pone el precio de Finanzas, y se agregan los productos
+     de Finanzas que ella no tenga, con su precio y su categoría
+     (las categorías son las mismas 8, se buscan por nombre). Los
+     productos que solo son de ella conservan su precio. Corre una
+     sola vez; lo que se edite después a mano se queda. */
+  if (!compra.sistemaComprasV4){
+    var catPorNombreV4 = {};
+    fzCategoriasLista().forEach(function(c){ catPorNombreV4[normalizarNombre(c.nombre)] = c.id; });
+    var preciosV4 = {};
+    FZ_MAESTRA_FINANZAS.forEach(function(f){ preciosV4[f[0]] = f; });
+    var vistosV4 = {};
+    fzMaestraLista().forEach(function(m){
+      var clave = FZ_EQUIV_NOMBRES[normalizarNombre(m.nombre)] || normalizarNombre(m.nombre);
+      var f = preciosV4[clave];
+      if (f){
+        m.precioCents = Math.round(f[1] * 100);
+        vistosV4[clave] = true;
+      }
+    });
+    FZ_MAESTRA_FINANZAS.forEach(function(f){
+      if (vistosV4[f[0]]) return;
+      vistosV4[f[0]] = true;
+      var lista = fzMaestraLista();
+      lista.push({ id: fzSiguienteId(lista), nombre: f[2], precioCents: Math.round(f[1] * 100),
+        categoriaId: catPorNombreV4[normalizarNombre(f[3])] || null });
+    });
+    compra.sistemaComprasV4 = true;
+    guardarCompra();
+  }
 }
+/* La maestra de Finanzas tal como la tiene Alonso (26 dic 2026):
+   [nombre normalizado, precio en pesos, nombre para agregar,
+   categoría de Finanzas]. Fuente: su app Finanzas, pestaña Despensa. */
+var FZ_MAESTRA_FINANZAS = [
+  ["huevo reja", 70, "Huevo reja", "Lácteos y huevo"],
+  ["alimento aslan", 600, "Alimento Aslan", "Mascota"],
+  ["pollo", 200, "Pollo", "Carnes y proteína"],
+  ["pescado", 250, "Pescado", "Carnes y proteína"],
+  ["leche granja", 24, "Leche Granja", "Lácteos y huevo"],
+  ["azucar", 52, "Azúcar", "Abarrotes"],
+  ["aceite nutrioli 850 ml", 42.9, "Aceite Nutrioli 850 ml", "Abarrotes"],
+  ["vinagre blanco 1 l", 16, "Vinagre blanco 1 L", "Abarrotes"],
+  ["sopa knorr", 25, "Sopa Knorr", "Abarrotes"],
+  ["jabon zote", 14.5, "Jabón Zote", "Limpieza"],
+  ["detergente 123 aloe vera 800 g", 32.5, "Detergente 123 Aloe Vera 800 g", "Limpieza"],
+  ["servilletas suavel 380 pz", 36, "Servilletas Suavel 380 pz", "Hogar y desechables"],
+  ["fosforos flama", 38, "Fósforos Flama", "Hogar y desechables"],
+  ["papel aluminio", 20, "Papel aluminio", "Hogar y desechables"],
+  ["papel higienico elite 32 rollos", 160, "Papel higiénico Elite 32 rollos", "Hogar y desechables"],
+  ["coctel de frutas", 75, "Cóctel de frutas", "Abarrotes"],
+  ["durazno en almibar", 61, "Durazno en almíbar", "Abarrotes"],
+  ["cafe", 100, "Café", "Abarrotes"],
+  ["saladitas", 37, "Saladitas", "Abarrotes"],
+  ["lentejas", 24, "Lentejas", "Abarrotes"],
+  ["harina", 20, "Harina", "Abarrotes"],
+  ["mantequilla", 30, "Mantequilla", "Lácteos y huevo"],
+  ["vasos desechables", 25, "Vasos desechables", "Hogar y desechables"],
+  ["bolsas de basura", 45, "Bolsas de basura", "Hogar y desechables"],
+  ["carne molida", 150, "Carne molida", "Carnes y proteína"],
+  ["queso", 75, "Queso", "Lácteos y huevo"],
+  ["bisteces de res", 50, "Bisteces de res", "Carnes y proteína"],
+  ["atun", 25, "Atún", "Carnes y proteína"],
+  ["chuleta", 100, "Chuleta", "Carnes y proteína"],
+  ["jamon", 45, "Jamón", "Carnes y proteína"],
+  ["mayonesa", 60, "Mayonesa", "Abarrotes"],
+  ["media crema", 20, "Media crema", "Lácteos y huevo"],
+  ["pasta", 18, "Pasta", "Abarrotes"],
+  ["arroz", 26, "Arroz", "Abarrotes"],
+  ["frijol", 34, "Frijol", "Abarrotes"],
+  ["sal", 24, "Sal", "Abarrotes"],
+  ["tortillas de harina", 25, "Tortillas de harina", "Abarrotes"],
+  ["cloro 2 litros", 22, "Cloro 2 litros", "Limpieza"],
+  ["pinol", 32, "Pinol", "Limpieza"],
+  ["pasta dental", 45, "Pasta dental", "Higiene personal"],
+  ["shampoo", 120, "Shampoo", "Higiene personal"]
+];
+/* Productos de SU maestra que son el mismo producto que uno de
+   Finanzas con otro nombre: su nombre normalizado → el de Finanzas. */
+var FZ_EQUIV_NOMBRES = {
+  "aceite": "aceite nutrioli 850 ml",
+  "aceite nutrioli": "aceite nutrioli 850 ml",
+  "bistec": "bisteces de res",
+  "galletas saladitas": "saladitas",
+  "cafe soluble": "cafe",
+  "lenteja": "lentejas",
+  "harina para hot cakes": "harina",
+  "pasta para spaghetti": "pasta",
+  "cloro": "cloro 2 litros",
+  "bolsas para basura": "bolsas de basura",
+  "jabon de lavanderia": "jabon zote",
+  "cerillos o encendedor": "fosforos flama",
+  "papel de bano": "papel higienico elite 32 rollos"
+};
 function fzPeriodoQ(r){
   if (r.frecuencia === "personalizada"){
     var d = Math.max(1, Math.round(Number(r.dias) || 30));
@@ -2494,9 +2594,10 @@ function fzCostoCiclo(r){ return fzPrecioUnitario(r) * fzCantidad(r) * fzVeces(r
    es EXACTA al centavo (el último apartado del tramo absorbe el
    redondeo), ninguna compra se cuenta dos veces ni se pierde, y si
    dos compras caen en la misma quincena la segunda se aparta
-   completa en esa quincena. La primera compra de la lista (la de
-   la fecha de inicio) no se junta: es la que arranca; desde ahí,
-   cada tramo junta la compra que sigue. Desde la V3 las
+   completa en esa quincena. (Hasta el 26 dic 2026 la primera
+   compra no se juntaba; por orden de Alonso de ese día el primer
+   tramo arranca en la quincena de inicio de la lista, así la
+   primera compra también se aparta desde la primer quincena.) Desde la V3 las
    ocurrencias ya no son las fechas naturales: son sus CORRIDAS
    (primer/tercer domingo, con el adelanto de Finanzas), así el
    tramo se reparte entre las quincenas que van de corrida a
@@ -2558,24 +2659,40 @@ function fzOcurrenciasQ(r){
   return qs;
 }
 function fzApartado(r, numero){
-  var inicioQ = fzInicioQ(r);
-  if (typeof numero !== "number" || !isFinite(numero)) numero = inicioQ;
-  if (numero < inicioQ) return 0;
+  if (typeof numero !== "number" || !isFinite(numero)) numero = fzInicioQ(r);
   var costo = fzPrecioUnitario(r) * fzCantidad(r);
   if (costo <= 0) return 0;
   var qs = fzOcurrenciasQ(r);
+  /* Lógica de Alonso (26 dic 2026): cada compra se reparte entre TODAS
+     las quincenas desde la PRIMER quincena de su ciclo (la Q1 de su
+     año) hasta la quincena de la compra, INCLUSIVE, para que el gasto
+     no se acumule en una sola quincena. Las compras siguientes se
+     reparten desde la quincena siguiente a la compra anterior hasta
+     la suya. Redondeo acumulado por tramo: la suma de las partes es
+     el monto exacto al centavo (la última parte absorbe el redondeo).
+     Si dos compras caen en la misma quincena, la segunda se aparta
+     completa en esa quincena. */
   var total = 0;
-  for (var i = 1; i < qs.length; i++){
-    var desde = qs[i - 1], hasta = qs[i];
-    if (numero < desde) break;
-    if (numero >= hasta){
-      if (hasta === desde && numero === hasta) total += costo;
-      continue;
-    }
-    var largo = hasta - desde, j = numero - desde + 1;
+  for (var i = 0; i < qs.length; i++){
+    var qc = qs[i];
+    var desde = i === 0 ? qc - ((qc - 1) % 24) : qs[i - 1] + 1;
+    if (desde > qc){ if (numero === qc) total += costo; continue; }
+    if (numero < desde || numero > qc) continue;
+    var largo = qc - desde + 1, j = numero - desde + 1;
     total += Math.round(costo * j / largo) - Math.round(costo * (j - 1) / largo);
   }
   return total;
+}
+/* Lo ya juntado hasta la quincena `numero` para la compra que toca en
+   esa quincena: suma de los apartados desde la Q1 del ciclo hasta
+   `numero`, menos el costo de las compras anteriores de la misma
+   lista. Sirve para decir «cubierta» solo cuando es verdad. */
+function fzAcumuladoPara(r, numero){
+  var costo = fzPrecioUnitario(r) * fzCantidad(r);
+  var junto = 0, n;
+  for (n = 1; n <= numero; n++) junto += fzApartado(r, n);
+  fzOcurrenciasQ(r).forEach(function(qc){ if (qc < numero) junto -= costo; });
+  return junto;
 }
 function fzInicioQ(r){
   if (!r.inicioISO) return 1;
@@ -2642,7 +2759,7 @@ function fzCompradaEn(r, numero){
 }
 function fzApartadoEnQuincena(numero){
   var total = 0;
-  fzRecLista().forEach(function(r){ if (numero >= fzInicioQ(r)) total += fzApartado(r, numero); });
+  fzRecLista().forEach(function(r){ total += fzApartado(r, numero); });
   return total;
 }
 function fzEtiquetaFrecuencia(id){
@@ -3277,16 +3394,22 @@ function renderCompras(){
   var hoyISO = fechaISO(hoyFecha());
   if (!fzCalSel){
     var futura = calOcc.filter(function(o){ return o.fecha >= hoyISO; })[0];
-    fzCalSel = futura ? futura.fecha : (calOcc.length ? calOcc[0].fecha : hoyISO);
+    fzCalSel = futura ? futura.fecha : (calOcc.length ? calOcc[0].fecha : "2027-01-03");
   }
-  if (!fzCalMes) fzCalMes = fzCalSel.slice(0, 7);
+  if (fzCalSel < "2027-01-01" || fzCalSel > "2027-12-31") fzCalSel = "2027-01-03";
+  if (!fzCalMes) fzCalMes = hoyISO < "2027-01-01" ? "2027-01" : fzCalSel.slice(0, 7);
   var calHtml = "";
-  if (!calOcc.length){
-    calHtml = '<p class="fz-nota">Cuando tengas compras recurrentes, aquí caen solas sus fechas de compra.</p>';
-  } else {
-    var minMes = calOcc[0].fecha.slice(0, 7), maxMes = calOcc[calOcc.length - 1].fecha.slice(0, 7);
-    if (fzCalMes < minMes) fzCalMes = minMes;
-    if (fzCalMes > maxMes) fzCalMes = maxMes;
+  /* El calendario cubre TODO 2027 desde enero, haya o no compras
+     en el mes (orden de Alonso, 26 dic 2026: enero debe aparecer;
+     antes el rango salía de la primera/última ocurrencia y enero
+     quedaba fuera si la primera compra caía en febrero). */
+  var minMes = "2027-01", maxMes = "2027-12";
+  if (fzCalMes < minMes) fzCalMes = minMes;
+  if (fzCalMes > maxMes) fzCalMes = maxMes;
+  {
+    if (!calOcc.length){
+      calHtml = '<p class="fz-nota">Cuando tengas compras recurrentes, aquí caen solas sus fechas de compra.</p>';
+    }
     var partesMes = fzCalMes.split("-"), calAnio = Number(partesMes[0]), calMesIdx = Number(partesMes[1]) - 1;
     var primerDow = new Date(calAnio, calMesIdx, 1).getDay();
     var diasMes = new Date(calAnio, calMesIdx + 1, 0).getDate();
@@ -3326,13 +3449,14 @@ function renderCompras(){
         : 'Cubierto con lo apartado: al marcar comprado se refleja solo en el calendario y en la Proyección.') + '</p>';
     }
     panel += '</div>';
-    calHtml =
+    var calHtmlGrid =
       '<div class="fz-cal-cab">' +
         '<button type="button" class="fz-btn" data-fzcal-mes="-1" aria-label="Mes anterior"' + (fzCalMes <= minMes ? " disabled" : "") + '>‹</button>' +
         '<span class="fz-cal-titulo">' + MESES[calMesIdx] + ' ' + calAnio + '</span>' +
         '<button type="button" class="fz-btn" data-fzcal-mes="1" aria-label="Mes siguiente"' + (fzCalMes >= maxMes ? " disabled" : "") + '>›</button>' +
       '</div>' +
       '<div class="fz-cal">' + celdas + '</div>' + panel;
+    calHtml = calHtml ? calHtml + calHtmlGrid : calHtmlGrid;
   }
 
   app.innerHTML =
