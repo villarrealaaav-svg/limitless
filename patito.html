@@ -2258,6 +2258,68 @@ function asegurarSistemaCompras(){
     compra.sistemaComprasV4 = true;
     guardarCompra();
   }
+  /* V5 (orden de Alonso, 28 dic 2026): su maestra se completa con
+     la de Finanzas de hoy — se agregan los productos que le falten,
+     con su precio y su categoría, y las categorías que le falten —
+     y se siembran las compras recurrentes de Finanzas como punto
+     de partida para que empiece a llenar, ya con la cadena de
+     domingos alternados (los mismos días de compra de Alejandro,
+     porque van juntos). SOLO AGREGA: no borra ni sobrescribe nada
+     de ella (ni precios, ni su compra de Azúcar, ni sus checks).
+     Excluida por orden expresa: la compra de Leche. Sin día de
+     peluquero: eso es solo de la app de Alejandro. Corre una sola
+     vez (bandera sistemaComprasV5) y es idempotente: cada siembra
+     revisa por nombre antes de agregar. */
+  if (!compra.sistemaComprasV5){
+    var catPorNombreV5 = {};
+    fzCategoriasLista().forEach(function(c){ catPorNombreV5[normalizarNombre(c.nombre)] = c; });
+    FZ_CATEGORIAS_FINANZAS_V5.forEach(function(cf){
+      if (catPorNombreV5[normalizarNombre(cf[0])]) return;
+      var catsV5 = fzCategoriasLista();
+      var nuevaCatV5 = { id: fzSiguienteId(catsV5), nombre: cf[0], color: cf[1] };
+      catsV5.push(nuevaCatV5);
+      catPorNombreV5[normalizarNombre(cf[0])] = nuevaCatV5;
+    });
+    var cubiertosV5 = {};
+    fzMaestraLista().forEach(function(m){
+      cubiertosV5[FZ_EQUIV_NOMBRES[normalizarNombre(m.nombre)] || normalizarNombre(m.nombre)] = true;
+      cubiertosV5[normalizarNombre(m.nombre)] = true;
+    });
+    FZ_MAESTRA_FINANZAS_V5.forEach(function(f){
+      if (cubiertosV5[f[0]]) return;
+      cubiertosV5[f[0]] = true;
+      var listaV5 = fzMaestraLista();
+      var catV5 = catPorNombreV5[normalizarNombre(f[3])];
+      listaV5.push({ id: fzSiguienteId(listaV5), nombre: f[2], precioCents: Math.round(f[1] * 100),
+        categoriaId: catV5 ? catV5.id : null });
+    });
+    var porClaveV5 = {};
+    fzMaestraLista().forEach(function(m){
+      var claveMV5 = FZ_EQUIV_NOMBRES[normalizarNombre(m.nombre)] || normalizarNombre(m.nombre);
+      if (!porClaveV5[claveMV5]) porClaveV5[claveMV5] = m;
+      if (!porClaveV5[normalizarNombre(m.nombre)]) porClaveV5[normalizarNombre(m.nombre)] = m;
+    });
+    FZ_COMPRAS_FINANZAS_V5.forEach(function(s){
+      var mS = porClaveV5[s[0]];
+      if (!mS) return;
+      var yaEstaV5 = fzRecLista().some(function(r){
+        var rm = fzMaestraPorId(r.maestraId);
+        var claveR = rm ? (FZ_EQUIV_NOMBRES[normalizarNombre(rm.nombre)] || normalizarNombre(rm.nombre)) : normalizarNombre(r.nombre || "");
+        if (claveR !== s[0]) return false;
+        if (s[0] === "azucar") return true;
+        return r.frecuencia === s[2] &&
+          (s[2] !== "personalizada" || Math.round(Number(r.dias) || 30) === s[3]) &&
+          r.inicioISO === s[4];
+      });
+      if (yaEstaV5) return;
+      var recsV5 = fzRecLista();
+      recsV5.push({ id: fzSiguienteId(recsV5), maestraId: mS.id, nombre: mS.nombre,
+        precioCents: Math.round(Number(mS.precioCents) || 0), cantidad: s[1],
+        frecuencia: s[2], dias: s[3], inicioISO: s[4] });
+    });
+    compra.sistemaComprasV5 = true;
+    guardarCompra();
+  }
 }
 /* La maestra de Finanzas tal como la tiene Alonso (26 dic 2026):
    [nombre normalizado, precio en pesos, nombre para agregar,
@@ -2322,6 +2384,220 @@ var FZ_EQUIV_NOMBRES = {
   "cerillos o encendedor": "fosforos flama",
   "papel de bano": "papel higienico elite 32 rollos"
 };
+/* Las 8 categorías de Finanzas con su color (dato vivo del
+   28 dic 2026), por si a ella le faltara alguna: la V5 solo la
+   agrega, no renombra ni recolorea las suyas. */
+var FZ_CATEGORIAS_FINANZAS_V5 = [
+  ["Carnes y proteína", "#e0a48c"],
+  ["Lácteos y huevo", "#ecd28f"],
+  ["Abarrotes", "#d9c49a"],
+  ["Bebidas", "#9dbfd6"],
+  ["Limpieza", "#a9cbb8"],
+  ["Higiene personal", "#c3aed6"],
+  ["Hogar y desechables", "#b3c48d"],
+  ["Mascota", "#dfb287"]
+];
+/* La maestra de Finanzas TAL COMO ESTÁ HOY (28 dic 2026, dato vivo
+   de su pestaña Despensa): [nombre normalizado, precio en pesos,
+   nombre para agregar, categoría de Finanzas]. La V5 agrega a la
+   maestra de Patito los que le falten, con su precio y categoría;
+   los que ya son de ella NO se tocan (ni precio ni categoría). */
+var FZ_MAESTRA_FINANZAS_V5 = [
+  ["huevo reja", 70, "Huevo reja", "Lácteos y huevo"],
+  ["alimento aslan", 600, "Alimento Aslan", "Mascota"],
+  ["pollo", 200, "Pollo", "Carnes y proteína"],
+  ["pescado", 250, "Pescado", "Carnes y proteína"],
+  ["leche granja", 24, "Leche Granja", "Lácteos y huevo"],
+  ["azucar", 52, "Azúcar", "Abarrotes"],
+  ["aceite nutrioli 850 ml", 42.9, "Aceite Nutrioli 850 ml", "Abarrotes"],
+  ["vinagre blanco 1 l", 16, "Vinagre blanco 1 L", "Abarrotes"],
+  ["sopa knorr", 25, "Sopa Knorr", "Abarrotes"],
+  ["jabon zote", 14.5, "Jabón Zote", "Limpieza"],
+  ["detergente 123 aloe vera 800 g", 32.5, "Detergente 123 Aloe Vera 800 g", "Limpieza"],
+  ["servilletas suavel 380 pz", 36, "Servilletas Suavel 380 pz", "Hogar y desechables"],
+  ["fosforos flama", 38, "Fósforos Flama", "Hogar y desechables"],
+  ["papel aluminio", 20, "Papel aluminio", "Hogar y desechables"],
+  ["papel higienico elite 32 rollos", 160, "Papel higiénico Elite 32 rollos", "Hogar y desechables"],
+  ["coctel de frutas", 75, "Cóctel de frutas", "Abarrotes"],
+  ["durazno en almibar", 61, "Durazno en almíbar", "Abarrotes"],
+  ["cafe", 160, "Café", "Abarrotes"],
+  ["saladitas", 37, "Saladitas", "Abarrotes"],
+  ["lentejas", 24, "Lentejas", "Abarrotes"],
+  ["harina", 20, "Harina", "Abarrotes"],
+  ["mantequilla", 30, "Mantequilla", "Lácteos y huevo"],
+  ["vasos desechables", 25, "Vasos desechables", "Hogar y desechables"],
+  ["bolsas de basura", 45, "Bolsas de basura", "Hogar y desechables"],
+  ["carne molida", 150, "Carne molida", "Carnes y proteína"],
+  ["bisteces de res", 100, "Bisteces de res", "Carnes y proteína"],
+  ["atun", 25, "Atún", "Carnes y proteína"],
+  ["chuleta", 100, "Chuleta", "Carnes y proteína"],
+  ["jamon", 45, "Jamón", "Carnes y proteína"],
+  ["mayonesa", 60, "Mayonesa", "Abarrotes"],
+  ["media crema", 20, "Media crema", "Lácteos y huevo"],
+  ["pasta", 18, "Pasta", "Abarrotes"],
+  ["arroz", 26, "Arroz", "Abarrotes"],
+  ["frijol", 34, "Frijol", "Abarrotes"],
+  ["sal", 24, "Sal", "Abarrotes"],
+  ["tortillas de harina", 25, "Tortillas de harina", "Abarrotes"],
+  ["cloro 2 litros", 22, "Cloro 2 litros", "Limpieza"],
+  ["pinol", 32, "Pinol", "Limpieza"],
+  ["pasta dental", 45, "Pasta dental", "Higiene personal"],
+  ["shampoo", 120, "Shampoo", "Higiene personal"],
+  ["milanesa", 100, "Milanesa", "Carnes y proteína"],
+  ["chorizo", 55, "Chorizo", "Carnes y proteína"],
+  ["leche condensada lechera", 28, "Leche condensada Lechera", "Lácteos y huevo"],
+  ["tocino", 68, "Tocino", "Carnes y proteína"],
+  ["queso oaxaca", 85, "Queso Oaxaca", "Lácteos y huevo"],
+  ["yogurt natural 1 l", 42, "Yogurt natural 1 L", "Lácteos y huevo"],
+  ["sardinas", 28, "Sardinas", "Carnes y proteína"],
+  ["leche evaporada", 22, "Leche evaporada", "Lácteos y huevo"],
+  ["pechuga de pollo", 95, "Pechuga de pollo", "Carnes y proteína"],
+  ["costilla de res", 115, "Costilla de res", "Carnes y proteína"],
+  ["queso crema", 38, "Queso crema", "Lácteos y huevo"],
+  ["salsa valentina", 22, "Salsa Valentina", "Abarrotes"],
+  ["mostaza", 28, "Mostaza", "Abarrotes"],
+  ["harina de maiz maseca 1 kg", 24, "Harina de maíz Maseca 1 kg", "Abarrotes"],
+  ["queso panela", 70, "Queso panela", "Lácteos y huevo"],
+  ["miel de abeja", 85, "Miel de abeja", "Abarrotes"],
+  ["catsup", 35, "Catsup", "Abarrotes"],
+  ["cereal de caja", 55, "Cereal de caja", "Abarrotes"],
+  ["avena", 28, "Avena", "Abarrotes"],
+  ["garbanzos", 30, "Garbanzos", "Abarrotes"],
+  ["mermelada", 42, "Mermelada", "Abarrotes"],
+  ["gelatina en polvo", 15, "Gelatina en polvo", "Abarrotes"],
+  ["caldo de pollo en cubos", 30, "Caldo de pollo en cubos", "Abarrotes"],
+  ["jabon lavatrastes axion", 32, "Jabón lavatrastes Axion", "Limpieza"],
+  ["galletas marias", 18, "Galletas Marías", "Abarrotes"],
+  ["chocolate en polvo", 48, "Chocolate en polvo", "Abarrotes"],
+  ["atole en sobre", 12, "Atole en sobre", "Abarrotes"],
+  ["te de manzanilla", 30, "Té de manzanilla", "Bebidas"],
+  ["jugo de naranja 1 l", 38, "Jugo de naranja 1 L", "Bebidas"],
+  ["recarga de garrafon 20 l", 45, "Recarga de garrafón 20 L", "Bebidas"],
+  ["pure de tomate en caja", 14, "Puré de tomate en caja", "Abarrotes"],
+  ["fibra esponja", 15, "Fibra esponja", "Limpieza"],
+  ["enjuague bucal", 65, "Enjuague bucal", "Higiene personal"],
+  ["contenedores desechables", 40, "Contenedores desechables", "Hogar y desechables"],
+  ["crema corporal", 60, "Crema corporal", "Higiene personal"],
+  ["aromatizante", 45, "Aromatizante", "Limpieza"],
+  ["limpiador multiusos fabuloso 1 l", 28, "Limpiador multiusos Fabuloso 1 L", "Limpieza"],
+  ["desodorante", 70, "Desodorante", "Higiene personal"],
+  ["pilas aa paquete", 60, "Pilas AA paquete", "Hogar y desechables"],
+  ["foco led", 45, "Foco LED", "Hogar y desechables"],
+  ["caja de sobres pedigree 24 pzas", 255, "Caja de sobres Pedigree 24 pzas", "Mascota"],
+  ["bolsas tipo ziploc", 35, "Bolsas tipo ziploc", "Hogar y desechables"],
+  ["cepillo de dientes", 25, "Cepillo de dientes", "Higiene personal"],
+  ["salchichas", 45, "Salchichas", "Carnes y proteína"],
+  ["jabon roma", 43, "Jabón Roma", "Limpieza"],
+  ["pan de caja", 49, "Pan de caja", "Abarrotes"],
+  ["queso manchego", 78, "Queso manchego", "Lácteos y huevo"],
+  ["leche deslactosada", 26, "Leche deslactosada", "Lácteos y huevo"],
+  ["desengrasante", 35, "Desengrasante", "Limpieza"],
+  ["suavizante", 38, "Suavizante", "Limpieza"],
+  ["jabon de tocador", 15, "Jabón de tocador", "Higiene personal"],
+  ["chiles jalapenos en escabeche", 28, "Chiles jalapeños en escabeche", "Abarrotes"],
+  ["agua mineral", 18, "Agua mineral", "Bebidas"],
+  ["premios para perro", 55, "Premios para perro", "Mascota"],
+  ["rastrillos desechables", 45, "Rastrillos desechables", "Higiene personal"],
+  ["refresco", 48, "Refresco", "Bebidas"],
+  ["servitoallas", 28, "Servitoallas", "Hogar y desechables"],
+  ["encendedor", 15, "Encendedor", "Hogar y desechables"],
+  ["shampoo para perro", 90, "Shampoo para perro", "Mascota"],
+  ["cubeta", 45, "Cubeta", "Limpieza"],
+  ["recogedor", 35, "Recogedor", "Limpieza"],
+  ["trapeador", 65, "Trapeador", "Limpieza"],
+  ["escoba", 55, "Escoba", "Limpieza"],
+  ["carne para asar", 180, "Carne para asar", "Carnes y proteína"],
+  ["filete de tilapia", 120, "Filete de tilapia", "Carnes y proteína"],
+  ["camarones", 220, "Camarones", "Carnes y proteína"],
+  ["longaniza", 65, "Longaniza", "Carnes y proteína"],
+  ["jamon de pavo", 55, "Jamón de pavo", "Carnes y proteína"],
+  ["yogurt bebible", 35, "Yogurt bebible", "Lácteos y huevo"],
+  ["queso asadero", 75, "Queso asadero", "Lácteos y huevo"],
+  ["crema acida", 32, "Crema ácida", "Lácteos y huevo"],
+  ["leche en polvo", 95, "Leche en polvo", "Lácteos y huevo"],
+  ["yogurt griego", 48, "Yogurt griego", "Lácteos y huevo"],
+  ["queso cottage", 45, "Queso cottage", "Lácteos y huevo"],
+  ["tortillas de maiz", 15, "Tortillas de maíz", "Abarrotes"],
+  ["aceite de oliva", 95, "Aceite de oliva", "Abarrotes"],
+  ["salsa de soya", 28, "Salsa de soya", "Abarrotes"],
+  ["frijoles refritos en lata", 22, "Frijoles refritos en lata", "Abarrotes"],
+  ["elote en lata", 18, "Elote en lata", "Abarrotes"],
+  ["maicena", 18, "Maicena", "Abarrotes"],
+  ["polvo para hornear", 25, "Polvo para hornear", "Abarrotes"],
+  ["vainilla", 30, "Vainilla", "Abarrotes"],
+  ["tostadas", 28, "Tostadas", "Abarrotes"],
+  ["totopos", 32, "Totopos", "Abarrotes"],
+  ["jugo de manzana 1 l", 36, "Jugo de manzana 1 L", "Bebidas"],
+  ["agua embotellada 1.5 l", 14, "Agua embotellada 1.5 L", "Bebidas"],
+  ["electrolitos (suero oral)", 28, "Electrolitos (suero oral)", "Bebidas"],
+  ["te verde", 32, "Té verde", "Bebidas"],
+  ["chocolate de mesa", 55, "Chocolate de mesa", "Bebidas"],
+  ["detergente liquido", 85, "Detergente líquido", "Limpieza"],
+  ["limpiavidrios", 32, "Limpiavidrios", "Limpieza"],
+  ["guantes de hule", 28, "Guantes de hule", "Limpieza"],
+  ["insecticida en aerosol", 65, "Insecticida en aerosol", "Limpieza"],
+  ["acondicionador", 85, "Acondicionador", "Higiene personal"],
+  ["hilo dental", 35, "Hilo dental", "Higiene personal"],
+  ["cotonetes", 22, "Cotonetes", "Higiene personal"],
+  ["protector solar", 120, "Protector solar", "Higiene personal"],
+  ["jabon liquido para manos", 38, "Jabón líquido para manos", "Higiene personal"],
+  ["toallitas humedas", 40, "Toallitas húmedas", "Higiene personal"],
+  ["platos desechables", 30, "Platos desechables", "Hogar y desechables"],
+  ["cubiertos desechables", 22, "Cubiertos desechables", "Hogar y desechables"],
+  ["papel encerado", 28, "Papel encerado", "Hogar y desechables"],
+  ["charolas de aluminio", 35, "Charolas de aluminio", "Hogar y desechables"],
+  ["veladora", 25, "Veladora", "Hogar y desechables"],
+  ["pilas aaa paquete", 55, "Pilas AAA paquete", "Hogar y desechables"],
+  ["hueso de carnaza", 45, "Hueso de carnaza", "Mascota"],
+  ["bolsas para desechos de perro", 35, "Bolsas para desechos de perro", "Mascota"],
+  ["cepillo para perro", 55, "Cepillo para perro", "Mascota"],
+  ["juguete para perro", 50, "Juguete para perro", "Mascota"]
+];
+/* Las compras recurrentes vigentes de Finanzas (28 dic 2026, dato
+   vivo), para sembrarlas en Patito como punto de partida:
+   [producto normalizado, cantidad, frecuencia de Patito, días (solo
+   personalizada), primera compra]. Los ritmos se traducen al motor
+   de Patito: cada 3 semanas = personalizada de 21 días; cada 15
+   días = quincenal; el garrafón cada 10 días = personalizada.
+   EXCLUIDA por orden expresa de Alonso: la compra de Leche (el
+   producto Leche Granja sí va en la maestra). La del Azúcar va en
+   la lista pero la migración NO la duplica: si ella ya tiene su
+   compra de Azúcar, se respeta la suya. */
+var FZ_COMPRAS_FINANZAS_V5 = [
+  ["huevo reja", 1, "personalizada", 21, "2026-12-23"],
+  ["alimento aslan", 1, "bimestral", 30, "2026-12-25"],
+  ["pollo", 1, "semanal", 30, "2027-01-03"],
+  ["azucar", 1, "mensual", 30, "2026-12-26"],
+  ["aceite nutrioli 850 ml", 1, "mensual", 30, "2026-12-25"],
+  ["milanesa", 1, "quincenal", 30, "2027-01-03"],
+  ["vinagre blanco 1 l", 1, "personalizada", 21, "2027-01-17"],
+  ["sopa knorr", 3, "quincenal", 30, "2027-01-03"],
+  ["jabon zote", 1, "quincenal", 30, "2027-01-03"],
+  ["detergente 123 aloe vera 800 g", 2, "quincenal", 30, "2026-12-25"],
+  ["servilletas suavel 380 pz", 1, "personalizada", 21, "2026-12-25"],
+  ["fosforos flama", 1, "bimestral", 30, "2026-12-25"],
+  ["papel higienico elite 32 rollos", 1, "personalizada", 21, "2026-12-25"],
+  ["cafe", 1, "mensual", 30, "2026-12-26"],
+  ["cloro 2 litros", 1, "quincenal", 30, "2027-01-03"],
+  ["pasta dental", 1, "personalizada", 21, "2026-12-20"],
+  ["shampoo", 1, "bimestral", 30, "2026-12-15"],
+  ["carne molida", 1, "semanal", 30, "2027-01-10"],
+  ["bisteces de res", 1, "semanal", 30, "2027-01-10"],
+  ["pescado", 1, "quincenal", 30, "2027-01-10"],
+  ["mantequilla", 1, "personalizada", 21, "2027-01-24"],
+  ["media crema", 1, "quincenal", 30, "2027-01-10"],
+  ["catsup", 1, "mensual", 30, "2027-02-07"],
+  ["pure de tomate en caja", 1, "quincenal", 30, "2027-01-10"],
+  ["pasta", 1, "quincenal", 30, "2027-01-10"],
+  ["avena", 1, "quincenal", 30, "2027-01-24"],
+  ["harina de maiz maseca 1 kg", 1, "mensual", 30, "2027-01-17"],
+  ["recarga de garrafon 20 l", 1, "personalizada", 10, "2027-01-10"],
+  ["fibra esponja", 2, "mensual", 30, "2027-01-10"],
+  ["pasta dental", 1, "mensual", 30, "2027-01-10"],
+  ["mayonesa", 1, "semanal", 30, "2027-01-10"],
+  ["desodorante", 1, "mensual", 30, "2027-01-03"],
+  ["bolsas de basura", 1, "mensual", 30, "2027-01-24"]
+];
 function fzVeces(r){ return r.frecuencia === "semanal" ? 2 : 1; }
 function fzCantidad(r){ return Math.max(1, Math.round(Number(r.cantidad) || 1)); }
 function fzPrecioUnitario(r){
@@ -2352,39 +2628,41 @@ function fzCostoCiclo(r){ return fzPrecioUnitario(r) * fzCantidad(r) * fzVeces(r
    tramo arranca en la quincena de inicio de la lista, así la
    primera compra también se aparta desde la primer quincena.) Desde la V3 las
    ocurrencias ya no son las fechas naturales: son sus CORRIDAS
-   (primer/tercer domingo, con el adelanto de Finanzas), así el
+   (domingos alternados en cadena desde el 3 ene 2027, con el
+   adelanto de Finanzas), así el
    tramo se reparte entre las quincenas que van de corrida a
    corrida y sigue sumando exacto al centavo. */
 function fzQuincenaAbs(f){
   return (f.getFullYear() - 2027) * 24 + f.getMonth() * 2 + (f.getDate() > 15 ? 2 : 1);
 }
 /* ---------- Corridas de domingo (el modelo de Finanzas) ----------
-   REGLA DE ALONSO: las compras de despensa SOLO caen en dos días de
-   cada mes — el primer domingo y el TERCER domingo. Cada compra tiene
-   su fecha natural según su ritmo y se programa en la ÚLTIMA corrida
-   en o antes de esa fecha: lo que caería entre semana se ADELANTA a
-   la corrida anterior de ese mes; si la fecha natural cae antes del
-   primer domingo, va en el primer domingo. Dos fechas naturales que
-   caen en la misma corrida son UNA sola compra ese día. Como en
-   Finanzas, una ocurrencia solo cuenta si su corrida no cae antes de
-   la fecha de inicio de la lista (esa primera compra es la que
-   arranca y no se junta). */
-function fzDomingoDelMes(anio, mes, n){
-  var dow = new Date(anio, mes, 1).getDay(); // 0 = domingo
-  var primerDomingo = dow === 0 ? 1 : 8 - dow;
-  return new Date(anio, mes, primerDomingo + (n - 1) * 7);
+   REGLA DE ALONSO (actualizada el 28 dic 2026): las compras de
+   despensa SOLO caen en domingos de corrida — un domingo sí y uno
+   no, en cadena continua anclada al domingo 3 de enero de 2027
+   (3 ene, 17 ene, 31 ene, 14 feb, 28 feb, …), sin contar por mes
+   ni importar que un mes tenga 5 domingos. Son LOS MISMOS días de
+   corrida de la Finanzas de Alejandro, porque van a comprar JUNTOS.
+   (Hasta el 27 dic 2026 las corridas eran el primer y el tercer
+   domingo de cada mes.) Cada compra tiene su fecha natural según
+   su ritmo y se programa en la ÚLTIMA corrida en o antes de esa
+   fecha: lo que caería entre semana se ADELANTA a la corrida
+   anterior. Dos fechas naturales que caen en la misma corrida son
+   UNA sola compra ese día. Como en Finanzas, una ocurrencia solo
+   cuenta si su corrida no cae antes de la fecha de inicio de la
+   lista (esa primera compra es la que arranca y no se junta). */
+var FZ_ANCLA_CORRIDA = new Date(2027, 0, 3); // domingo 3 de enero de 2027
+function fzEsCorrida(f){
+  if (f.getDay() !== 0) return false;
+  var semanas = Math.round((f - FZ_ANCLA_CORRIDA) / 604800000);
+  return ((semanas % 2) + 2) % 2 === 0;
 }
 function fzSnapCorrida(f){
-  var d1 = fzDomingoDelMes(f.getFullYear(), f.getMonth(), 1);
-  var d3 = fzDomingoDelMes(f.getFullYear(), f.getMonth(), 3);
-  if (f <= d1) return d1;
-  if (f < d3) return d1;
-  return d3;
+  var dias = Math.round((f - FZ_ANCLA_CORRIDA) / 86400000);
+  var k = Math.floor(dias / 14);
+  return new Date(2027, 0, 3 + 14 * k);
 }
 function fzEtiquetaCorrida(f){
-  if (fechaISO(f) === fechaISO(fzDomingoDelMes(f.getFullYear(), f.getMonth(), 1))) return "primer domingo";
-  if (fechaISO(f) === fechaISO(fzDomingoDelMes(f.getFullYear(), f.getMonth(), 3))) return "tercer domingo";
-  return "domingo";
+  return fzEsCorrida(f) ? "domingo de corrida" : "domingo";
 }
 /* Las fechas REALES de compra de una recurrente: sus fechas naturales
    ya ajustadas a su corrida, sin repetir corrida, en orden. */
@@ -2526,9 +2804,22 @@ function fzOpcionesFrecuencia(sel){
   }).join("");
 }
 function fzOpcionesMaestra(selId){
-  return fzMaestraLista().map(function(m){
+  /* El selector sale agrupado por categoría, como en Finanzas
+     (mejora del 28 dic 2026): un grupo por categoría con sus
+     productos, y al final los que no tienen categoría. */
+  function opcionMz(m){
     return '<option value="' + m.id + '"' + (m.id === selId ? " selected" : "") + '>' + esc(m.nombre) + ' · ' + dinero(m.precioCents) + '</option>';
-  }).join("");
+  }
+  var htmlMz = "";
+  fzCategoriasLista().forEach(function(cat){
+    var suyos = fzMaestraLista().filter(function(m){ return m.categoriaId === cat.id; });
+    if (!suyos.length) return;
+    htmlMz += '<optgroup label="' + esc(cat.nombre) + '">' + suyos.map(opcionMz).join("") + '</optgroup>';
+  });
+  var sinCatMz = fzMaestraLista().filter(function(m){ return m.categoriaId == null || !fzCategoriaPorId(m.categoriaId); });
+  if (sinCatMz.length) htmlMz += '<optgroup label="Sin categoría">' + sinCatMz.map(opcionMz).join("") + '</optgroup>';
+  if (!htmlMz) htmlMz = fzMaestraLista().map(opcionMz).join("");
+  return htmlMz;
 }
 
 function guardarCompra(){
@@ -2669,7 +2960,7 @@ function renderCompras(){
       '</div>';
   }
 
-  var filasRecs = recs.length ? recs.map(function(r){
+  function filaRec(r){
     if (fzEditRecId === r.id){
       return '<li class="fz-card fz-reccard">' + camposRec("fzr", r) +
         '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" data-fzr-listo="' + r.id + '">Listo</button></div></li>';
@@ -2688,16 +2979,41 @@ function renderCompras(){
       '<p class="fz-det">Apartas <b>' + dinero(fzApartado(r, enCurso)) + '</b> en la quincena en curso para esta compra' +
         (prox ? ' · próxima compra: <b>' + fechaLarga(prox) + '</b> (' + fzEtiquetaCorrida(prox) + ')' : '') + '</p>' +
       '<div class="fz-btnrow">' + botones + '</div></li>';
-  }).join("") : '<li class="fz-card fz-vacio">Sin compras todavía. Agrega la primera aquí arriba: elige el producto de la maestra, la cantidad, la fecha y cada cuánto se compra.</li>';
+  }
+  /* La lista de compras recurrentes sale AGRUPADA POR CATEGORÍA,
+     como en Finanzas (mejora del 28 dic 2026): encabezado con el
+     color de la categoría y cuántas compras tiene; cada compra se
+     agrupa según la categoría de su producto de la maestra. */
+  var filasRecs = "";
+  if (!recs.length){
+    filasRecs = '<li class="fz-card fz-vacio">Sin compras todavía. Agrega la primera aquí arriba: elige el producto de la maestra, la cantidad, la fecha y cada cuánto se compra.</li>';
+  } else {
+    var recsEnGrupo = {};
+    categorias.forEach(function(cat){
+      var suyas = recs.filter(function(r){
+        var m = fzMaestraPorId(r.maestraId);
+        return m && m.categoriaId === cat.id;
+      });
+      if (!suyas.length) return;
+      filasRecs += '<li class="fz-catrow"><span class="fz-cat" style="background:' + esc(cat.color) + '">' + esc(cat.nombre) + '</span>' +
+        '<span class="fz-catcount">' + suyas.length + (suyas.length === 1 ? ' compra' : ' compras') + '</span></li>';
+      suyas.forEach(function(r){ recsEnGrupo[r.id] = true; filasRecs += filaRec(r); });
+    });
+    var recsSinCat = recs.filter(function(r){ return !recsEnGrupo[r.id]; });
+    if (recsSinCat.length){
+      filasRecs += '<li class="fz-catrow"><span class="fz-cat" style="background:#e8e2d2">Sin categoría</span>' +
+        '<span class="fz-catcount">' + recsSinCat.length + (recsSinCat.length === 1 ? ' compra' : ' compras') + '</span></li>' +
+        recsSinCat.map(filaRec).join("");
+    }
+  }
 
   /* ---------- Calendario de compras (como el de Finanzas) ----------
-     Todas las ocurrencias ya vienen ajustadas a su corrida (primer o
-     tercer domingo); al picar un día marcado se abre su lista con
-     checks, y marcar comprado se refleja en el calendario y en la
-     Proyección. Los días de corrida (primer y tercer domingo de cada
-     mes) se marcan SIEMPRE, haya o no compras ese día: al picarlos se
-     abre su panel con su lista o en blanco (orden de Alonso,
-     26 dic 2026). */
+     Todas las ocurrencias ya vienen ajustadas a su corrida (domingo
+     alternado de la cadena); al picar un día marcado se abre su
+     lista con checks, y marcar comprado se refleja en el calendario
+     y en la Proyección. Los días de corrida se marcan SIEMPRE, haya
+     o no compras ese día: al picarlos se abre su panel con su lista
+     o en blanco (orden de Alonso, 26 dic 2026). */
   var calOcc = [];
   recs.forEach(function(r){
     fzFechasCorrida(r).forEach(function(iso){
@@ -2733,12 +3049,10 @@ function renderCompras(){
     var celdas = "";
     ["D","L","M","M","J","V","S"].forEach(function(d){ celdas += '<span class="fz-cal-dow">' + d + '</span>'; });
     for (var v = 0; v < primerDow; v++) celdas += '<span></span>';
-    var corridaDia1 = fzDomingoDelMes(calAnio, calMesIdx, 1).getDate();
-    var corridaDia3 = fzDomingoDelMes(calAnio, calMesIdx, 3).getDate();
     for (var dia = 1; dia <= diasMes; dia++){
       var isoDia = fzCalMes + "-" + String(dia).padStart(2, "0");
       var listaDia = calPorFecha[isoDia] || [];
-      if (!listaDia.length && dia !== corridaDia1 && dia !== corridaDia3){
+      if (!listaDia.length && !fzEsCorrida(new Date(calAnio, calMesIdx, dia))){
         celdas += '<span class="fz-cal-dia' + (isoDia === hoyISO ? " hoy" : "") + '">' + dia + '</span>';
       } else {
         var todasOk = listaDia.length > 0 && listaDia.every(function(o){ return o.comprada; });
@@ -2754,8 +3068,7 @@ function renderCompras(){
     var panel = '<div class="fz-dia-panel"><h3 class="fz-h" style="font-size:1.05rem;text-transform:capitalize">' +
       fechaLarga(fSel) + ' · ' + fzEtiquetaCorrida(fSel) + '</h3>';
     if (!diaOcc.length){
-      var selEsCorrida = fSel.getDate() === fzDomingoDelMes(fSel.getFullYear(), fSel.getMonth(), 1).getDate() ||
-                         fSel.getDate() === fzDomingoDelMes(fSel.getFullYear(), fSel.getMonth(), 3).getDate();
+      var selEsCorrida = fzEsCorrida(fSel);
       panel += selEsCorrida ? '<ul class="fz-lista"></ul>' : '<p class="fz-nota">Ese día no toca ninguna compra. Pica un día marcado del calendario.</p>';
     } else {
       panel += '<ul class="fz-lista">' + diaOcc.map(function(o){
@@ -2782,7 +3095,7 @@ function renderCompras(){
 
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Compras</h1>' +
-    '<p style="margin:.25rem 0 0">Ahora tus compras funcionan como las de Finanzas: una <strong>maestra de precios</strong> con tus precios agrupada por <strong>categorías</strong>, y <strong>compras recurrentes</strong> que se van <strong>apartando poco a poco</strong> cada quincena. Las compras caen solo en <strong>corrida</strong>: el primer o el tercer domingo del mes, y lo que caería entre semana se adelanta a la corrida anterior. La quincena en que toca una compra queda <strong>cubierta con lo apartado</strong>, sin descontar de golpe, y todo se refleja solo en cada hoja de la proyección y en el Resumen.</p>' +
+    '<p style="margin:.25rem 0 0">Ahora tus compras funcionan como las de Finanzas: una <strong>maestra de precios</strong> con tus precios agrupada por <strong>categorías</strong>, y <strong>compras recurrentes</strong> que se van <strong>apartando poco a poco</strong> cada quincena. Las compras caen solo en <strong>corrida</strong>: un domingo sí y uno no, en cadena desde el domingo 3 de enero de 2027 — los mismos días que compra Alejandro, porque van a comprar juntos — y lo que caería entre semana se adelanta a la corrida anterior. La quincena en que toca una compra queda <strong>cubierta con lo apartado</strong>, sin descontar de golpe, y todo se refleja solo en cada hoja de la proyección y en el Resumen.</p>' +
     '<div class="fz">' +
       '<section class="fz-card" aria-label="Tu apartado de compras">' +
         '<p class="fz-sub">Tu apartado de compras</p>' +
@@ -2816,7 +3129,7 @@ function renderCompras(){
         '<h2 class="fz-h">Nueva compra recurrente</h2>' +
         camposRec("fzn", null) +
         '<div class="fz-btnrow"><button type="button" class="fz-btn fz-btn-clay" id="fzn-agregar">Agregar compra</button></div>' +
-        '<p class="fz-nota">De cada compra apartas un poco cada quincena —su monto repartido entre las quincenas que faltan para que toque—, así la quincena de la compra ya está cubierta y el sobrante no se cae de golpe. La fecha que pongas es el ritmo de la compra: su día real siempre cae en la corrida (primer o tercer domingo) que le toca, como en el calendario de abajo.</p>' +
+        '<p class="fz-nota">De cada compra apartas un poco cada quincena —su monto repartido entre las quincenas que faltan para que toque—, así la quincena de la compra ya está cubierta y el sobrante no se cae de golpe. La fecha que pongas es el ritmo de la compra: su día real siempre cae en la corrida (el domingo alternado de la cadena) que le toca, como en el calendario de abajo.</p>' +
       '</section>' +
       '<section aria-label="Compras recurrentes">' +
         '<h2 class="fz-h" style="margin-top:1.25rem">Compras recurrentes</h2>' +
@@ -2824,7 +3137,7 @@ function renderCompras(){
       '</section>' +
       '<section class="fz-card" aria-label="Calendario de compras">' +
         '<h2 class="fz-h">Calendario de compras</h2>' +
-        '<p class="fz-nota">Las compras solo caen el primer y el tercer domingo del mes. Pica un día marcado para ver su lista y palomear lo comprado.</p>' +
+        '<p class="fz-nota">Las compras solo caen en domingo de corrida: un domingo sí y uno no, en cadena desde el 3 de enero de 2027. Pica un día marcado para ver su lista y palomear lo comprado.</p>' +
         calHtml +
       '</section>' +
     '</div></div>';
