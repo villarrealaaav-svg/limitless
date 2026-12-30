@@ -6,7 +6,7 @@
 .wrap{max-width:1180px;margin:auto;padding:14px}.k{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b5603a}
 h1{font-family:Fraunces,serif;font-size:clamp(28px,5vw,44px);margin:2px 0;text-align:center}h1 em{color:#b5603a}h2{font-family:Fraunces,serif;margin:0 0 12px}
 .pill{display:inline-block;background:#b5603a;color:#fbf8f1;border-radius:999px;padding:6px 12px;font-weight:800}
-.grid{display:grid;gap:12px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:14px}.top h2,.top h3{text-align:center}.moneyGrid{display:grid;gap:0 14px}.distGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.distGrid input{width:82px}.distGrid .row{gap:6px}.faltaRow{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee3d2}.faltaRow input[type=text]{width:100%;min-width:0}.sobraLine{text-align:center;background:#fffdf8;border:1px solid #eee3d2;border-radius:12px;padding:10px;margin:10px 0}.meal{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:6px;align-items:center;margin:5px 0}.meal select{width:100%;min-width:0;margin:0}.meal input{width:82px}.customMeal{grid-column:2/4;width:100%!important}.dayTotal{text-align:right;font-weight:800;margin-top:7px}.realRow{display:grid;grid-template-columns:1fr 118px;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed #d8c9b2}.realRow label{font-size:13px;color:#6f6255;font-weight:700}.realRow input{width:100%}.dayHead{display:flex;justify-content:space-between;gap:8px;align-items:center}.badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#b5603a;background:#f4efe4;border-radius:999px;padding:3px 8px}.otros{margin-top:8px;padding-top:8px;border-top:1px dashed #d8c9b2}.otro{display:grid;grid-template-columns:minmax(0,1fr) 82px 34px;gap:6px;margin:5px 0}.otro input{width:100%;min-width:0}.otro button{padding:7px 0}.addOtro{background:#fffdf8;color:#b5603a;border:1px solid #d8c9b2;width:100%;margin-top:5px}.summary{text-align:center}.summary .row{justify-content:center;gap:12px}.summaryLine{font-size:18px;text-align:center;padding:8px 0}.closedLine{text-align:center;color:#6f6255;padding-top:6px}input:disabled,select:disabled,button:disabled{opacity:.72}
+.grid{display:grid;gap:12px}.card{background:#fbf8f1;border:1px solid #e3d8c6;border-radius:14px;padding:14px}.top h2,.top h3{text-align:center}.moneyGrid{display:grid;gap:0 14px}.distGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.distGrid input{width:82px}.distGrid .row{gap:6px}.faltaRow{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee3d2}.faltaRow input[type=text]{width:100%;min-width:0}.sobraLine{text-align:center;background:#fffdf8;border:1px solid #eee3d2;border-radius:12px;padding:10px;margin:10px 0}.meal{display:grid;grid-template-columns:64px minmax(0,1fr) 82px;gap:6px;align-items:center;margin:5px 0}.meal select{width:100%;min-width:0;margin:0}.meal input{width:82px}.customMeal{grid-column:2/4;width:100%!important}.dayTotal{text-align:right;font-weight:800;margin-top:7px}.realRow{display:grid;grid-template-columns:1fr 118px;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed #d8c9b2}.realRow label{font-size:13px;color:#6f6255;font-weight:700}.realRow input{width:100%}.notaRow{margin-top:6px}.notaRow label{font-size:13px;color:#6f6255;font-weight:700;display:block;margin-bottom:3px}.notaRow input{width:100%}.dayHead{display:flex;justify-content:space-between;gap:8px;align-items:center}.badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#b5603a;background:#f4efe4;border-radius:999px;padding:3px 8px}.otros{margin-top:8px;padding-top:8px;border-top:1px dashed #d8c9b2}.otro{display:grid;grid-template-columns:minmax(0,1fr) 82px 34px;gap:6px;margin:5px 0}.otro input{width:100%;min-width:0}.otro button{padding:7px 0}.addOtro{background:#fffdf8;color:#b5603a;border:1px solid #d8c9b2;width:100%;margin-top:5px}.summary{text-align:center}.summary .row{justify-content:center;gap:12px}.summaryLine{font-size:18px;text-align:center;padding:8px 0}.closedLine{text-align:center;color:#6f6255;padding-top:6px}input:disabled,select:disabled,button:disabled{opacity:.72}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eee3d2}.row:last-child{border:0}
 input,select{font:inherit;border:1px solid #d8c9b2;border-radius:10px;padding:9px;background:#fffdf8;color:#2a2520}
 input[type=number]{width:110px;text-align:right}.big{font-size:30px;font-weight:800}.pos{color:#2e7d4f}.neg{color:#b3261e}
@@ -52,7 +52,7 @@ function publicarSobrante(sobra){
  if(clave===ultimoSobrantePub)return;ultimoSobrantePub=clave;
  clearTimeout(sobranteTimer);sobranteTimer=setTimeout(()=>{fetch(SOBRANTE_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)}).catch(()=>{ultimoSobrantePub=null})},600);
 }
-const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,gastosNP:[],faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
+const DEF={sueldo:3000,ahorro:300,pasaje:700,pollito:0,telmex:75,recarga:75,extra:0,tienen:null,sumaExtra:210,gastosNP:[],faltaPollo:null,faltaComida:null,faltaConcepto1:'Falta comprar',faltaConcepto2:'Otra compra',menu:{},precios:{},compras:{},reales:{},notas:{},nombres:{},otros:{},cierre19Aplicado:false,updatedAt:0};
 /* Compra estratégica 20 dic 2026: sobran $829 del menú 20–31; menos $200
    de colchón quedan $629. Se marcan $622 de lo que toca en la primera
    quincena de enero en la proyección real (sin contar lo ya cubierto
@@ -62,7 +62,7 @@ const ESTRATEGICAS_Q1=[3,5,7,8,10,11,12,13,14,17,20,21,22,24,32,33,34,40,42];
 const hadLocal=!!localStorage.getItem(KEY);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{});
 function normalizar(){
- S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.nombres=S.nombres||{};S.otros=S.otros||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;
+ S.menu=S.menu||{};S.precios=S.precios||{};S.compras=S.compras||{};S.reales=S.reales||{};S.notas=S.notas||{};S.nombres=S.nombres||{};S.otros=S.otros||{};S.pollito=S.pollito||0;S.updatedAt=S.updatedAt||0;
  if(!Array.isArray(S.gastosNP))S.gastosNP=[];delete S.deuda; /* la deuda se eliminó de la prueba (26 dic 2026): ya no existe ni descuenta */
  if(!S.faltaConcepto1)S.faltaConcepto1='Falta comprar';if(!S.faltaConcepto2)S.faltaConcepto2='Otra compra';
  if(S.tienen===null||S.tienen===undefined)S.tienen=(S.realTotal===undefined?2329:S.realTotal);
@@ -76,6 +76,11 @@ function normalizar(){
   S.faltaPollo=null;S.faltaConcepto1='Falta comprar';S.cierre19Aplicado=true;cambiado=true;
  }
  if(!S.estrategicaQ1){S.estrategicaQ1=true;cambiado=true} /* la etiqueta ★ se queda, pero ya NO se marcan solas: Alejandro desmarcó porque aún no se compran (22 dic 2026) */
+ if(!S.notasRealesDic){ /* Anotaciones de gasto real reportadas por Alejandro el 30 dic 2026: los días 28 y 29 ya cerraron en 0 y NO se reabren ni cambian totales ni cierres; queda solo la nota en la tarjeta del día. La nota NO entra a ningún cálculo. */
+  if(S.notas[28]===undefined)S.notas[28]='Real del día: $67 (todo el día) · sí fue chuleta ahumada; gastaron menos de los $74 del plan';
+  if(S.notas[29]===undefined)S.notas[29]='Real del día: $165 · comida de Gansito y Patito';
+  S.notasRealesDic=true;cambiado=true;
+ }
  return cambiado;
 }
 const migroLocal=normalizar();
@@ -128,6 +133,7 @@ function totalPlanDia(d){let total=0;for(const t of ['desayuno','comida','cena']
 function realDia(d){const v=S.reales[d];return(v===undefined||v===null||v==='')?null:(+v||0)}
 function totalDia(d){const r=realDia(d);return r!=null?r:totalPlanDia(d)}
 function cambiarReal(d,v){if(v===''||v===null)delete S.reales[d];else S.reales[d]=Math.max(0,+v||0);refrescarDia(d)}
+function cambiarNota(d,v){if(!S.notas)S.notas={};if(v)S.notas[d]=v;else delete S.notas[d];persist()} /* la nota del día es solo anotación: nunca entra a calc() ni cambia totales, cierres ni gastos no previstos */
 function cerradoHasta(){const hoy=new Date();let hasta=19;if(hoy.getFullYear()===2026&&hoy.getMonth()===11)hasta=Math.max(19,Math.min(31,hoy.getDate()-1));else if(hoy>new Date(2026,11,31))hasta=31;return hasta}
 function estaCerrado(d){return d<=cerradoHasta()}
 function refrescarDia(d){const total=$('totalDia-'+d);if(total)total.textContent=fmt(totalDia(d));const rn=$('realNota-'+d);if(rn)rn.textContent=realDia(d)!=null?' · real (el plan sumaba '+fmt(totalPlanDia(d))+')':'';calc()}
@@ -156,6 +162,7 @@ function dias(){
    }).join('')+
    `<div class="otros">${otrosDia(d).map(o=>`<div class="otro"><input type="text" aria-label="Otro gasto ${d} dic" value="${esc(o.concepto||'Otro gasto')}"${dis} oninput="cambiarOtro(${d},'${o.id}','concepto',this.value)" onchange="cambiarOtro(${d},'${o.id}','concepto',this.value,true)"><input type="number" min="0" step="0.01" aria-label="Monto otro gasto ${d} dic" value="${o.monto||''}" placeholder="$0"${dis} oninput="cambiarOtro(${d},'${o.id}','monto',this.value)" onchange="cambiarOtro(${d},'${o.id}','monto',this.value,true)">${cerrado?'':`<button type="button" aria-label="Quitar otro gasto" onclick="quitarOtro(${d},'${o.id}')">×</button>`}</div>`).join('')}${cerrado?'':`<button type="button" class="addOtro" onclick="agregarOtro(${d})">+ Otro gasto</button>`}</div>`+
    `<div class="realRow"><label>Gasto real del día $</label><input type="number" min="0" step="0.01" placeholder="solo si fue distinto al plan" value="${realDia(d)!=null?realDia(d):''}"${dis} oninput="cambiarReal(${d},this.value)" onchange="cambiarReal(${d},this.value);save()"></div>`+
+   `<div class="notaRow"><label>Nota del día</label><input type="text" aria-label="Nota del día ${d} dic" placeholder="Anotación del día (no cambia los totales)" value="${esc((S.notas&&S.notas[d])||'')}"${dis} oninput="cambiarNota(${d},this.value)" onchange="save()"></div>`+
    `<div class="dayTotal">Total día <span id="totalDia-${d}">${fmt(totalDia(d))}</span><span class="muted" id="realNota-${d}">${realDia(d)!=null?' · real (el plan sumaba '+fmt(totalPlanDia(d))+')':''}</span></div></div>`;
  }
  $('dias').innerHTML=h;

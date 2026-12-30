@@ -2867,6 +2867,15 @@ function renderCompras(){
   var apartadoCurso = fzApartadoEnQuincena(enCurso);
   var apartadoAnual = 0;
   for (var q = 1; q <= 24; q++) apartadoAnual += fzApartadoEnQuincena(q);
+  /* Costo promedio al mes, como la banda de la Despensa de Finanzas:
+     el costo de todo lo que toca comprar en el año (cada compra por
+     su costo en cada corrida de 2027) dividido entre 12. Es solo una
+     cifra de lectura: no aparta ni descuenta nada por sí misma. */
+  var costoAnual = 0;
+  recs.forEach(function(r){
+    var c = fzPrecioUnitario(r) * fzCantidad(r);
+    fzOcurrenciasQ(r).forEach(function(q){ if (q >= 1 && q <= 24) costoAnual += c; });
+  });
 
   var categorias = fzCategoriasLista();
   function fzOpcionesCategoria(selId){
@@ -2930,8 +2939,13 @@ function renderCompras(){
   } else {
     categorias.forEach(function(cat){
       var suyos = maestra.filter(function(m){ return m.categoriaId === cat.id; });
-      if (!suyos.length) return;
-      filasMaestra += encabezadoCategoria(cat, suyos.length) + suyos.map(filaMaestra).join("");
+      /* Como en la Despensa de Finanzas: TODAS las categorías se
+         muestran con su encabezado editable, también las que aún no
+         tienen productos (con su renglón «Sin productos todavía en
+         esta categoría.»), para poder renombrarlas, recolorearlas o
+         borrarlas aunque estén vacías. */
+      filasMaestra += encabezadoCategoria(cat, suyos.length) +
+        (suyos.length ? suyos.map(filaMaestra).join("") : '<li class="fz-row"><span class="fz-nombre">Sin productos todavía en esta categoría.</span></li>');
     });
     var sinCat = maestra.filter(function(m){ return m.categoriaId == null || !fzCategoriaPorId(m.categoriaId); });
     if (sinCat.length){
@@ -3104,6 +3118,7 @@ function renderCompras(){
           '<div><span>En el año</span><b>' + dinero(apartadoAnual) + '</b></div>' +
           '<div><span>Compras en tu lista</span><b>' + recs.length + '</b></div>' +
         '</div>' +
+        '<p class="fz-nota">Tus compras cuestan en promedio <b>' + dinero(Math.round(costoAnual / 12)) + '</b> al mes (el costo de todo lo que toca comprar en el año, dividido entre 12).</p>' +
       '</section>' +
       '<section class="fz-card" aria-label="Maestra de precios">' +
         '<h2 class="fz-h">Maestra de precios</h2>' +
