@@ -2320,6 +2320,131 @@ function asegurarSistemaCompras(){
     compra.sistemaComprasV5 = true;
     guardarCompra();
   }
+  /* V6 (orden de Alonso, 30 dic 2026, tras auditoría de contador):
+     la despensa sembrada en la V5 era la de Finanzas — pensada para
+     $3,000 POR SEMANA — y en un sueldo de $3,000 POR QUINCENA dejaba
+     las 24 quincenas de 2027 en negativo (faltante $32,255.47). Con
+     su autorización expresa («mejora, corrige, quita, mueve, agrega,
+     a tu discreción… un poco austeros pero no tanto») esta migración
+     deja la lista como despensa de UNA casa de dos personas (Saraí y
+     Nadia) que sí cabe tras el menú: quedan $495 por quincena para
+     compras y la lista corregida aparta menos que eso en las 24
+     (total 2027: $10,768.89; promedio $448.70 por quincena; la
+     más cargada, Q20, $473.93; libres de +$21.07 a +$79.15 —
+     verificado con el motor y con cuenta aparte).
+     QUITA de las compras recurrentes (la maestra NO se toca): el
+     Alimento Aslan (lo paga Alonso en Finanzas; Aslan vive en casa
+     catedral) y la proteína fresca (pollo, pescado, carne molida,
+     milanesa, bistec y demás carnes frescas), porque el Menú ya la
+     cobra como fresco en cada platillo — estaba cobrada dos veces.
+     También quita la compra de Leche (regla de la casa: sin Leche
+     en sus compras) y el duplicado de Pasta dental (queda una sola,
+     mensual). AJUSTA ritmos imposibles para dos personas (papel
+     higiénico de 32 rollos cada 60 días, no cada 21; el vinagre y
+     los fósforos, de consumo lento, cada varios meses; la sopa y el
+     detergente ya no se compran por corrida sino por mes, etc.) y
+     desfasa unos días las primeras compras para suavizar las
+     quincenas de doble corrida (Q2 y Q15). AGREGA la higiene que
+     faltaba para las dos: Toallas femeninas (producto nuevo en su
+     maestra, $50, mensual), Desodorante x2 (uno por persona) y
+     Jabón de tocador x2 mensual. Los precios siguen siendo los de
+     su maestra (los de Finanzas); el único precio nuevo es el de
+     Toallas femeninas, editable en su maestra. Corre una sola vez
+     (bandera sistemaComprasV6); lo que ella edite después a mano
+     se queda. */
+  if (!compra.sistemaComprasV6){
+    var claveV6 = function(r){
+      var m = fzMaestraPorId(r.maestraId);
+      var n = normalizarNombre(m ? m.nombre : (r.nombre || ""));
+      return FZ_EQUIV_NOMBRES[n] || n;
+    };
+    var fueraV6 = {};
+    ["alimento aslan","pollo","pescado","carne molida","milanesa","bisteces de res",
+     "pechuga de pollo","filete de tilapia","camarones","carne para asar","costilla de res",
+     "chuleta","longaniza","chorizo","tocino","salchichas","jamon","jamon de pavo",
+     "leche","leche granja"].forEach(function(k){ fueraV6[k] = true; });
+    compra.recurrentes = fzRecLista().filter(function(r){ return !fueraV6[claveV6(r)]; });
+    /* Pasta dental: una sola y mensual. */
+    var pastasV6 = fzRecLista().filter(function(r){ return claveV6(r) === "pasta dental"; });
+    if (pastasV6.length){
+      var quedaPastaV6 = null;
+      pastasV6.forEach(function(r){ if (r.frecuencia === "mensual") quedaPastaV6 = r; });
+      if (!quedaPastaV6) quedaPastaV6 = pastasV6[0];
+      quedaPastaV6.frecuencia = "mensual"; quedaPastaV6.dias = 30;
+      compra.recurrentes = fzRecLista().filter(function(r){ return claveV6(r) !== "pasta dental" || r === quedaPastaV6; });
+    }
+    /* Ritmos realistas para dos personas y desfases de primera
+       compra que suavizan los picos (verificados con el motor). */
+    var ajustesV6 = {
+      "huevo reja": { frecuencia: "personalizada", dias: 45, inicioISO: "2026-12-30" },
+      "azucar": { frecuencia: "personalizada", dias: 51, inicioISO: "2027-01-31" },
+      "aceite nutrioli 850 ml": { frecuencia: "personalizada", dias: 52, inicioISO: "2027-01-10" },
+      "vinagre blanco 1 l": { frecuencia: "personalizada", dias: 117, inicioISO: "2027-02-07" },
+      "sopa knorr": { cantidad: 2, frecuencia: "mensual", inicioISO: "2027-01-31" },
+      "jabon zote": { frecuencia: "mensual", inicioISO: "2027-02-03" },
+      "detergente 123 aloe vera 800 g": { cantidad: 1, frecuencia: "mensual", inicioISO: "2027-01-15" },
+      "servilletas suavel 380 pz": { frecuencia: "personalizada", dias: 52, inicioISO: "2027-01-10" },
+      "fosforos flama": { frecuencia: "personalizada", dias: 156, inicioISO: "2026-12-30" },
+      "papel higienico elite 32 rollos": { frecuencia: "personalizada", dias: 60, inicioISO: "2027-01-29" },
+      "cafe": { frecuencia: "bimestral", inicioISO: "2027-02-03" },
+      "cloro 2 litros": { frecuencia: "mensual", inicioISO: "2027-01-31" },
+      "shampoo": { frecuencia: "personalizada", dias: 130, inicioISO: "2026-12-29" },
+      "mantequilla": { frecuencia: "mensual", inicioISO: "2027-02-14" },
+      "media crema": { frecuencia: "mensual", inicioISO: "2027-01-31" },
+      "catsup": { frecuencia: "bimestral", inicioISO: "2027-01-27" },
+      "pure de tomate en caja": { frecuencia: "mensual", inicioISO: "2027-02-03" },
+      "pasta": { frecuencia: "mensual", inicioISO: "2027-01-31" },
+      "avena": { frecuencia: "mensual", inicioISO: "2027-02-14" },
+      "harina de maiz maseca 1 kg": { frecuencia: "mensual", inicioISO: "2027-01-31" },
+      "recarga de garrafon 20 l": { frecuencia: "personalizada", dias: 24, inicioISO: "2027-01-19" },
+      "fibra esponja": { cantidad: 1, frecuencia: "mensual", inicioISO: "2027-01-17" },
+      "pasta dental": { frecuencia: "mensual", inicioISO: "2027-01-17" },
+      "mayonesa": { frecuencia: "bimestral", inicioISO: "2027-01-17" },
+      "desodorante": { cantidad: 2, frecuencia: "personalizada", dias: 45, inicioISO: "2027-01-17" },
+      "bolsas de basura": { frecuencia: "bimestral", inicioISO: "2027-01-17" }
+    };
+    fzRecLista().forEach(function(r){
+      var a = ajustesV6[claveV6(r)];
+      if (!a) return;
+      if (a.cantidad != null) r.cantidad = a.cantidad;
+      if (a.frecuencia) r.frecuencia = a.frecuencia;
+      if (a.dias != null) r.dias = a.dias;
+      if (a.inicioISO) r.inicioISO = a.inicioISO;
+    });
+    /* Higiene que faltaba: Toallas femeninas a la maestra (si no
+       está) y su compra mensual; Jabón de tocador x2 mensual si no
+       tiene compra. */
+    var catHigieneV6 = null;
+    fzCategoriasLista().forEach(function(c){ if (normalizarNombre(c.nombre) === "higiene personal") catHigieneV6 = c; });
+    var hayToallasV6 = fzMaestraLista().some(function(m){
+      return (FZ_EQUIV_NOMBRES[normalizarNombre(m.nombre)] || normalizarNombre(m.nombre)) === "toallas femeninas";
+    });
+    if (!hayToallasV6){
+      var listaMV6 = fzMaestraLista();
+      listaMV6.push({ id: fzSiguienteId(listaMV6), nombre: "Toallas femeninas", precioCents: 5000,
+        categoriaId: catHigieneV6 ? catHigieneV6.id : null });
+    }
+    var porClaveV6 = {};
+    fzMaestraLista().forEach(function(m){
+      var cl = FZ_EQUIV_NOMBRES[normalizarNombre(m.nombre)] || normalizarNombre(m.nombre);
+      if (!porClaveV6[cl]) porClaveV6[cl] = m;
+      if (!porClaveV6[normalizarNombre(m.nombre)]) porClaveV6[normalizarNombre(m.nombre)] = m;
+    });
+    [["toallas femeninas", 1, "mensual", 30, "2027-01-31"],
+     ["jabon de tocador", 2, "mensual", 30, "2027-01-17"],
+     ["pasta dental", 1, "mensual", 30, "2027-01-17"]].forEach(function(s){
+      var yaV6 = fzRecLista().some(function(r){ return claveV6(r) === s[0]; });
+      if (yaV6) return;
+      var mSV6 = porClaveV6[s[0]];
+      if (!mSV6) return;
+      var recsV6 = fzRecLista();
+      recsV6.push({ id: fzSiguienteId(recsV6), maestraId: mSV6.id, nombre: mSV6.nombre,
+        precioCents: Math.round(Number(mSV6.precioCents) || 0), cantidad: s[1],
+        frecuencia: s[2], dias: s[3], inicioISO: s[4] });
+    });
+    compra.sistemaComprasV6 = true;
+    guardarCompra();
+  }
 }
 /* La maestra de Finanzas tal como la tiene Alonso (26 dic 2026):
    [nombre normalizado, precio en pesos, nombre para agregar,
