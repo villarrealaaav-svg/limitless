@@ -12,21 +12,23 @@
 <style>
   :root{
     color-scheme: light dark;
-    --bg:#f6eef2; --surface:#fffdf6; --text:#232946; --dim:#6d6875;
-    --border:#e8d5de; --accent:#e64980; --accent-ink:#c2255c; --radius:12px;
+    --bg:#f4efe4; --surface:#fbf8f1; --text:#2a2520; --dim:#7a6f63;
+    --border:#e3d9c8; --accent:#b5603a; --accent-ink:#b5603a; --radius:12px;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#221a20; --surface:#2e232b; --text:#f3e9ee; --dim:#b8a6b0; --border:#453239; --accent:#f06595; --accent-ink:#f783ac; }
+    :root{ --bg:#2a2520; --surface:#3a332c; --text:#f4efe4; --dim:#c9bda9; --border:#554a3e; --accent:#d98a63; --accent-ink:#e8a37e; }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   button{font-family:inherit;cursor:pointer}
   .font-hand{font-family:"Caveat","Segoe Script",cursive}
   main{max-width:36rem;margin:0 auto;padding:0 .75rem 7rem}
-  h1.titulo{font-family:"Caveat","Segoe Script",cursive;font-size:2.25rem;line-height:2.5rem;font-weight:700;color:var(--accent-ink);margin:0}
+  h1.titulo{font-family:"Fraunces",serif;font-style:italic;text-align:center;font-size:2.25rem;line-height:2.5rem;font-weight:700;color:var(--accent-ink);margin:0}
   .pt{padding-top:1rem}
+  .pt>p{max-width:72ch;margin-left:auto!important;margin-right:auto!important;text-align:center}
+  #reloj{position:fixed;top:.75rem;right:.75rem;z-index:20;padding:.35rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--accent-ink);font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(42,37,32,.14)}
   .dim{color:var(--dim)}
   .small{font-size:.875rem;line-height:1.25rem}
   /* Lista de quincenas */
@@ -121,7 +123,7 @@
   .dias{display:grid;grid-template-columns:repeat(5,1fr);gap:.375rem;margin-top:1rem}
   .dia{display:flex;height:3rem;align-items:center;justify-content:center;border-radius:.5rem;border:1px dashed var(--border);font-size:.875rem;color:var(--dim)}
   /* Nav inferior */
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;border-top:1px solid var(--border);background:var(--bg);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:10}
+  nav.tabs{position:fixed;left:50%;transform:translateX(-50%);width:min(96vw,60rem);bottom:.75rem;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(42,37,32,.18);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:10}
   nav.tabs .inner{max-width:36rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
   .tabbtn{display:flex;min-height:56px;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.6875rem;font-weight:600;line-height:1.15;text-align:center;background:none;border:none;color:var(--dim);padding:0 .125rem}
   .tabbtn.activo{color:var(--accent-ink)}
@@ -446,6 +448,7 @@
 </style>
 </head>
 <body>
+<div id="reloj" aria-label="Reloj">--:--:--</div>
 <a class="volver-casa" id="volverCasa" href="casa.html">← 🏡 Casa</a>
 <main id="app"></main>
 <script>
@@ -3757,5 +3760,6 @@ function patitoSync(esPush){
 })();
 
 </script>
+<script>(function(){var r=document.getElementById('reloj');function t(){var d=new Date();r.textContent=d.toLocaleTimeString('es-MX',{hour12:false});}t();setInterval(t,1000);})();</script>
 </body>
 </html>
