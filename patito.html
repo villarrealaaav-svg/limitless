@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Proyección Quincenal Patito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
-    color-scheme: light;
+    color-scheme: light dark;
     --bg:#f3eef9; --surface:rgba(253,251,255,.55); --text:#2e1065; --dim:#6b5b7e;
     --border:#ddd0f2; --accent:#7c3aed; --accent-ink:#6d28d9; --radius:12px;
   }
@@ -26,6 +26,18 @@
   .pt{padding-top:1rem}
   .pt>p{max-width:none;width:100%;margin-left:0!important;margin-right:0!important;text-align:left}
   #reloj{position:fixed;top:.75rem;right:.75rem;z-index:70;padding:.35rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--accent-ink);font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(42,37,32,.14)}
+
+  /* Ley diseno nueva 31 dic: fondo foto realista por pestana, cristal, dia/noche morado */
+  body[data-tab="proyeccion"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=1920&q=80&auto=format&fit=crop")}
+  body[data-tab="resumen"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1920&q=80&auto=format&fit=crop")}
+  body[data-tab="menu"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80&auto=format&fit=crop")}
+  body[data-tab="compra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=80&auto=format&fit=crop")}
+  body[data-tab="maestra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1920&q=80&auto=format&fit=crop")}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#241733;--surface:rgba(52,35,74,.58);--text:#f3eef9;--dim:#c4b3d9;--border:#4c3670;--accent:#a78bfa;--accent-ink:#c4b5fd}
+    body{background-image:linear-gradient(rgba(36,23,51,.82),rgba(36,23,51,.92)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=80&auto=format&fit=crop")}
+    .fz{--fzp:rgba(52,35,74,.55);--fzc:rgba(52,35,74,.58);--fzi:#f3eef9;--fzclay:#a78bfa;--fzbd:#4c3670;--fzmut:#c4b3d9}
+  }
   #patito-sync-estado{top:3.4rem!important;right:.75rem!important;backdrop-filter:blur(10px)}
   .dim{color:var(--dim)}
   .small{font-size:.875rem;line-height:1.25rem}
@@ -3758,6 +3770,7 @@ function patitoSync(esPush){
 })();
 
 </script>
+<script>document.body.dataset.tab='proyeccion';document.querySelectorAll('.tabbtn').forEach(function(b){b.addEventListener('click',function(){document.body.dataset.tab=b.dataset.tab;});});</script>
 <script>(function(){var r=document.getElementById('reloj');function t(){var d=new Date();r.textContent=d.toLocaleTimeString('es-MX',{hour12:false});}t();setInterval(t,1000);})();</script>
 </body>
 </html>
