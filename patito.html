@@ -836,7 +836,12 @@ function calcularCadenaSobrantes(){
     var entraManualCents = (typeof ajuste.entraManualCents === "number" && isFinite(ajuste.entraManualCents))
       ? Math.max(0, Math.round(ajuste.entraManualCents)) : null;
     var entraCents = entraManualCents !== null ? entraManualCents : entraAutoCents;
-    var sobraCents = quedanQ + entraCents + ingresosQ - menuQ.totalCents - comprasQ.totalCents;
+    /* V7: el menú es SOLO informativo (qué comen y costo aprox por
+       platillo); NO se resta. La comida se cobra una sola vez, vía
+       las compras fijas de ingredientes en Compras. Solo una foto
+       bloqueada de quincena terminada conserva su resta histórica. */
+    var menuRestaCents = menuQ.bloqueada ? menuQ.totalCents : 0;
+    var sobraCents = quedanQ + entraCents + ingresosQ - menuRestaCents - comprasQ.totalCents;
     var disponibleCents = Math.max(0, sobraCents);
     var pasarManualCents = (typeof ajuste.pasarCents === "number" && isFinite(ajuste.pasarCents))
       ? Math.max(0, Math.round(ajuste.pasarCents)) : null;
@@ -933,7 +938,7 @@ function renderProyeccion(){
   app.innerHTML =
     '<div class="pt">' +
       '<h1 class="titulo">Mi proyección 2027</h1>' +
-      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí salen la <strong>comida del menú</strong> (' + dinero(menuQ.totalCents) + ' cada quincena) y el <strong>apartado de compras</strong> de esa quincena, que se va juntando para cada compra según su tiempo.</p>' +
+      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí sale el <strong>apartado de compras</strong> —ahí va la comida, en compras fijas de ingredientes (ej. la charola de milanesas de $100 mata dos días)— y el <strong>menú es solo informativo</strong>: dice qué comen cada día y su costo aproximado (' + dinero(menuQ.totalCents) + '), pero <strong>no se resta</strong>. El apartado de compras de esa quincena, que se va juntando para cada compra según su tiempo.</p>' +
       '<p class="small dim" style="margin:.25rem 0 0">De las compras se aparta un poco cada quincena según el tiempo de cada producto, y la quincena en que toca una compra queda cubierta con lo apartado. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. La <strong>quincena en curso es la ' + enCurso + '</strong> y se puede modificar en el transcurso; al terminar, su hoja queda <strong>🔒 bloqueada</strong> tal como resultó en platillos y compras, y los cambios de fichas o precios aplican de la quincena en curso en adelante, sin reescribir las terminadas.</p>' +
       (function(){ var al = primeraAlertaFaltante(cadena); return al ? alertaHtml(al) : ""; })() +
       '<ul class="lista">' + items + '</ul>' +
@@ -1021,8 +1026,8 @@ function renderHoja(q, hoja){
   var nTocaLis = comprasQ.items.filter(function(it){ return it.toca; }).length;
   var tocaNoCubierta = comprasQ.items.some(function(it){ return it.toca && it.cubierta === false; });
   var lisVida = [
-    { concepto: "Comida (menú)", detalle: "del menú quincenal · " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas") + " · solo el precio", apartado: menuQ.totalCents },
-    { concepto: "Compras (despensa)", detalle: (comprasQ.items.length
+    { concepto: "Menú (solo informativo)", detalle: "qué comen cada día · costo aprox " + dinero(menuQ.totalCents) + " · NO se resta: la comida va en las compras fijas de ingredientes", apartado: menuQ.bloqueada ? menuQ.totalCents : 0 },
+    { concepto: "Compras (comida fija + despensa e higiene)", detalle: (comprasQ.items.length
         ? "apartado de esta quincena · se va juntando para tus compras" +
           (nTocaLis
             ? " · " + nTocaLis + (nTocaLis === 1 ? " compra toca" : " compras tocan") + (tocaNoCubierta ? "" : " y queda cubierta con lo apartado")
@@ -1125,7 +1130,7 @@ function renderHoja(q, hoja){
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
         pasarHtml +
         (alertaActiva(q.numero, sobra) ? alertaHtml(cad) : alertaResueltaHtml(q.numero)) +
-        '<p class="nota-hoja">La comida viene vinculada del Menú, solo con su precio, Las compras salen de tu lista de compras recurrentes de la pestaña Compras: cada quincena se aparta un poco para cada una según su tiempo, y la quincena en que toca queda cubierta con lo apartado, sin descontar de golpe. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
+        '<p class="nota-hoja">El menú es solo informativo (qué comen y costo aprox, no se resta); la comida se cobra una sola vez en las compras fijas de ingredientes. Las compras salen de tu lista de compras recurrentes de la pestaña Compras: cada quincena se aparta un poco para cada una según su tiempo, y la quincena en que toca queda cubierta con lo apartado, sin descontar de golpe. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
         (bloqueada
           ? 'Esta hoja está bloqueada: es el historial de cómo resultó esta quincena.'
           : 'Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas; las quincenas ya terminadas quedan bloqueadas y no se mueven. Aquí también puedes agregar ingresos extra de esta quincena, como bonos o trabajos extra.') +
@@ -1712,11 +1717,11 @@ function renderMenu(){
   var promedioDia = Math.round(sumaQuincena / 14);
   var resumenHtml = '<section class="card resumen-menu" aria-label="Resumen quincenal del menú">' +
     '<h3>Resumen de la quincena</h3>' +
-    '<div class="res-fila"><span class="etq">Costo del menú (' + totalFichas + (totalFichas === 1 ? ' ficha' : ' fichas') + ' en 14 días)</span><span class="cifra">' + dinero(sumaQuincena) + '</span></div>' +
+    '<div class="res-fila"><span class="etq">Costo aprox del menú, solo informativo (' + totalFichas + (totalFichas === 1 ? ' ficha' : ' fichas') + ' en 14 días)</span><span class="cifra">' + dinero(sumaQuincena) + '</span></div>' +
     '<div class="res-fila"><span class="etq">Promedio por día</span><span class="cifra">' + dinero(promedioDia) + '</span></div>' +
     '<div class="res-fila"><label class="etq" for="presupuesto-menu">Te quedan para la comida (editable)</label>' +
       '<span class="pres-input">$<input id="presupuesto-menu" inputmode="decimal" value="' + (presupuesto / 100) + '" aria-label="Dinero que queda para la comida de la quincena, en pesos"></span></div>' +
-    '<div class="res-fila"><span class="etq" id="presupuesto-etq">' + (diferencia >= 0 ? 'Te sobra después del menú' : 'Te pasas del dinero que queda') + '</span>' +
+    '<div class="res-fila"><span class="etq" id="presupuesto-etq">' + (diferencia >= 0 ? 'Sobra contra lo que queda (referencia)' : 'El menú aprox pasa lo que queda (referencia)') + '</span>' +
       '<span class="cifra ' + (diferencia >= 0 ? 'sobra' : 'pasa') + '" id="presupuesto-dif">' + dinero(Math.abs(diferencia)) + '</span></div>' +
     '<p class="small dim" style="margin:.5rem 0 0">Los precios de los platillos son <strong>propuestos</strong> para 2 personas y se pueden cambiar en cada platillo; todo se recalcula solo. Si lo que te queda cambia, ajusta el monto de arriba. <strong>Lo de despensa ya no cuenta aquí</strong> —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas, leche, pimienta y básicos—: eso va en la pestaña <strong>Compras</strong> y en el Resumen como despensa.</p>' +
     '</section>';
@@ -1734,6 +1739,7 @@ function renderMenu(){
 
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Menú quincenal</h1>' +
+    '<p class="curso-nota">🍽️ <strong>Este menú es solo informativo:</strong> dice qué comen cada día y el costo aproximado de cada platillo, pero <strong>no se resta de la quincena</strong>. La comida se paga una sola vez, en las <strong>compras fijas de ingredientes</strong> de la pestaña Compras (ej. charola de milanesas $100 = 6 piezas, 3 una semana y 3 la otra: con $100 se matan dos días de comida, aunque aquí el platillo diga otro precio). Los ingredientes los acomoda Alejandro a mano en Compras.</p>' +
     '<p style="margin:.25rem 0 0">Arriba va tu calendario: cada día está separado por color en <strong>desayuno, comida y cena</strong>, cada ficha es el <strong>número de un platillo</strong> y abajo de cada día se ve <strong>cuánto cuesta ese día</strong> sumando los tres momentos. Toca una franja para poner o quitar fichas de ese momento, y toca un platillo de la lista para ver sus ingredientes y precios. Si un día no tiene comida, es porque ese día no se cocina: se come lo que <strong>sobra de ayer</strong>. <strong>Semana 1 y semana 2 quedan fijas como plantilla para todos los meses</strong> y solo cambian si tú las cambias aquí. Todo se guarda en este celular.</p>' +
     '<p class="curso-nota">Quincena en curso: <strong>la ' + numeroQuincenaEnCurso() + '</strong>. Las fichas se pueden cambiar en el transcurso de la quincena' +
     (numeroQuincenaEnCurso() > 1
@@ -1943,7 +1949,7 @@ function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, de
   var entra = sobranteEntraCents || 0;
   var ahorro = ahorroCents || 0;
   var ingresos = ingresosExtraCents || 0;
-  var sobra = quedan + entra + ingresos - comidaCents - despensaCents;
+  var sobra = quedan + entra + ingresos - despensaCents; /* V7: comidaCents es el menú aprox informativo, no se resta */
   var maxCents = Math.max(sueldo, apartados, quedan, comidaCents, despensaCents, entra, ingresos, Math.abs(sobra), 1);
   return '<section class="card bloque-graf" aria-label="' + esc(titulo) + '">' +
     '<h2>' + esc(titulo) + '</h2><p class="rango">' + esc(rango) + '</p>' +
@@ -1954,8 +1960,8 @@ function bloqueGrafica(titulo, rango, sueldo, apartados, quedan, comidaCents, de
     barraHtml("Te quedan", quedan, maxCents, "#2f9e6e") +
     (entra > 0 ? barraHtml("Sobrante de la quincena pasada", entra, maxCents, "#1e7a46") : "") +
     (ingresos > 0 ? barraHtml("Ingresos extra", ingresos, maxCents, "#2f9e44") : "") +
-    barraHtml("Comida (menú)", comidaCents, maxCents, "#e64980") +
-    barraHtml("Despensa (compras)", despensaCents, maxCents, "#b07d2b") +
+    barraHtml("Menú (solo informativo, no se resta)", comidaCents, maxCents, "#e64980") +
+    barraHtml("Compras (comida fija + despensa)", despensaCents, maxCents, "#b07d2b") +
     barraHtml(sobra >= 0 ? "Te sobra después de comida y despensa" : "Te falta después de comida y despensa", sobra, maxCents, sobra >= 0 ? "#1c9bb5" : "#c92a2a") +
     '</section>';
 }
@@ -2005,8 +2011,8 @@ function textoResumenPatito(){
   ];
   if (cadena.entraCents > 0) lineas.push("↩️ Sobrante de la quincena pasada: +" + dinero(cadena.entraCents));
   if (cadena.ingresosCents > 0) lineas.push("🎁 Ingresos extra: +" + dinero(cadena.ingresosCents));
-  lineas.push("🍽️ Comida del menú: " + dinero(menuQ.totalCents));
-  lineas.push("🛒 Apartado de compras: " + dinero(comprasQ.totalCents));
+  lineas.push("🍽️ Menú (solo informativo, no se resta): costo aprox " + dinero(menuQ.totalCents));
+  lineas.push("🛒 Apartado de compras (comida fija + despensa): " + dinero(comprasQ.totalCents));
   lineas.push(cadena.sobraCents >= 0
     ? "✅ Te sobra: " + dinero(cadena.sobraCents)
     : "⚠️ Te falta: " + dinero(Math.abs(cadena.sobraCents)) +
@@ -2036,7 +2042,7 @@ function renderResumen(){
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Resumen</h1>' +
-    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, tu <strong>ahorro del ' + pctTxt(config.ahorroPct) + '%</strong> (ya va dentro de apartados), lo que te queda, la <strong>comida</strong> según las fichas y precios del Menú, la <strong>despensa</strong> según los precios y tiempos de Compras en Maestra, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
+    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, tu <strong>ahorro del ' + pctTxt(config.ahorroPct) + '%</strong> (ya va dentro de apartados), lo que te queda, el <strong>menú solo informativo</strong> (qué comen y costo aprox, no se resta) y las <strong>compras</strong> —comida fija de ingredientes más despensa e higiene— según precios y tiempos de Compras, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
     bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
       config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaCurso, cadena[enCurso - 1].entraCents, hoja.ahorroCents, cadena[enCurso - 1].ingresosCents) +
     bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
@@ -2051,7 +2057,7 @@ function renderResumen(){
       '<button type="button" class="btn-primary" id="btn-copiar-resumen" style="margin-top:.75rem">📋 Copiar resumen</button>' +
       '<p class="small dim" id="copiar-resumen-estado" style="margin:.5rem 0 0;text-align:center"></p>' +
     '</section>' +
-    '<p class="small dim" style="margin:1rem 0 0">La comida sale de las fichas puestas en el calendario y de los precios de cada platillo, <strong>solo lo fresco que se compra para ese platillo, sin lo de despensa</strong>. La despensa es el apartado de compras de cada quincena: cada compra se va juntando poco a poco según su tiempo, y la quincena en que toca queda cubierta con lo apartado. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
+    '<p class="small dim" style="margin:1rem 0 0">El menú dice qué comen cada día con costo aproximado por platillo y <strong>no se resta</strong>. La comida se cobra una sola vez en las compras fijas de ingredientes (charola de milanesas $100 = dos días, pollo entero para varios platillos, etc.). El apartado de compras de cada quincena: cada compra se va juntando poco a poco según su tiempo, y la quincena en que toca queda cubierta con lo apartado. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
   var btnCopiar = document.getElementById("btn-copiar-resumen");
   if (btnCopiar) btnCopiar.addEventListener("click", function(){
@@ -2443,6 +2449,76 @@ function asegurarSistemaCompras(){
         frecuencia: s[2], dias: s[3], inicioISO: s[4] });
     });
     compra.sistemaComprasV6 = true;
+    guardarCompra();
+  }
+
+  /* V7 (orden de Alejandro, 31 dic 2026): su sistema personal —
+     el MENÚ queda solo informativo (qué comen cada día y costo
+     aprox por platillo, SIN enlazar a compras y sin restarse en
+     la proyección) y lo que SÍ se enlaza y se cobra, una sola
+     vez, son las COMPRAS FIJAS de ingredientes por quincena:
+     ej. la charola de milanesas de $100 trae 6, 3 una semana y
+     3 la otra, y con $100 se matan dos días de comida aunque el
+     menú diga otro precio por platillo. Las fijas salen de los
+     ingredientes del menú vigente ($1,355 aprox) agrupados por
+     compra real: pollo entero $200 cubre sopita×2, pollo con
+     crema×2 y pasta con pollo (en el menú sumaban $296 sueltos);
+     milanesa $100, molida $120 (2 días), costilla $100 (frijol
+     2 días), bistec $70, chuleta ahumada $50, atún 2 latas,
+     salchichas $45 (lenteja y spaghetti), tortilla $96,
+     verdura y fruta del mercado $280, crema $35 y quesos $49
+     (la media crema ya vive en despensa mensual de la V6).
+     Total fijo $1,195/quincena contra $1,355 del menú: baja
+     $160 por quincena. Precios de su maestra
+     donde ya existían (milanesa, pollo, atún, media crema,
+     salchichas); los nuevos son porciones de quincena con el
+     precio que sumaban en el menú, TODOS editables en su
+     maestra — Alejandro acomoda los ingredientes a mano después.
+     Higiene y despensa de la V6 quedan intactas; fichas,
+     sueldo $3,000 y apartado $1,150 no se tocan. Corre una sola
+     vez (bandera sistemaComprasV7) y es idempotente por nombre. */
+  if (!compra.sistemaComprasV7){
+    var catPorNombreV7 = {};
+    fzCategoriasLista().forEach(function(c){ catPorNombreV7[normalizarNombre(c.nombre)] = c; });
+    /* Inicios desfasados a propósito (como los desfases de la V6):
+       si todas arrancaran el 3 ene, las corridas del 17 y 31 ene
+       caerían dobles en la Q2 y el apartado se dispararía; con
+       estos inicios las 24 quincenas quedan en positivo. */
+    var fijasV7 = [
+      ["Milanesa", 100, 1, "Carnes y proteína", "2027-01-17"],
+      ["Pollo", 200, 1, "Carnes y proteína", "2027-01-31"],
+      ["Carne molida (porción quincena)", 120, 1, "Carnes y proteína", "2027-01-17"],
+      ["Costilla (porción quincena)", 100, 1, "Carnes y proteína", "2027-01-31"],
+      ["Bistec (porción quincena)", 70, 1, "Carnes y proteína", "2027-01-31"],
+      ["Chuleta ahumada (porción quincena)", 50, 1, "Carnes y proteína", "2027-01-17"],
+      ["Atún", 25, 2, "Carnes y proteína", "2027-01-31"],
+      ["Salchichas", 45, 1, "Carnes y proteína", "2027-01-31"],
+      ["Tortilla (quincena)", 96, 1, "Abarrotes", "2027-01-31"],
+      ["Verdura y fruta del mercado (quincena)", 280, 1, "Abarrotes", "2027-01-31"],
+      ["Crema (quincena)", 35, 1, "Lácteos y huevo", "2027-01-03"],
+      ["Quesos (quincena)", 49, 1, "Lácteos y huevo", "2027-01-17"]
+    ];
+    fijasV7.forEach(function(f){
+      var claveF = normalizarNombre(f[0]);
+      var mF = null;
+      fzMaestraLista().forEach(function(m){ if (!mF && normalizarNombre(m.nombre) === claveF) mF = m; });
+      if (!mF){
+        var listaMF = fzMaestraLista();
+        mF = { id: fzSiguienteId(listaMF), nombre: f[0], precioCents: Math.round(f[1] * 100),
+          categoriaId: catPorNombreV7[normalizarNombre(f[3])] ? catPorNombreV7[normalizarNombre(f[3])].id : null };
+        listaMF.push(mF);
+      }
+      var yaF = fzRecLista().some(function(r){
+        var mm = fzMaestraPorId(r.maestraId);
+        return mm && normalizarNombre(mm.nombre) === claveF;
+      });
+      if (yaF) return;
+      var recsF = fzRecLista();
+      recsF.push({ id: fzSiguienteId(recsF), maestraId: mF.id, nombre: mF.nombre,
+        precioCents: Math.round(Number(mF.precioCents) || 0), cantidad: f[2],
+        frecuencia: "quincenal", dias: 15, inicioISO: f[4] });
+    });
+    compra.sistemaComprasV7 = true;
     guardarCompra();
   }
 }
