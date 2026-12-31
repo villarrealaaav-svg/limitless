@@ -413,6 +413,36 @@
   .fz-check.on{background:var(--fzclay);border-color:var(--fzclay);color:#fff}
   .fz-dia-panel{margin-top:.75rem;background:var(--fzp);border:1px solid var(--fzbd);border-radius:12px;padding:.75rem}
   .fz-tachado{text-decoration:line-through;color:var(--fzmut)}
+
+  /* Adaptación por ancho (orden Alejandro 31 dic): como la Despensa de Finanzas.
+     Celular columna única; tablet 2 columnas; laptop/HDMI board multicolumna. */
+  @media (min-width:48rem){
+    main{max-width:76rem;padding:0 1.5rem 8rem}
+    h1.titulo{text-align:center}
+    .hoja{max-width:46rem;margin-left:auto;margin-right:auto}
+    ul.lista,ul.platillos,.check-lista,ul.compra-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .fz-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}
+    .fz-lista>.fz-row{border:1px solid var(--fzbd);border-radius:12px;padding:.625rem .75rem;background:var(--fzp)}
+    .fz-lista>.fz-reccard{margin-top:0}
+    .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    nav.tabs .inner{max-width:52rem}
+    .dia-cel{min-height:13rem}
+  }
+  @media (min-width:75rem){
+    main{max-width:118rem;padding:0 2rem 8.5rem}
+    ul.lista,ul.platillos,.check-lista,ul.compra-lista{grid-template-columns:repeat(auto-fill,minmax(21rem,1fr))}
+    .fz-lista{grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))}
+    .stack{grid-template-columns:repeat(auto-fit,minmax(23rem,1fr))}
+    .pt>p{max-width:72ch;margin-left:auto;margin-right:auto;text-align:center}
+    .fz-catrow{grid-column:1/-1}
+    .fz-card{padding:1.25rem}
+    nav.tabs .inner{max-width:60rem}
+    .tabbtn{font-size:.8125rem;min-height:64px}
+  }
+  @media (min-width:110rem){
+    body{font-size:18px}
+    main{max-width:132rem}
+  }
 </style>
 </head>
 <body>
