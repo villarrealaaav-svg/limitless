@@ -17,7 +17,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{background:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=80&auto=format&fit=crop") center/cover fixed no-repeat var(--bg);color:var(--text);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+  body{background:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=70&auto=format&fit=crop") center/cover fixed no-repeat var(--bg);color:var(--text);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   button{font-family:inherit;cursor:pointer}
   .font-hand{font-family:"Caveat","Segoe Script",cursive}
@@ -28,14 +28,14 @@
   #reloj{position:fixed;top:.75rem;right:.75rem;z-index:70;padding:.35rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--accent-ink);font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(42,37,32,.14)}
 
   /* Ley diseno nueva 31 dic: fondo foto realista por pestana, cristal, dia/noche morado */
-  body[data-tab="proyeccion"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=1920&q=80&auto=format&fit=crop")}
-  body[data-tab="resumen"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1920&q=80&auto=format&fit=crop")}
-  body[data-tab="menu"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80&auto=format&fit=crop")}
-  body[data-tab="compra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=80&auto=format&fit=crop")}
-  body[data-tab="maestra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1920&q=80&auto=format&fit=crop")}
+  body[data-tab="proyeccion"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=1600&q=70&auto=format&fit=crop")}
+  body[data-tab="resumen"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1600&q=70&auto=format&fit=crop")}
+  body[data-tab="menu"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=70&auto=format&fit=crop")}
+  body[data-tab="compra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=70&auto=format&fit=crop")}
+  body[data-tab="maestra"]{background-image:linear-gradient(rgba(247,243,252,.76),rgba(243,238,249,.87)),url("https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1600&q=70&auto=format&fit=crop")}
   @media (prefers-color-scheme: dark){
     :root{--bg:#241733;--surface:rgba(52,35,74,.58);--text:#f3eef9;--dim:#c4b3d9;--border:#4c3670;--accent:#a78bfa;--accent-ink:#c4b5fd}
-    body{background-image:linear-gradient(rgba(36,23,51,.82),rgba(36,23,51,.92)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=80&auto=format&fit=crop")}
+    body{background-image:linear-gradient(rgba(36,23,51,.82),rgba(36,23,51,.92)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=70&auto=format&fit=crop")}
     .fz{--fzp:rgba(52,35,74,.55);--fzc:rgba(52,35,74,.58);--fzi:#f3eef9;--fzclay:#a78bfa;--fzbd:#4c3670;--fzmut:#c4b3d9}
   }
   #patito-sync-estado{top:3.4rem!important;right:.75rem!important;backdrop-filter:blur(10px)}
@@ -454,6 +454,44 @@
   @media (min-width:110rem){
     body{font-size:18px}
     main{max-width:132rem}
+  }
+
+  /* Correccion 31 dic 12:33: como Finanzas, morado claro legible */
+  :root{color-scheme:light;--bg:#f3eef9;--surface:rgba(253,251,255,.82);--text:#2e1065;--dim:#4a3a5e;--border:#cbb8ec;--accent:#7c3aed;--accent-ink:#4c1d95}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#f3eef9;--surface:rgba(253,251,255,.82);--text:#2e1065;--dim:#4a3a5e;--border:#cbb8ec;--accent:#7c3aed;--accent-ink:#4c1d95}
+    .fz{--fzp:rgba(243,238,249,.78);--fzc:rgba(253,251,255,.84);--fzi:#2e1065;--fzclay:#7c3aed;--fzbd:#cbb8ec;--fzmut:#4a3a5e}
+    .franja-desayuno{background:#fff1cf;color:#7a4d00}.franja-comida{background:rgba(230,73,128,.16);color:#8f1446}.franja-cena{background:#e3e6fb;color:#2f3a8f}
+    .qder b.sobra{color:#146c3c}.qder b.falta{color:#b42318}.error,.btn-danger-ghost{color:#b42318}
+  }
+  body{color:#2e1065;background-attachment:scroll}
+  h1.titulo{color:#4c1d95;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+  .pt>p,.compras-leyenda{background:rgba(253,251,255,.78);border:1px solid rgba(203,184,236,.8);border-radius:14px;padding:.8rem 1rem;color:#2e1065;font-size:1.02rem;line-height:1.55}
+  .dim{color:#4a3a5e}.small{font-size:.95rem;line-height:1.4}
+  .card,.qbtn,.fz-card,.dia-cel{backdrop-filter:none;background:rgba(253,251,255,.84)}
+  nav.tabs,#reloj{backdrop-filter:blur(8px);background:rgba(253,251,255,.88)}
+  .tabbtn{font-size:.8rem;color:#4a3a5e}.tabbtn.activo{color:#4c1d95}
+  .semana-lbl{font-size:.92rem;color:#4c1d95}.leyenda{font-size:.92rem;color:#2e1065}
+  .franja .flbl{font-size:.64rem}.sobra-ayer{font-size:.72rem;opacity:1}
+  .dia-cel .dn{font-size:.75rem;color:#4a3a5e}.dia-cel .dd{font-size:.95rem}.dia-costo{font-size:.82rem;color:#4c1d95}
+  .fz{--fzp:rgba(243,238,249,.78);--fzc:rgba(253,251,255,.84);--fzi:#2e1065;--fzclay:#7c3aed;--fzbd:#cbb8ec;--fzmut:#4a3a5e}
+  .fz-nota{font-size:1rem;color:#4a3a5e}.fz-small{font-size:.9rem;color:#4a3a5e}.fz-catcount{font-size:.9rem;color:#4a3a5e}
+  .fz-resumen span{font-size:.8rem;color:#4a3a5e}.fz-sub{font-size:.85rem;color:#5b21b6}.fz-lbl{font-size:.85rem;color:#4a3a5e}
+  .fz-row{min-width:0;overflow:hidden;gap:.45rem}
+  .fz-nombre{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem;color:#2e1065}
+  .fz-nombre .fz-small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fz-precio{flex:none;font-size:1rem}
+  .fz-acciones{flex:none;gap:.3rem}
+  .fz-btn{min-height:2.3rem;padding:.3rem .6rem;font-size:.86rem;white-space:nowrap;background:rgba(255,255,255,.9);color:#2e1065}
+  .fz-mini{min-height:2.1rem;padding:.2rem .55rem;font-size:.84rem}
+  @media (min-width:48rem){
+    .fz-lista{grid-template-columns:repeat(auto-fit,minmax(19.5rem,1fr));align-items:stretch}
+    .fz-lista>.fz-row{min-height:3.6rem;height:100%}
+    ul.lista,ul.platillos,.check-lista,ul.compra-lista{align-items:stretch}
+  }
+  @media (min-width:75rem){
+    .fz-lista{grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
+    body{font-size:17px}
   }
 </style>
 </head>
@@ -3772,5 +3810,6 @@ function patitoSync(esPush){
 </script>
 <script>document.body.dataset.tab='proyeccion';document.querySelectorAll('.tabbtn').forEach(function(b){b.addEventListener('click',function(){document.body.dataset.tab=b.dataset.tab;});});</script>
 <script>(function(){var r=document.getElementById('reloj');function t(){var d=new Date();r.textContent=d.toLocaleTimeString('es-MX',{hour12:false});}t();setInterval(t,1000);})();</script>
+<script>window.addEventListener("load",function(){var f=["photo-1506784983877-45594efa4cbe","photo-1554224155-6726b3ff858f","photo-1504674900247-0877df9cc836","photo-1542838132-92c53300491e","photo-1488459716781-31db52582fe9"];var run=function(){f.forEach(function(id){var i=new Image();i.src="https://images.unsplash.com/"+id+"?w=1600&q=70&auto=format&fit=crop";});};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});else setTimeout(run,800);});</script>
 </body>
 </html>
