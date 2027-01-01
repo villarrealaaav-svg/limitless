@@ -1365,11 +1365,12 @@ if(typeof document!=='undefined')init();
 </script>
 <!-- PAUSA VACACIONES GANSITO (orden Alejandro 30 dic 2026; ajuste 18:14: pixel fino, guerra de bolas, Santa ida y vuelta): tareas pausadas hasta 2 ene 2027 11:00; despues se oculta solo. No borra datos. -->
 <style>
+#vacacionesNieve[hidden]{display:none!important}
 #vacacionesNieve{position:fixed;inset:0;z-index:9999;background:linear-gradient(#16245c 0%,#2c4a8a 42%,#7fb2e0 70%,#eaf6ff 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-family:ui-monospace,Menlo,Consolas,monospace}
 #vacacionesNieve .escena{width:100%;max-width:900px;height:auto;display:block;image-rendering:pixelated}
 #vacacionesNieve .copo{position:absolute;top:-4vh;color:#fff;pointer-events:none;animation-name:caerNieve;animation-timing-function:linear;animation-iteration-count:infinite;text-shadow:0 0 6px #bfe3ff}
 @keyframes caerNieve{0%{transform:translate3d(0,-4vh,0) rotate(0deg)}100%{transform:translate3d(4vw,108vh,0) rotate(320deg)}}
-#vacacionesNieve .entrar{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:16px;background:rgba(255,255,255,.88);color:#27406e;border:3px solid #27406e;border-radius:999px;padding:10px 18px;font-weight:800;font-size:.95rem;box-shadow:0 4px 0 #27406e;cursor:pointer;z-index:3}
+#vacacionesNieve .entrar{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:16px;background:rgba(255,255,255,.88);color:#27406e;border:3px solid #27406e;border-radius:999px;padding:10px 18px;font-weight:800;font-size:.95rem;box-shadow:0 4px 0 #27406e;cursor:pointer;z-index:10;pointer-events:auto;touch-action:manipulation}
 #vacacionesNieve .entrar:active{transform:translateY(3px);box-shadow:0 1px 0 #27406e}
 @keyframes santaVuela{0%{transform:translate(-350px,0) scaleX(1)}46%{transform:translate(660px,-14px) scaleX(1)}50%{transform:translate(995px,-14px) scaleX(-1)}96%{transform:translate(-15px,0) scaleX(-1)}100%{transform:translate(-350px,0) scaleX(1)}}
 .santa{animation:santaVuela 18s ease-in-out infinite}
@@ -1473,11 +1474,10 @@ if(typeof document!=='undefined')init();
     c.style.animationDelay=(-Math.random()*10)+'s';
     capa.appendChild(c);
   }
-  document.getElementById('vacacionesEntrar').addEventListener('click',function(){
-    capa.hidden=true;document.documentElement.style.overflow='';
-  });
+  function entrar(){capa.hidden=true;capa.style.display='none';document.documentElement.style.overflow='';}
+  document.getElementById('vacacionesEntrar').addEventListener('click',entrar);
   var ms=fin-ahora;
-  if(ms>0&&ms<2147483647)setTimeout(function(){capa.hidden=true;document.documentElement.style.overflow='';},ms);
+  if(ms>0&&ms<2147483647)setTimeout(entrar,ms);
 })();
 </script>
 </body>
