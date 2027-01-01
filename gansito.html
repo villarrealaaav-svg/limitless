@@ -299,7 +299,7 @@ function seedState(){
       {id:'r_ingles_1',label:'Inglés real 1: aprende lo de hoy en tu libreta (sección Inglés)',short:'inglés real 1',icon:'🇬🇧',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:14,inactivePeriods:[],updatedAt:1798827600000},
       {id:'r_ingles_2',label:'Inglés de negocio: aprende la frase de hoy y úsala hablando',short:'inglés real 2',icon:'🗣️',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:15,inactivePeriods:[],updatedAt:1798827600000},
       {id:'r_diario_libreta',label:'Diario: media hoja con fecha, tu nombre completo y número',short:'diario en libreta',icon:'📓',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:16,inactivePeriods:[],updatedAt:1798827600000},
-      {id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-05',status:'active',sort:19,inactivePeriods:[],updatedAt:1798768520000}
+      {id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000}
     ]
   };
 }
@@ -318,7 +318,10 @@ function normalizeState(raw){
   s.routine=(Array.isArray(raw.routine)?raw.routine:seedState().routine).filter(r=>r&&r.id!=='r_plana_ale'); // Orden Alejandro 2027-01-01: fuera plana preguntar tema a Ale
   s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE;r.updatedAt=Number(r.updatedAt)||0});
   for(const r of seedState().routine){if(['r_ingles_1','r_ingles_2','r_diario_libreta'].includes(r.id)&&!s.routine.some(x=>x.id===r.id))s.routine.push(r)}
-  if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-05',status:'active',sort:19,inactivePeriods:[],updatedAt:1798768520000});
+  // Orden Alejandro 2027-01-01: Shark Tank en los dias de Veritasium (2,4,6,8 ene...); primero 6 ene.
+  const shark=s.routine.find(r=>r.id==='r_shark_tank_mexico');
+  if(shark&&shark.anchor==='2027-01-05'){shark.anchor='2027-01-06';shark.intervalDays=2;shark.updatedAt=Math.max(Number(shark.updatedAt)||0,1798833307000)}
+  if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000});
   s.tasks.forEach(t=>{t.createdAt=Number(t.createdAt)||0;t.updatedAt=Number(t.updatedAt)||t.createdAt||0});
   s._ts=Number(raw._ts)||0;
   return s;
