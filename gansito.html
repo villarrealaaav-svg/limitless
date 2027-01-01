@@ -281,7 +281,8 @@ function seedState(){
       {id:'r_dredge',label:'Dredge: avanzar 12 días en el juego',short:'Dredge',icon:'🎮',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:2,inactivePeriods:[]},
       {id:'r_leer',label:'Leer un rato',short:'leer',icon:'📚',color:'sun',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:3,inactivePeriods:[]},
       {id:'r_plantas',label:'Regar las plantas',short:'regar las plantas',icon:'🌱',color:'green',freq:'interval',weekdays:[],intervalDays:3,anchor:START_DATE,status:'active',sort:4,inactivePeriods:[]},
-      {id:'r_patio',label:'Barrer el patio trasero',short:'el patio trasero',icon:'🧹',color:'pink',freq:'weekly',weekdays:[6],intervalDays:null,anchor:START_DATE,status:'active',sort:5,inactivePeriods:[]}
+      {id:'r_patio',label:'Barrer el patio trasero',short:'el patio trasero',icon:'🧹',color:'pink',freq:'weekly',weekdays:[6],intervalDays:null,anchor:START_DATE,status:'active',sort:5,inactivePeriods:[]},
+      {id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-05',status:'active',sort:19,inactivePeriods:[],updatedAt:1798768520000}
     ]
   };
 }
@@ -299,6 +300,7 @@ function normalizeState(raw){
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
   s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
   s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE;r.updatedAt=Number(r.updatedAt)||0});
+  if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-05',status:'active',sort:19,inactivePeriods:[],updatedAt:1798768520000});
   s.tasks.forEach(t=>{t.createdAt=Number(t.createdAt)||0;t.updatedAt=Number(t.updatedAt)||t.createdAt||0});
   s._ts=Number(raw._ts)||0;
   return s;
