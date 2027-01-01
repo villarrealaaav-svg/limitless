@@ -493,6 +493,13 @@
     .fz-lista{grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
     body{font-size:17px}
   }
+  /* 1 ene 2027: letras de tarjetas siempre visibles */
+  .momento-btn.m-desayuno{background:#ffe3a3!important;color:#5f3b00!important}
+  .momento-btn.m-comida{background:#ffd3e2!important;color:#7a0f3d!important}
+  .momento-btn.m-cena{background:#ccd3ff!important;color:#1e2a78!important}
+  .momento-btn small{opacity:1;color:inherit}
+  .ing-row{grid-template-columns:1fr auto!important}
+  .ing-cols{grid-template-columns:1fr auto!important}
 </style>
 </head>
 <body>
@@ -1019,7 +1026,7 @@ function renderProyeccion(){
   app.innerHTML =
     '<div class="pt">' +
       '<h1 class="titulo">Mi proyección 2027</h1>' +
-      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí sale el <strong>apartado de compras</strong> —ahí va la comida, en compras fijas de ingredientes (ej. la charola de milanesas de $100 mata dos días)— y el <strong>menú es solo informativo</strong>: dice qué comen cada día y su costo aproximado (' + dinero(menuQ.totalCents) + '), pero <strong>no se resta</strong>. El apartado de compras de esa quincena, que se va juntando para cada compra según su tiempo.</p>' +
+      '<p style="margin:.25rem 0 0">Cada quincena recibes <strong>' + dinero(config.sueldoCents) + '</strong>, apartas <strong>' + dinero(hoja.totalGuardarCents) + '</strong> y te quedan <strong>' + dinero(hoja.quedanCents) + '</strong>. De ahí sale el <strong>apartado de compras</strong> —ahí va la comida, en compras fijas de ingredientes (ej. la charola de milanesas de $100 mata dos días)— y el <strong>menú es solo informativo</strong>: dice qué comen cada día, sin precios. El apartado de compras de esa quincena, que se va juntando para cada compra según su tiempo.</p>' +
       '<p class="small dim" style="margin:.25rem 0 0">De las compras se aparta un poco cada quincena según el tiempo de cada producto, y la quincena en que toca una compra queda cubierta con lo apartado. Por eso unas quincenas sobra y en otras falta: <strong>lo que sobra en una quincena pasa sumando a la siguiente</strong>, para cubrir donde falta, y en cada hoja puedes ajustar cuánto se pasa. La <strong>quincena en curso es la ' + enCurso + '</strong> y se puede modificar en el transcurso; al terminar, su hoja queda <strong>🔒 bloqueada</strong> tal como resultó en platillos y compras, y los cambios de fichas o precios aplican de la quincena en curso en adelante, sin reescribir las terminadas.</p>' +
       (function(){ var al = primeraAlertaFaltante(cadena); return al ? alertaHtml(al) : ""; })() +
       '<ul class="lista">' + items + '</ul>' +
@@ -1107,7 +1114,7 @@ function renderHoja(q, hoja){
   var nTocaLis = comprasQ.items.filter(function(it){ return it.toca; }).length;
   var tocaNoCubierta = comprasQ.items.some(function(it){ return it.toca && it.cubierta === false; });
   var lisVida = [
-    { concepto: "Menú (solo informativo)", detalle: "qué comen cada día · costo aprox " + dinero(menuQ.totalCents) + " · NO se resta: la comida va en las compras fijas de ingredientes", apartado: menuQ.bloqueada ? menuQ.totalCents : 0 },
+    { concepto: "Menú (solo informativo)", detalle: "qué comen cada día, sin precios · ingredientes en Compras", apartado: menuQ.bloqueada ? menuQ.totalCents : 0 },
     { concepto: "Compras (comida fija + despensa e higiene)", detalle: (comprasQ.items.length
         ? "apartado de esta quincena · se va juntando para tus compras" +
           (nTocaLis
@@ -1211,7 +1218,7 @@ function renderHoja(q, hoja){
           '<span class="val ' + (sobra >= 0 ? "sobra" : "falta") + '">' + dinero(Math.abs(sobra)) + '</span></div>' +
         pasarHtml +
         (alertaActiva(q.numero, sobra) ? alertaHtml(cad) : alertaResueltaHtml(q.numero)) +
-        '<p class="nota-hoja">El menú es solo informativo (qué comen y costo aprox, no se resta); la comida se cobra una sola vez en las compras fijas de ingredientes. Las compras salen de tu lista de compras recurrentes de la pestaña Compras: cada quincena se aparta un poco para cada una según su tiempo, y la quincena en que toca queda cubierta con lo apartado, sin descontar de golpe. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
+        '<p class="nota-hoja">El menú es solo informativo (qué comen, sin precios); la comida se cobra una sola vez en las compras fijas de ingredientes. Las compras salen de tu lista de compras recurrentes de la pestaña Compras: cada quincena se aparta un poco para cada una según su tiempo, y la quincena en que toca queda cubierta con lo apartado, sin descontar de golpe. Lo que sobra pasa sumando a la siguiente quincena, como libreta de organigastos. ' +
         (bloqueada
           ? 'Esta hoja está bloqueada: es el historial de cómo resultó esta quincena.'
           : 'Si cambias fichas, precios o tiempos, esta hoja y las siguientes se recalculan solas; las quincenas ya terminadas quedan bloqueadas y no se mueven. Aquí también puedes agregar ingresos extra de esta quincena, como bonos o trabajos extra.') +
@@ -1703,7 +1710,7 @@ function costoMenuQuincena(numero){
   });
   return { totalCents: t, fichas: fichas };
 }
-function nombreDia(diaIdx){ return DIAS_SEMANA[diaIdx % 7] + " · día " + (diaIdx + 1); }
+function nombreDia(diaIdx){ return "Día " + (diaIdx + 1); }
 
 function renderMenu(){
   if (platilloAbierto !== null){
@@ -1743,14 +1750,9 @@ function renderMenu(){
           esc(nombreDia(diaIdx)) + ', ' + m.nombre + ': ' + esc(desc) + '. Tocar para cambiar las fichas de ' + m.nombre.toLowerCase() + '">' +
           '<span class="flbl">' + m.nombre + '</span>' + contenido + '</button>';
       }).join("");
-      var totalDia = fichasDia(diaIdx);
-      var costo = costoDia(diaIdx);
-      var costoHtml = totalDia
-        ? '<span class="dia-costo">' + dinero(costo) + '</span>'
-        : '<span class="dia-costo sin">—</span>';
       calendarioHtml += '<div class="dia-cel' + (diaIdx === diaSeleccionado ? " sel" : "") + '">' +
-        '<div class="dia-head"><span class="dn">' + DIAS_CORTO[d] + '</span> <span class="dd">' + (diaIdx + 1) + '</span></div>' +
-        franjas + costoHtml + '</div>';
+        '<div class="dia-head"><span class="dd">Día ' + (diaIdx + 1) + '</span></div>' +
+        franjas + '</div>';
     }
     calendarioHtml += '</div>';
   }
@@ -1761,7 +1763,6 @@ function renderMenu(){
   var filasDia = fichasDiaSel.length ? fichasDiaSel.map(function(n, i){
     return '<div class="ficha-row"><span class="ficha ficha-' + momentoSeleccionado + (esFichaEspecial(n) ? ' ficha-especial-' + n : '') + '">' + n + '</span>' +
       '<span class="info">' + esc(nombreFicha(n)) + (esFichaEspecial(n) ? ' · no sale de la quincena' : '') + '</span>' +
-      '<span class="precio">' + dinero(costoFicha(n)) + '</span>' +
       '<button type="button" class="quitar-x" data-quitar-ficha="' + i + '" aria-label="Quitar la ficha ' + n + ' de ' + momentoSel.nombre.toLowerCase() + ' de este día">×</button></div>';
   }).join("") : (momentoSeleccionado === "comida"
       ? '<p class="small dim" style="margin:.5rem 0 0">Este día no se cocina comida: se come lo que <strong>sobra de ayer</strong>' +
@@ -1778,7 +1779,7 @@ function renderMenu(){
   var momentoTabs = MOMENTOS.map(function(m){
     var c = costoMomento(diaSeleccionado, m.id);
     var n = ((menu.calendario[diaSeleccionado] || diaVacio())[m.id] || []).length;
-    var sub = n ? dinero(c) : (m.id === "comida" ? "sobra de ayer" : "sin fichas");
+    var sub = n ? (n + (n === 1 ? " ficha" : " fichas")) : (m.id === "comida" ? "sobra de ayer" : "sin fichas");
     return '<button type="button" class="momento-btn m-' + m.id + (m.id === momentoSeleccionado ? " sel" : "") + '" data-momento="' + m.id + '" aria-label="Editar ' + m.nombre.toLowerCase() + ' de este día">' +
       m.nombre + '<small>' + sub + '</small></button>';
   }).join("");
@@ -1786,8 +1787,7 @@ function renderMenu(){
     '<h3>' + esc(nombreDia(diaSeleccionado)) + '</h3>' +
     '<div class="momento-tabs">' + momentoTabs + '</div>' +
     filasDia +
-    '<div class="res-fila" style="margin-top:.25rem"><span class="etq"><strong>Costo de este día</strong> (desayuno + comida + cena)</span><span class="cifra">' + dinero(costoDia(diaSeleccionado)) + '</span></div>' +
-    '<p class="small dim" style="margin:.875rem 0 0;font-weight:600">Agregar ficha a ' + momentoSel.nombre.toLowerCase() + ' (número de platillo, o <span style="color:#1e7a46">E</span> si les manda comida mamá, o <span style="color:#1864ab">A</span> si Alonso invita o comen afuera; E y A cuestan $0):</p>' +
+    '<p class="small dim" style="margin:.875rem 0 0;font-weight:600">Agregar ficha a ' + momentoSel.nombre.toLowerCase() + ' (número de platillo, o <span style="color:#1e7a46">E</span> si les manda comida mamá, o <span style="color:#1864ab">A</span> si Alonso invita o comen afuera):</p>' +
     '<div class="nums-grid">' + numsBtns + '</div></section>';
 
   /* Resumen de la quincena según las fichas puestas, contra lo que queda */
@@ -1798,48 +1798,42 @@ function renderMenu(){
   var promedioDia = Math.round(sumaQuincena / 14);
   var resumenHtml = '<section class="card resumen-menu" aria-label="Resumen quincenal del menú">' +
     '<h3>Resumen de la quincena</h3>' +
-    '<div class="res-fila"><span class="etq">Costo aprox del menú, solo informativo (' + totalFichas + (totalFichas === 1 ? ' ficha' : ' fichas') + ' en 14 días)</span><span class="cifra">' + dinero(sumaQuincena) + '</span></div>' +
-    '<div class="res-fila"><span class="etq">Promedio por día</span><span class="cifra">' + dinero(promedioDia) + '</span></div>' +
-    '<div class="res-fila"><label class="etq" for="presupuesto-menu">Te quedan para la comida (editable)</label>' +
-      '<span class="pres-input">$<input id="presupuesto-menu" inputmode="decimal" value="' + (presupuesto / 100) + '" aria-label="Dinero que queda para la comida de la quincena, en pesos"></span></div>' +
-    '<div class="res-fila"><span class="etq" id="presupuesto-etq">' + (diferencia >= 0 ? 'Sobra contra lo que queda (referencia)' : 'El menú aprox pasa lo que queda (referencia)') + '</span>' +
-      '<span class="cifra ' + (diferencia >= 0 ? 'sobra' : 'pasa') + '" id="presupuesto-dif">' + dinero(Math.abs(diferencia)) + '</span></div>' +
-    '<p class="small dim" style="margin:.5rem 0 0">Los precios de los platillos son <strong>propuestos</strong> para 2 personas y se pueden cambiar en cada platillo; todo se recalcula solo. Si lo que te queda cambia, ajusta el monto de arriba. <strong>Lo de despensa ya no cuenta aquí</strong> —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas, leche, pimienta y básicos—: eso va en la pestaña <strong>Compras</strong> y en el Resumen como despensa.</p>' +
+    '<div class="res-fila"><span class="etq">Fichas en 14 días</span><span class="cifra">' + totalFichas + '</span></div>' +
+    '<p class="small dim" style="margin:.5rem 0 0">Aquí solo van <strong>platillos e ingredientes, sin precios</strong>. Todo ingrediente pasa a <strong>Compras</strong>, donde sí vive su precio y se aparta el dinero una sola vez.</p>' +
     '</section>';
 
   /* Lista de platillos por número, con su total */
   var listaHtml = menu.platillos.map(function(p){
-    return '<li><button type="button" class="plat-btn" data-platillo="' + p.numero + '" aria-label="Abrir platillo ' + p.numero + ', ' + esc(p.nombre) + ', total ' + dinero(totalPlatillo(p)) + '">' +
+    return '<li><button type="button" class="plat-btn" data-platillo="' + p.numero + '" aria-label="Abrir platillo ' + p.numero + ', ' + esc(p.nombre) + '">' +
       '<span class="plat-num">' + p.numero + '</span>' +
       '<span class="plat-mid"><b>' + esc(p.nombre) + '</b><span>' + p.ingredientes.length + (p.ingredientes.length === 1 ? " ingrediente fresco" : " ingredientes frescos") +
       ((p.rindeDias === 2 || p.rindeDias === 3) ? ' · rinde ' + p.rindeDias + ' días (comida)' : '') +
       ' · toca para verlos y su receta</span></span>' +
-      '<span class="plat-total"><span>Sin despensa</span><b>' + dinero(totalPlatillo(p)) + '</b></span>' +
       '</button></li>';
   }).join("");
 
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Menú quincenal</h1>' +
-    '<p class="curso-nota">🍽️ <strong>Este menú es solo informativo:</strong> dice qué comen cada día y el costo aproximado de cada platillo, pero <strong>no se resta de la quincena</strong>. La comida se paga una sola vez, en las <strong>compras fijas de ingredientes</strong> de la pestaña Compras (ej. charola de milanesas $100 = 6 piezas, 3 una semana y 3 la otra: con $100 se matan dos días de comida, aunque aquí el platillo diga otro precio). Los ingredientes los acomoda Alejandro a mano en Compras.</p>' +
-    '<p style="margin:.25rem 0 0">Arriba va tu calendario: cada día está separado por color en <strong>desayuno, comida y cena</strong>, cada ficha es el <strong>número de un platillo</strong> y abajo de cada día se ve <strong>cuánto cuesta ese día</strong> sumando los tres momentos. Toca una franja para poner o quitar fichas de ese momento, y toca un platillo de la lista para ver sus ingredientes y precios. Si un día no tiene comida, es porque ese día no se cocina: se come lo que <strong>sobra de ayer</strong>. <strong>Semana 1 y semana 2 quedan fijas como plantilla para todos los meses</strong> y solo cambian si tú las cambias aquí. Todo se guarda en este celular.</p>' +
+    '<p class="curso-nota">🍽️ <strong>Este menú es solo informativo:</strong> dice qué comen cada día, <strong>sin precios</strong>. Todos los ingredientes pasan a <strong>Compras</strong>, donde se paga y se aparta una sola vez.</p>' +
+    '<p style="margin:.25rem 0 0">Arriba va tu calendario: cada día está separado por color en <strong>desayuno, comida y cena</strong>, cada ficha es el <strong>número de un platillo</strong>. Toca una franja para poner o quitar fichas de ese momento, y toca un platillo de la lista para ver solo sus ingredientes. Si un día no tiene comida, es porque ese día no se cocina: se come lo que <strong>sobra de ayer</strong>. <strong>Semana 1 y semana 2 quedan fijas como plantilla para todos los meses</strong> y solo cambian si tú las cambias aquí. Todo se guarda en este celular.</p>' +
     '<p class="curso-nota">Quincena en curso: <strong>la ' + numeroQuincenaEnCurso() + '</strong>. Las fichas se pueden cambiar en el transcurso de la quincena' +
     (numeroQuincenaEnCurso() > 1
       ? ' y el cambio aplica <strong>de la quincena ' + numeroQuincenaEnCurso() + ' en adelante</strong>; las anteriores ya quedaron 🔒 bloqueadas como resultaron y no se reescriben.'
       : '; al terminar, esa quincena queda 🔒 bloqueada como resultó y los cambios siguientes aplican de la quincena en curso en adelante.') +
-    ' Ficha <strong style="color:#1e7a46">E</strong> = les manda comida mamá. Ficha <strong style="color:#1864ab">A</strong> = Alonso invita o comen afuera. Las dos cuestan <strong>$0</strong> para la quincena.</p>' +
+    ' Ficha <strong style="color:#1e7a46">E</strong> = les manda comida mamá. Ficha <strong style="color:#1864ab">A</strong> = Alonso invita o comen afuera. </p>' +
     '<div class="leyenda" aria-label="Colores del calendario"><span><i class="lg-desayuno"></i>Desayuno</span><span><i class="lg-comida"></i>Comida</span><span><i class="lg-cena"></i>Cena</span><span><i class="lg-E"></i>E · mamá manda comida</span><span><i class="lg-A"></i>A · Alonso invita / afuera</span></div>' +
     calendarioHtml + editorHtml + resumenHtml +
     '<h2 class="seccion-titulo">Mis platillos</h2>' +
-    '<p class="small dim" style="margin:.125rem 0 0">Cada platillo trae solo <strong>lo fresco que se compra para ese platillo</strong>, con precios propuestos para 2 personas, y una <strong>propuesta de receta</strong>. Lo de despensa ya no cuenta en su total, porque estará en casa desde Compras. Entra a cada platillo para ver ingredientes, receta y el costo de lo que queda.</p>' +
+    '<p class="small dim" style="margin:.125rem 0 0">Cada platillo trae solo <strong>nombres de ingredientes</strong> y una <strong>propuesta de receta</strong>. Los precios viven en Compras.</p>' +
     '<ul class="platillos">' + listaHtml +
     '<li><div class="plat-btn" aria-label="Ficha E: les manda comida mamá, costo cero">' +
       '<span class="plat-num plat-num-especial-E">E</span>' +
-      '<span class="plat-mid"><b>Les manda comida mamá</b><span>ficha especial · se pone en cualquier día y momento · no sale de la quincena</span></span>' +
-      '<span class="plat-total"><span>Costo</span><b>$0</b></span></div></li>' +
+      '<span class="plat-mid"><b>Les manda comida mamá</b><span>ficha especial · se pone en cualquier día y momento</span></span>' +
+      '</div></li>' +
     '<li><div class="plat-btn" aria-label="Ficha A: Alonso invita o comen afuera, costo cero">' +
       '<span class="plat-num plat-num-especial-A">A</span>' +
-      '<span class="plat-mid"><b>Alonso invita / comen afuera</b><span>ficha especial · se pone en cualquier día y momento · no sale de la quincena</span></span>' +
-      '<span class="plat-total"><span>Costo</span><b>$0</b></span></div></li>' +
+      '<span class="plat-mid"><b>Alonso invita / comen afuera</b><span>ficha especial · se pone en cualquier día y momento</span></span>' +
+      '</div></li>' +
     '</ul>' +
     '<button type="button" class="agregar-plat" id="btn-nuevo-platillo">＋ Agregar platillo</button>' +
     '</div>';
@@ -1913,7 +1907,6 @@ function renderPlatilloDetalle(p){
   var filas = p.ingredientes.length ? p.ingredientes.map(function(x, i){
     return '<div class="ing-row">' +
       '<input class="ing-nombre" data-ing="' + i + '" maxlength="60" placeholder="Ingrediente" value="' + esc(x.nombre) + '" aria-label="Nombre del ingrediente ' + (i + 1) + '">' +
-      '<input class="ing-precio precio" data-ing="' + i + '" inputmode="decimal" placeholder="$0" value="' + (x.precioCents ? (x.precioCents / 100) : "") + '" aria-label="Precio de ' + esc(x.nombre || ("ingrediente " + (i + 1))) + '">' +
       '<button type="button" class="quitar-x" data-quitar-ing="' + i + '" aria-label="Borrar ' + esc(x.nombre || ("ingrediente " + (i + 1))) + '">×</button>' +
       '</div>';
   }).join("") : '<p class="small dim" style="margin:.75rem 0 0">Todavía no tiene ingredientes. Agrega el primero aquí abajo.</p>';
@@ -1927,9 +1920,9 @@ function renderPlatilloDetalle(p){
       '<button type="button" class="volver" id="btn-volver-menu">← Menú quincenal</button>' +
       '<div class="plat-head"><span class="plat-num">' + p.numero + '</span>' +
       '<input id="plat-nombre" maxlength="60" value="' + esc(p.nombre) + '" aria-label="Nombre del platillo ' + p.numero + '"></div>' +
-      '<p class="small dim" style="margin:.375rem 0 0">Aquí solo va <strong>lo que se compra para este platillo</strong>, lo fresco. Lo de despensa —arroz, frijol, lenteja, harina, pasta, puré de tomate, mole, sopa Knorr, galletas Saladitas, leche, pimienta, aceite, mayonesa, catsup, sal y azúcar— ya estará en casa desde <strong>Compras</strong>, así que no va en esta lista ni en el costo de abajo; en la receta sí se usa. Los precios son <strong>propuestos</strong> para 2 personas y se cambian aquí mismo, sin guardar: el total se actualiza solo.</p>' +
+      '<p class="small dim" style="margin:.375rem 0 0">Aquí solo van <strong>nombres de ingredientes</strong>, sin precios. Todo pasa a <strong>Compras</strong>.</p>' +
       '<h2 class="plat-seccion">Ingredientes que se compran</h2>' +
-      '<div class="ing-cols" style="margin-top:.25rem"><span>Ingrediente</span><span>Precio ($)</span><span></span></div>' +
+      '<div class="ing-cols" style="margin-top:.25rem"><span>Ingrediente</span><span></span></div>' +
       '<div id="ing-lista">' + filas + '</div>' +
       '<button type="button" class="agregar-plat" id="btn-nuevo-ing">＋ Agregar ingrediente</button>' +
       '<h2 class="plat-seccion">¿Para cuántos días rinde?</h2>' +
@@ -1944,13 +1937,9 @@ function renderPlatilloDetalle(p){
       '<h2 class="plat-seccion">Propuesta de receta</h2>' +
       '<p class="small dim" style="margin:0 0 .5rem">Pasos cortos y sencillos. Se puede editar aquí mismo y se guarda solo.</p>' +
       '<textarea class="receta" id="plat-receta" maxlength="2000" placeholder="Escribe aquí la receta de este platillo, paso a paso." aria-label="Receta propuesta de ' + esc(p.nombre) + '">' + esc(p.receta || "") + '</textarea>' +
-      '<div class="plat-total-big"><span class="lbl">Costo de lo que queda<br><span class="small dim" style="font-family:inherit">(solo lo que no está en Compras)</span></span><span class="val" id="plat-total">' + dinero(totalPlatillo(p)) + '</span></div>' +
       borrarHtml +
     '</div>';
 
-  function refrescarTotal(){
-    document.getElementById("plat-total").textContent = dinero(totalPlatillo(p));
-  }
   document.getElementById("btn-volver-menu").addEventListener("click", function(){ platilloAbierto = null; render(); });
   app.querySelectorAll("[data-rinde]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -1973,13 +1962,6 @@ function renderPlatilloDetalle(p){
     el.addEventListener("input", function(){
       p.ingredientes[Number(el.getAttribute("data-ing"))].nombre = el.value;
       guardarMenu();
-    });
-  });
-  app.querySelectorAll(".ing-precio").forEach(function(el){
-    el.addEventListener("input", function(){
-      var cents = parsePesos(el.value);
-      p.ingredientes[Number(el.getAttribute("data-ing"))].precioCents = (cents === null || cents < 0) ? 0 : cents;
-      guardarMenu(); refrescarTotal();
     });
   });
   app.querySelectorAll("[data-quitar-ing]").forEach(function(b){
@@ -2092,7 +2074,7 @@ function textoResumenPatito(){
   ];
   if (cadena.entraCents > 0) lineas.push("↩️ Sobrante de la quincena pasada: +" + dinero(cadena.entraCents));
   if (cadena.ingresosCents > 0) lineas.push("🎁 Ingresos extra: +" + dinero(cadena.ingresosCents));
-  lineas.push("🍽️ Menú (solo informativo, no se resta): costo aprox " + dinero(menuQ.totalCents));
+  lineas.push("🍽️ Menú: platillos e ingredientes, sin precios; todo en Compras");
   lineas.push("🛒 Apartado de compras (comida fija + despensa): " + dinero(comprasQ.totalCents));
   lineas.push(cadena.sobraCents >= 0
     ? "✅ Te sobra: " + dinero(cadena.sobraCents)
@@ -2123,7 +2105,7 @@ function renderResumen(){
   var qProxima = QUINCENAS[proxima - 1];
   app.innerHTML =
     '<div class="pt"><h1 class="titulo">Resumen</h1>' +
-    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, tu <strong>ahorro del ' + pctTxt(config.ahorroPct) + '%</strong> (ya va dentro de apartados), lo que te queda, el <strong>menú solo informativo</strong> (qué comen y costo aprox, no se resta) y las <strong>compras</strong> —comida fija de ingredientes más despensa e higiene— según precios y tiempos de Compras, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
+    '<p style="margin:.25rem 0 0">Tu dinero en gráfica: sueldo, apartados, tu <strong>ahorro del ' + pctTxt(config.ahorroPct) + '%</strong> (ya va dentro de apartados), lo que te queda, el <strong>menú</strong> (qué comen, sin precios) y las <strong>compras</strong> —comida fija de ingredientes más despensa e higiene— según precios y tiempos de Compras, y lo que te sobra. Si cambias fichas, precios o tiempos, la gráfica se actualiza sola.</p>' +
     bloqueGrafica("Quincena en curso", "Quincena " + qCurso.numero + " · " + qCurso.rango + " de 2027 · menú con " + menuQ.fichas + (menuQ.fichas === 1 ? " ficha" : " fichas"),
       config.sueldoCents, hoja.totalGuardarCents, hoja.quedanCents, menuQ.totalCents, despensaCurso, cadena[enCurso - 1].entraCents, hoja.ahorroCents, cadena[enCurso - 1].ingresosCents) +
     bloqueGrafica("Próxima quincena", "Quincena " + qProxima.numero + " · " + qProxima.rango + " de 2027 · misma proyección, mismo menú y misma despensa estimados",
@@ -2138,7 +2120,7 @@ function renderResumen(){
       '<button type="button" class="btn-primary" id="btn-copiar-resumen" style="margin-top:.75rem">📋 Copiar resumen</button>' +
       '<p class="small dim" id="copiar-resumen-estado" style="margin:.5rem 0 0;text-align:center"></p>' +
     '</section>' +
-    '<p class="small dim" style="margin:1rem 0 0">El menú dice qué comen cada día con costo aproximado por platillo y <strong>no se resta</strong>. La comida se cobra una sola vez en las compras fijas de ingredientes (charola de milanesas $100 = dos días, pollo entero para varios platillos, etc.). El apartado de compras de cada quincena: cada compra se va juntando poco a poco según su tiempo, y la quincena en que toca queda cubierta con lo apartado. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
+    '<p class="small dim" style="margin:1rem 0 0">El menú dice qué comen cada día, sin precios. La comida se cobra una sola vez en las compras fijas de ingredientes (charola de milanesas $100 = dos días, pollo entero para varios platillos, etc.). El apartado de compras de cada quincena: cada compra se va juntando poco a poco según su tiempo, y la quincena en que toca queda cubierta con lo apartado. Cualquier cambio de precio, tiempo, ficha o gasto fijo recalcula esta gráfica sola, sin recargar.</p>' +
     '</div>';
   var btnCopiar = document.getElementById("btn-copiar-resumen");
   if (btnCopiar) btnCopiar.addEventListener("click", function(){
@@ -2600,6 +2582,53 @@ function asegurarSistemaCompras(){
         frecuencia: "quincenal", dias: 15, inicioISO: f[4] });
     });
     compra.sistemaComprasV7 = true;
+    guardarCompra();
+  }
+  /* V8 (1 ene 2027): menú sin precios; TODOS los ingredientes de
+     todos los platillos pasan a Compras (maestra, con su precio ahí).
+     Las compras fijas V7 siguen cobrando la comida una sola vez,
+     sin duplicar por ingrediente. Frijoles La Sierra $10, dos por
+     semana, como compra recurrente semanal cantidad 2. Fichas no
+     se tocan. Idempotente por nombre. */
+  if (!compra.sistemaComprasV8){
+    var catV8 = {};
+    fzCategoriasLista().forEach(function(c){ catV8[normalizarNombre(c.nombre)] = c.id; });
+    function asegurarMaestraV8(nombre, precioCents, categoria){
+      var clave = normalizarNombre(nombre);
+      if (!clave) return null;
+      var m = null;
+      fzMaestraLista().forEach(function(x){ if (!m && normalizarNombre(x.nombre) === clave) m = x; });
+      if (!m){
+        var lista = fzMaestraLista();
+        m = { id: fzSiguienteId(lista), nombre: nombre,
+          precioCents: Math.round(Number(precioCents) || 0),
+          categoriaId: catV8[normalizarNombre(categoria || "Abarrotes")] || null };
+        lista.push(m);
+      }
+      return m;
+    }
+    if (typeof menu !== "undefined" && menu && Array.isArray(menu.platillos)){
+      menu.platillos.forEach(function(pl){
+        (pl.ingredientes || []).forEach(function(x){
+          if (x && x.nombre) asegurarMaestraV8(x.nombre, x.precioCents, "Abarrotes");
+        });
+      });
+    }
+    var frijoles = asegurarMaestraV8("Frijoles La Sierra", 1000, "Abarrotes");
+    if (frijoles){
+      frijoles.precioCents = 1000;
+      var yaFrijoles = fzRecLista().some(function(r){
+        var mm = fzMaestraPorId(r.maestraId);
+        return mm && normalizarNombre(mm.nombre) === "frijoles la sierra";
+      });
+      if (!yaFrijoles){
+        var recsV8 = fzRecLista();
+        recsV8.push({ id: fzSiguienteId(recsV8), maestraId: frijoles.id,
+          nombre: frijoles.nombre, precioCents: 1000, cantidad: 2,
+          frecuencia: "semanal", dias: 7, inicioISO: "2027-01-03" });
+      }
+    }
+    compra.sistemaComprasV8 = true;
     guardarCompra();
   }
 }
