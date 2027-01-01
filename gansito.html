@@ -315,7 +315,7 @@ function normalizeState(raw){
   s.vacation=normalizeVacation(raw.vacation);
   s.tombstones=normalizeTombstones(raw.tombstones);
   s.activity=Array.isArray(raw.activity)?raw.activity:[];
-  s.routine=Array.isArray(raw.routine)?raw.routine:seedState().routine;
+  s.routine=(Array.isArray(raw.routine)?raw.routine:seedState().routine).filter(r=>r&&r.id!=='r_plana_ale'); // Orden Alejandro 2027-01-01: fuera plana preguntar tema a Ale
   s.routine.forEach((r,i)=>{r.sort=Number.isFinite(r.sort)?r.sort:i;r.weekdays=Array.isArray(r.weekdays)?r.weekdays:[];r.inactivePeriods=Array.isArray(r.inactivePeriods)?r.inactivePeriods:[];r.status=r.status||'active';r.anchor=r.anchor||START_DATE;r.updatedAt=Number(r.updatedAt)||0});
   for(const r of seedState().routine){if(['r_ingles_1','r_ingles_2','r_diario_libreta'].includes(r.id)&&!s.routine.some(x=>x.id===r.id))s.routine.push(r)}
   if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-05',status:'active',sort:19,inactivePeriods:[],updatedAt:1798768520000});
