@@ -166,7 +166,7 @@ main{padding-top:18px}
 <div class="wrap">
   <div id="avisoHorario" style="background:#d42a1e;color:#ffffff;text-align:center;font-weight:800;padding:18px 14px;border-radius:14px;margin:12px 0 14px;line-height:1.4;box-shadow:0 4px 14px rgba(212,42,30,.35)">
     <div style="font-size:1.5rem;letter-spacing:.02em">⏰ HORARIO DE ENTREGA DE LAS PLANAS ⏰</div>
-    <div style="font-size:1.08rem;font-weight:700;margin-top:6px">Vacaciones: antes de las 3:30 pm (15:30)<br>Día de clases: antes de las 9:00 pm (21:00)<br>Sábado y domingo: antes de las 4:00 pm (16:00)<br>Si te toca lavar ropa: antes de las 6:00 pm (18:00), esa hora manda ese día</div>
+    <div style="font-size:1.08rem;font-weight:700;margin-top:6px"><span id="avisoVacaciones">Vacaciones: antes de las 3:30 pm (15:30)<br></span>Día de clases: antes de las 9:00 pm (21:00)<br>Sábado y domingo: antes de las 4:00 pm (16:00)<br>Si te toca lavar ropa: antes de las 6:00 pm (18:00), esa hora manda ese día</div>
     <div style="font-size:1.08rem;font-weight:700;margin-top:10px">Si salimos, solo puedes salir si ya tienes al menos la mitad de las planas hechas. Si no, te quedas terminándolas, aunque te haya tocado lavar.</div>
     <div style="font-size:1.12rem;margin-top:10px">Después de tu horario: CASTIGO</div>
   </div>
@@ -244,7 +244,7 @@ function vacationOn(date,vac){
   const v=vac===undefined?(typeof state!=='undefined'?state.vacation:null):vac;
   return !!(v&&v.from&&v.to&&date>=v.from&&date<=v.to);
 }
-function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},routineMarks:{},dishes:{}}}
+function emptyTombstones(){return {checkins:{},duolingo:{},tasks:{},materials:{},routineMarks:{},dishes:{}}}
 function normalizeTombstones(raw){
   const out=emptyTombstones();
   if(!raw||typeof raw!=='object')return out;
@@ -277,7 +277,7 @@ function normalizeRoutineMarks(raw){
   return out;
 }
 function englishLesson(date){
-  const n=Math.max(0,diffDays(ENGLISH_START,date));
+  let n=0;for(let d=ENGLISH_START;d<date;d=addDays(d,1)){if(weekday(d)!==0)n++} // Orden Alejandro 2027-01-01: ingles todos los dias menos domingo
   const lesson=ENGLISH_LESSONS[n%ENGLISH_LESSONS.length];
   const round=Math.floor(n/ENGLISH_LESSONS.length)+1;
   return {day:n+1,round,title:lesson[0],task1:lesson[1],task2:lesson[2],business:BUSINESS_ENGLISH[n%BUSINESS_ENGLISH.length]};
@@ -290,7 +290,7 @@ function diarySlot(date){
 function seedState(){
   return {
     version:2,startDate:START_DATE,_ts:0,
-    checkins:{},tasks:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},dishes:{},vacation:null,activity:[],tombstones:emptyTombstones(),
+    checkins:{},tasks:[],materials:[],duolingo:{},duolingoBase:normalizeDuolingoBase(null),routineMarks:{},dishes:{},vacation:null,activity:[],tombstones:emptyTombstones(),
     routine:[
       {id:'r_cama',label:'Hacer la cama',short:'la cama',icon:'🛏️',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:0,inactivePeriods:[]},
       {id:'r_agua',label:'Un vaso de agua al llegar de la escuela',short:'el vaso de agua',icon:'💧',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:1,inactivePeriods:[]},
@@ -298,8 +298,8 @@ function seedState(){
       {id:'r_leer',label:'Leer un rato',short:'leer',icon:'📚',color:'sun',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:3,inactivePeriods:[]},
       {id:'r_plantas',label:'Regar las plantas',short:'regar las plantas',icon:'🌱',color:'green',freq:'interval',weekdays:[],intervalDays:3,anchor:START_DATE,status:'active',sort:4,inactivePeriods:[]},
       {id:'r_patio',label:'Barrer el patio trasero',short:'el patio trasero',icon:'🧹',color:'pink',freq:'weekly',weekdays:[6],intervalDays:null,anchor:START_DATE,status:'active',sort:5,inactivePeriods:[]},
-      {id:'r_ingles_1',label:'Inglés real 1: aprende lo de hoy en tu libreta (sección Inglés)',short:'inglés real 1',icon:'🇬🇧',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:14,inactivePeriods:[],updatedAt:1798833335000},
-      {id:'r_ingles_2',label:'Inglés de negocio: aprende la frase de hoy y úsala hablando',short:'inglés real 2',icon:'🗣️',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:15,inactivePeriods:[],updatedAt:1798833335000},
+      {id:'r_ingles_1',label:'Inglés real 1: aprende lo de hoy en tu libreta (sección Inglés) y mándale a Pollito un audio con lo que aprendiste hoy, en caso de que no te vea',short:'inglés real 1 + audio',icon:'🇬🇧',color:'sky',freq:'weekly',weekdays:[1,2,3,4,5,6],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:14,inactivePeriods:[],updatedAt:1798864320000},
+      {id:'r_ingles_2',label:'Inglés de negocio: aprende la frase de hoy, úsala hablando e inclúyela en tu audio para Pollito',short:'inglés negocio + audio',icon:'🗣️',color:'mint',freq:'weekly',weekdays:[1,2,3,4,5,6],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:15,inactivePeriods:[],updatedAt:1798864320000},
       {id:'r_diario_libreta',label:'Diario: media hoja con fecha, tu nombre completo y número',short:'diario en libreta',icon:'📓',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:DIARY_START,status:'active',sort:16,inactivePeriods:[],updatedAt:1798827600000},
       {id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000}
     ]
@@ -310,6 +310,7 @@ function normalizeState(raw){
   const s=Object.assign(seedState(),raw);
   s.checkins=raw.checkins&&typeof raw.checkins==='object'?raw.checkins:{};
   s.tasks=Array.isArray(raw.tasks)?raw.tasks:[];
+  s.materials=Array.isArray(raw.materials)?raw.materials:[];
   s.duolingo=raw.duolingo&&typeof raw.duolingo==='object'?raw.duolingo:{};
   s.duolingoBase=normalizeDuolingoBase(raw.duolingoBase);
   s.routineMarks=normalizeRoutineMarks(raw.routineMarks);
@@ -325,6 +326,23 @@ function normalizeState(raw){
   if(shark&&shark.anchor==='2027-01-05'){shark.anchor='2027-01-06';shark.intervalDays=2;shark.updatedAt=Math.max(Number(shark.updatedAt)||0,1798833307000)}
   // Orden Alejandro 2027-01-01: ingles real (1 y negocio) desde el lunes 4 ene; diario sigue desde 1 ene.
   for(const r of s.routine){if(['r_ingles_1','r_ingles_2'].includes(r.id)&&r.anchor==='2027-01-01'){r.anchor=ENGLISH_START;r.updatedAt=Math.max(Number(r.updatedAt)||0,1798833335000)}}
+
+  // Orden Alejandro 2027-01-01 22:32: tamanos exactos de planas, ingles sin domingo con audio.
+  const PLANAS_20270101={
+    r_mxqcfmmu_9x1wr2:'Ver un vídeo de HiClavero en YouTube y hacer su PLANA de MEDIA HOJA, de UN SOLO LADO: resumen a mano en tu libreta (qué trató, cuánto duró y qué aprendiste). Sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo.',
+    r_mxqch6hq_fefxd7:'Ver un vídeo de Japatonic y hacer su PLANA de UNA HOJA COMPLETA, de UN SOLO LADO: resumen a mano en tu libreta (qué trató, cuánto duró y qué aprendiste). Ya NO se vale solo platicarlo. Sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo.',
+    r_alanxelmundo:'Ver un video del canal ALANXELMUNDO en YouTube y hacer su PLANA de UNA HOJA COMPLETA, de LADO Y LADO: resumen a mano en tu libreta (qué trató, cuánto duró y qué aprendiste). Sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo. Si el video tiene # y un número, es una serie de varias partes: ver la parte 1',
+    r_mark_rober:'Ver un video de @MarkRober y hacer su PLANA de UNA HOJA, de UN SOLO LADO: resumen a mano en tu libreta (qué trató, cuánto duró y qué aprendiste). Sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo.',
+    r_capital_video:'Ver un video de La Capital (Oscar Meza) y resumirlo en tu libreta de aprendizaje en LAS HOJAS QUE SEAN NECESARIAS, como lo vienes escribiendo: título del video o del platillo, duración del video, qué preparó, la receta completa, los ingredientes y cómo lo preparó, CON COLORES como lo vas haciendo. La plana es a mano y sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo.',
+    r_joe_hattab:'Ver un vídeo de Veritasium en español y hacer su PLANA COMPLETA de UN SOLO LADO: resumen a mano en tu libreta (qué trató, cuánto duró y qué aprendiste). Sin plana no cuenta. Ojo: Pollito te hará preguntas del video; tienes que entenderlo, no solo escribirlo.'
+  };
+  for(const r of s.routine){
+    if(PLANAS_20270101[r.id]&&(Number(r.updatedAt)||0)<1798864320000){r.label=PLANAS_20270101[r.id];r.updatedAt=1798864320000}
+    if(['r_ingles_1','r_ingles_2'].includes(r.id)&&(Number(r.updatedAt)||0)<1798864320000){
+      const seed=seedState().routine.find(x=>x.id===r.id);r.label=seed.label;r.short=seed.short;r.freq='weekly';r.weekdays=[1,2,3,4,5,6];r.intervalDays=null;r.anchor=ENGLISH_START;r.updatedAt=1798864320000;
+    }
+  }
+  s.materials.forEach(m=>{m.createdAt=Number(m.createdAt)||0;m.updatedAt=Number(m.updatedAt)||m.createdAt||0;m.status=m.status||'pendiente'});
   if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000});
   s.tasks.forEach(t=>{t.createdAt=Number(t.createdAt)||0;t.updatedAt=Number(t.updatedAt)||t.createdAt||0});
   s._ts=Number(raw._ts)||0;
@@ -427,11 +445,13 @@ function mergeStates(localRaw,remoteRaw){
   out.duolingo=duo.value;
   const tasks=mergeById(local.tasks,remote.tasks,local.tombstones.tasks,remote.tombstones.tasks);
   out.tasks=tasks.value;
+  const materials=mergeById(local.materials,remote.materials,local.tombstones.materials,remote.tombstones.materials);
+  out.materials=materials.value;
   const marks=mergeRoutineMarks(local.routineMarks,remote.routineMarks,local.tombstones.routineMarks,remote.tombstones.routineMarks);
   out.routineMarks=marks.value;
   const dishes=mergeDatedMap(local.dishes,remote.dishes,local.tombstones.dishes,remote.tombstones.dishes);
   out.dishes=dishes.value;
-  out.tombstones={checkins:check.tombstones,duolingo:duo.tombstones,tasks:tasks.tombstones,routineMarks:marks.tombstones,dishes:dishes.tombstones};
+  out.tombstones={checkins:check.tombstones,duolingo:duo.tombstones,tasks:tasks.tombstones,materials:materials.tombstones,routineMarks:marks.tombstones,dishes:dishes.tombstones};
   const routine=mergeById(local.routine,remote.routine,{},{});
   out.routine=routine.value.length?routine.value:seedState().routine;
   out.duolingoBase=(remote.duolingoBase.updatedAt>local.duolingoBase.updatedAt)?remote.duolingoBase:local.duolingoBase;
@@ -773,14 +793,15 @@ function renderLogin(){
 }
 function renderTabs(){
   const tabs=profile==='gansito'
-    ?[['hoy','🏠','Hoy'],['tareas','📘','Tarea de escuela'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
-    :[['monitoreo','👀','Monitoreo'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
+    ?[['hoy','🏠','Hoy'],['tareas','📘','Tarea'],['material','🎒','Material'],['rutina','💗','Rutina'],['duolingo','🦉','Duolingo'],['semana','🗓️','Semana']]
+    :[['monitoreo','👀','Monitoreo'],['material','🎒','Material'],['mes','🗓️','Mes'],['rutina','💗','Rutina'],['actividad','🕘','Actividad']];
   const nav=document.getElementById('tabs');
   nav.classList.remove('hidden');
   nav.innerHTML=tabs.map(t=>'<button class="tab '+(tab===t[0]?'active':'')+'" data-action="tab" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
 }
 function vacationCard(){
   const v=state.vacation;const today=todayStr();const on=vacationOn(today);
+  if(profile==='gansito'&&v&&v.to&&today>v.to)return ''; // ya entro a clases: fuera anuncio de vacaciones
   let status='';
   if(v&&v.from&&v.to){
     status=on?'<span class="chip green">🏖️ Hoy está de vacaciones</span>'
@@ -815,20 +836,43 @@ function checkinCard(){
 
 function notebookCard(){
   const today=todayStr();if(today<DIARY_START)return '';
-  const lesson=englishLesson(today);const diary=diarySlot(today);const englishOn=today>=ENGLISH_START;
+  const lesson=englishLesson(today);const diary=diarySlot(today);const englishOn=today>=ENGLISH_START&&weekday(today)!==0;
   const harder=lesson.round>1?'<p class="small muted" style="margin:6px 0 0">Vuelta '+lesson.round+': ahora hazlo con frases tuyas y trata de no ver la respuesta.</p>':'';
   const englishHtml=englishOn
     ? '<h2 style="margin:0">Inglés real de hoy · día '+lesson.day+'</h2><p class="muted" style="margin:3px 0">Duolingo ayuda, pero esto es inglés para usarlo de verdad. Todo va en tu libreta.</p></div></div>'+
       '<h3 style="margin:14px 0 6px">'+esc(lesson.title)+'</h3>'+
       '<p style="margin:6px 0"><strong>1.</strong> '+esc(lesson.task1)+'</p>'+
-      '<p style="margin:6px 0"><strong>2.</strong> '+esc(lesson.task2)+'</p>'+'<p style="margin:6px 0"><strong>Inglés de negocio:</strong> '+esc(lesson.business)+' Escríbela en Negocios y dila como si atendieras a un cliente.</p>'+harder
-    : '<h2 style="margin:0">Tu libreta y tu diario</h2><p class="muted" style="margin:3px 0">El inglés real empieza el lunes 4 de enero. Hoy toca preparar tu libreta y escribir tu diario.</p></div></div>';
+      '<p style="margin:6px 0"><strong>2.</strong> '+esc(lesson.task2)+'</p>'+'<p style="margin:6px 0"><strong>Inglés de negocio:</strong> '+esc(lesson.business)+' Escríbela en Negocios y dila como si atendieras a un cliente.</p><p style="margin:6px 0"><strong>🎙️ Audio diario:</strong> mándale a Pollito un audio con lo que aprendiste hoy de inglés, en caso de que no te vea. El inglés es todos los días menos domingo.</p>'+harder
+    : '<h2 style="margin:0">Tu libreta y tu diario</h2><p class="muted" style="margin:3px 0">'+(today>=ENGLISH_START?'Hoy es domingo: no toca inglés. Descansa de inglés y escribe tu diario.':'El inglés real empieza el lunes 4 de enero, todos los días menos domingo. Hoy toca preparar tu libreta y escribir tu diario.')+'</p></div></div>';
   return '<section class="card"><div class="row"><div class="iconbox c-sky" style="width:56px;height:56px;font-size:1.8rem">📓</div><div class="grow">'+englishHtml+
     '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 6px">Tu libreta, numerada</h3>'+
     '<p style="margin:6px 0">Una sola libreta para todo. Primero cuenta las hojas y numera cada una en una esquina: <strong>1, 2, 3…</strong> Después agrúpalas en tres bloques seguidos, sin mezclarlos: primer bloque <strong>1 · Negocios</strong>, segundo <strong>2 · Inglés</strong> y último <strong>3 · Diario</strong>. Pon un separador al empezar cada bloque y en la primera hoja haz el índice con el rango exacto: si tu libreta es de <strong>96 hojas</strong>, Negocios 1–32, Inglés 33–64 y Diario 65–96; si es de <strong>100 hojas</strong>, Negocios 1–30, Inglés 31–60 y Diario 61–100.</p>'+
     '<p style="margin:6px 0"><strong>Diario de hoy:</strong> entrada <strong>N.º '+diary.entry+'</strong>, hoja <strong>'+diary.sheet+'</strong> de la sección Diario, <strong>'+esc(diary.place)+'</strong>. Escribe media hoja con la fecha y tu nombre completo. Mañana sigue la siguiente mitad, así se ve tu evolución.</p></div></section>';
 }
 
+
+function materialCard(m){
+  const done=m.status==='comprado';
+  return '<article class="task '+(done?'done':'')+'"><div class="iconbox c-sun">🎒</div><div class="grow">'+
+    '<strong>'+esc(m.name)+'</strong>'+(m.subject?'<div>'+esc(m.subject)+'</div>':'')+
+    (m.needed?'<span class="chip '+(m.needed<=todayStr()&&!done?'yellow':'')+'">Se necesita: '+esc(prettyDate(m.needed))+'</span>':'')+
+    '<span class="chip '+(done?'green':'pink')+'">'+(done?'Comprado':'Pendiente')+'</span>'+
+    (m.notes?'<div class="small muted" style="margin-top:6px">'+esc(m.notes)+'</div>':'')+
+    '<div class="actions"><button class="iconbtn" data-action="material-status" data-id="'+esc(m.id)+'">'+(done?'Volver a pendiente':'Marcar comprado')+'</button>'+
+    '<button class="iconbtn" data-action="edit-material" data-id="'+esc(m.id)+'">Editar</button>'+
+    '<button class="iconbtn" data-action="delete-material" data-id="'+esc(m.id)+'">Borrar</button></div>'+
+    '</div></article>';
+}
+function renderMaterial(){
+  const list=(state.materials||[]).slice().sort((a,b)=>String(a.needed||'9999').localeCompare(String(b.needed||'9999')));
+  const pending=list.filter(m=>m.status!=='comprado'),bought=list.filter(m=>m.status==='comprado');
+  return '<section class="card" style="border:3px solid #d42a1e"><h2>🎒 Material solicitado / que necesitas en la escuela</h2>'+
+    '<p style="margin:6px 0;font-weight:800">Aquí va TODO el material que te pidan o necesites en la escuela, en cuanto te lo pidan. Si no está anotado aquí, NO se te compra.</p>'+
+    '<p style="margin:6px 0">Que Pollito no lo pueda revisar por falta de tiempo NO es justificación para sacar mala calificación ni para no estar recordándolo. A la que le interesa es a ti, no a nosotros. Tú lo anotas, tú lo recuerdas y tú avisas.</p>'+
+    '<div class="actions"><button class="btn orange" data-action="add-material">+ Agregar material</button></div></section>'+
+    '<section class="card"><h2>Pendiente · '+pending.length+'</h2>'+(pending.length?pending.map(materialCard).join(''):'<div class="empty">Nada pendiente anotado.</div>')+'</section>'+
+    (bought.length?'<section class="card"><h2>Comprado · '+bought.length+'</h2>'+bought.map(materialCard).join('')+'</section>':'');
+}
 function renderGansitoHoy(){
   const today=todayStr();
   const routine=routineDue(today);
@@ -1102,15 +1146,18 @@ function render(){
   document.getElementById('exitBtn').classList.remove('hidden');
   document.getElementById('casaBtn').classList.toggle('hidden',profile!=='gansito');
   renderTabs();
+  const avisoVac=document.getElementById('avisoVacaciones');if(avisoVac)avisoVac.style.display=(state.vacation&&state.vacation.to&&todayStr()>state.vacation.to)?'none':'';
   let html='';
   if(profile==='gansito'){
     if(tab==='hoy')html=renderGansitoHoy();
     else if(tab==='tareas')html=renderTareas();
+    else if(tab==='material')html=renderMaterial();
     else if(tab==='rutina')html=renderRutinaGansito();
     else if(tab==='duolingo')html=renderDuolingo();
     else html=renderSemana();
   }else{
     if(tab==='monitoreo')html=renderMonitoreo();
+    else if(tab==='material')html=renderMaterial();
     else if(tab==='rutina')html=renderRutinaPollito();
     else if(tab==='mes')html=renderPollitoMonth();
     else html=renderActividad();
@@ -1172,6 +1219,24 @@ function openTaskForm(task){
     const values={subject:String(f.get('subject')).trim(),text:String(f.get('text')).trim(),due:String(f.get('due')),priority:String(f.get('priority')),notes:String(f.get('notes')).trim()};
     if(task){Object.assign(task,values,{updatedAt:Date.now()});closeModal();commit('Gansito','editó una tarea de escuela de '+values.subject)}
     else{state.tasks.push(Object.assign({id:uid('t'),status:'por_hacer',createdAt:Date.now(),updatedAt:Date.now()},values));closeModal();tab='tareas';commit('Gansito','agregó una tarea de escuela de '+values.subject)}
+  });
+}
+
+function openMaterialForm(item){
+  const m=item||{name:'',subject:'',needed:todayStr(),notes:''};
+  openModal('<h2>'+(item?'Editar material':'Agregar material solicitado')+'</h2><form id="materialForm">'+
+    '<div class="field"><label>¿Qué material necesitas?</label><input name="name" value="'+esc(m.name)+'" required placeholder="Cartulina, pegamento, libreta…"></div>'+
+    '<div class="field"><label>Materia / para qué clase</label><input name="subject" value="'+esc(m.subject||'')+'" placeholder="Ciencias, Artes…"></div>'+
+    '<div class="field"><label>Fecha en que se necesita</label><input name="needed" type="date" value="'+esc(m.needed||todayStr())+'" required></div>'+
+    '<div class="field"><label>Notas</label><textarea name="notes" placeholder="Cantidad, color, tamaño, indicaciones…">'+esc(m.notes||'')+'</textarea></div>'+
+    '<p class="small" style="font-weight:800">Si no está anotado aquí, no se compra.</p>'+
+    '<div class="actions"><button class="btn orange" type="submit">Guardar material</button><button class="btn secondary" type="button" data-action="close-modal">Cancelar</button></div></form>');
+  document.getElementById('materialForm').addEventListener('submit',e=>{
+    e.preventDefault();const f=new FormData(e.target);
+    const values={name:String(f.get('name')).trim(),subject:String(f.get('subject')).trim(),needed:String(f.get('needed')),notes:String(f.get('notes')).trim()};
+    const actor=profile==='pollito'?'Pollito':'Gansito';
+    if(item){Object.assign(item,values,{updatedAt:Date.now()});closeModal();commit(actor,'editó material solicitado: '+values.name)}
+    else{state.materials.push(Object.assign({id:uid('m'),status:'pendiente',createdAt:Date.now(),updatedAt:Date.now()},values));closeModal();tab='material';commit(actor,'anotó material solicitado: '+values.name)}
   });
 }
 function routinePreviewFromForm(form){
@@ -1276,6 +1341,19 @@ function handleAction(action,el){
     commit(profile==='pollito'?'Pollito':'Gansito','puso vacaciones del '+prettyDate(from)+' al '+prettyDate(to));return;
   }
   if(action==='clear-vacation'){state.vacation={from:'',to:'',updatedAt:Date.now()};commit(profile==='pollito'?'Pollito':'Gansito','quitó las vacaciones');return}
+
+  if(action==='add-material'){openMaterialForm(null);return}
+  if(action==='edit-material'){openMaterialForm(state.materials.find(m=>m.id===id));return}
+  if(action==='delete-material'){
+    const m=state.materials.find(x=>x.id===id);
+    if(m&&confirm('¿Borrar este material: '+m.name+'?')){state.materials=state.materials.filter(x=>x.id!==id);if(!state.tombstones.materials)state.tombstones.materials={};state.tombstones.materials[id]=Date.now();commit(profile==='pollito'?'Pollito':'Gansito','borró material solicitado: '+m.name)}
+    return;
+  }
+  if(action==='material-status'){
+    const m=state.materials.find(x=>x.id===id);if(!m)return;
+    m.status=m.status==='comprado'?'pendiente':'comprado';m.updatedAt=Date.now();
+    commit(profile==='pollito'?'Pollito':'Gansito',(m.status==='comprado'?'marcó comprado el material: ':'volvió a pendiente el material: ')+m.name);return;
+  }
   if(action==='add-task'){openTaskForm(null);return}
   if(action==='edit-task'){openTaskForm(state.tasks.find(t=>t.id===id));return}
   if(action==='delete-task'){
