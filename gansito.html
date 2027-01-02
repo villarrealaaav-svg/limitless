@@ -166,7 +166,8 @@ main{padding-top:18px}
 <div class="wrap">
   <div id="avisoHorario" style="background:#d42a1e;color:#ffffff;text-align:center;font-weight:800;padding:18px 14px;border-radius:14px;margin:12px 0 14px;line-height:1.4;box-shadow:0 4px 14px rgba(212,42,30,.35)">
     <div style="font-size:1.5rem;letter-spacing:.02em">⏰ HORARIO DE ENTREGA DE LAS PLANAS ⏰</div>
-    <div style="font-size:1.08rem;font-weight:700;margin-top:6px">Vacaciones: antes de las 3:30 pm<br>Día de clases: antes de las 6:00 pm<br>Sábado y domingo: antes de las 2:00 pm<br>(si te toca lavar ropa: antes de las 6:00 pm)</div>
+    <div style="font-size:1.08rem;font-weight:700;margin-top:6px">Vacaciones: antes de las 3:30 pm (15:30)<br>Día de clases: antes de las 9:00 pm (21:00)<br>Sábado y domingo: antes de las 4:00 pm (16:00)<br>Si te toca lavar ropa: antes de las 6:00 pm (18:00), esa hora manda ese día</div>
+    <div style="font-size:1.08rem;font-weight:700;margin-top:10px">Si salimos, solo puedes salir si ya tienes al menos la mitad de las planas hechas. Si no, te quedas terminándolas, aunque te haya tocado lavar.</div>
     <div style="font-size:1.12rem;margin-top:10px">Después de tu horario: CASTIGO</div>
   </div>
   <header class="hero">
@@ -195,7 +196,8 @@ const PIN_HASH='5852113af7730ed198c7d19406a4f4f0778eaa6ba2cac034648d9b65322d521f
 const START_DATE='2026-12-08';
 const DISHES_ANCHOR='2026-12-13'; // domingo 13 dic 2026: Gansito; 14 dic: Saraí (Patito); alternan cada día
 const DUOLINGO_BASE_DEFAULT={days:246,asOf:'2026-12-09',updatedAt:1796946900000};
-const ENGLISH_START='2027-01-01';
+const ENGLISH_START='2027-01-04'; // Orden Alejandro 2027-01-01: ingles real desde el lunes
+const DIARY_START='2027-01-01';
 const ENGLISH_LESSONS=[["Presentarte de verdad", "Escribe y di: My name is… / I am 13 years old. / I live in Villahermosa.", "Escribe 3 frases tuyas con I am / I live / I like y léelas en voz alta."], ["Saludar como persona real", "Aprende: Good morning, How are you? I'm fine, thank you. And you?", "Escribe un mini diálogo de 6 líneas y actúa las dos voces."], ["Decir qué te gusta", "Aprende I like / I don't like con 6 cosas tuyas.", "Escribe 5 frases y di tu favorita sin leer."], ["Familia", "Aprende mother, sister, family, home y: This is my family.", "Escribe 4 frases de tu familia sin poner datos privados."], ["Escuela", "Aprende school, teacher, class, homework, notebook.", "Escribe qué llevas a la escuela: I have a notebook…"], ["Rutina del día", "Aprende I wake up, I eat, I study, I sleep.", "Escribe tu día en 5 frases con la hora."], ["Números y precios", "Practica números 1–100 y How much is it? It is 25 pesos.", "Inventa 5 precios de gomitas y dilos en inglés."], ["Negocio: vender", "Aprende: I sell gummies. This one is sweet. This one is spicy.", "Escribe cómo ofrecerías Akuma Candy en 4 frases."], ["Comida", "Aprende hungry, thirsty, delicious, water, chicken, rice.", "Escribe qué quieres comer hoy en 4 frases."], ["Preguntas con What", "Aprende What is this? What do you like? What is your name?", "Escribe 5 preguntas con What y respóndelas."], ["Preguntas con Where", "Aprende Where is…? at home, at school, in my bag.", "Esconde 4 cosas en tu cuarto y escribe dónde están."], ["Can: poder hacer", "Aprende I can / I can't: swim, cook, draw, sell, study.", "Escribe 3 cosas que sí puedes y 2 que todavía no."], ["Want: querer", "Aprende I want / I need y la diferencia.", "Escribe 3 I want y 3 I need de tu vida real."], ["Colores y ropa", "Aprende 8 colores y shirt, pants, shoes, dress.", "Describe tu ropa de hoy en 4 frases."], ["Cuerpo y salud", "Aprende head, hand, stomach, tired, sick, hungry.", "Escribe cómo te sientes hoy y por qué."], ["Clima", "Aprende sunny, rainy, hot, cold, cloudy.", "Escribe el clima de hoy y de mañana en 4 frases."], ["Direcciones", "Aprende left, right, straight, near, far.", "Explica en inglés cómo llegar de tu casa a la tienda."], ["Ayer: pasado simple", "Aprende yesterday, I went, I ate, I studied, I played.", "Escribe 5 cosas que hiciste ayer."], ["Mañana: futuro", "Aprende tomorrow, I will study, I will help, I will sell.", "Escribe 5 planes reales para mañana."], ["Opiniones", "Aprende I think, because, important, easy, difficult.", "Opina de Shark Tank o de un video en 4 frases con because."], ["Comparar", "Aprende bigger, smaller, faster, better, more expensive.", "Compara 4 cosas de tu casa o de Akuma Candy."], ["Emociones", "Aprende happy, sad, angry, nervous, proud, tired.", "Escribe cómo te sientes y qué necesitas hoy."], ["Casa", "Aprende kitchen, bedroom, bathroom, door, table, chair.", "Describe tu cuarto en 5 frases."], ["Trabajo y dinero", "Aprende work, money, price, cost, profit, customer.", "Explica en 4 frases qué es ganancia usando tus gomitas."], ["Pedir ayuda", "Aprende Please help me, I don't understand, Can you repeat that?", "Escribe un diálogo pidiendo ayuda en clase."], ["Teléfono y mensajes", "Aprende message, call, photo, video, send, wait.", "Escribe 5 mensajes cortos en inglés como si fueran WhatsApp."], ["Viajar", "Aprende ticket, bus, hotel, food, temple, Japan.", "Escribe 5 frases para un viaje a Japón."], ["Repaso hablando", "Elige tus 10 frases favoritas del mes y cópialas limpias.", "Grábate o dilas a Pollito sin leer; marca las que te costaron."]];
 const BUSINESS_ENGLISH=["How much is it? — ¿Cuánto cuesta?", "This one is sweet. — Esta es dulce.", "This one is spicy. — Esta es picosa.", "Would you like to try one? — ¿Quieres probar una?", "It costs twenty-five pesos. — Cuesta 25 pesos.", "Thank you for buying. — Gracias por comprar.", "Come back soon! — ¡Vuelve pronto!", "I sell gummies at school. — Vendo gomitas en la escuela.", "This is our best seller. — Esta es la que más se vende.", "Do you want the small bag or the big bag? — ¿Quieres la bolsa chica o la grande?", "We have two sizes. — Tenemos dos tamaños.", "Please wait a moment. — Espera un momento, por favor.", "I can give you change. — Te puedo dar cambio.", "Sorry, we sold out today. — Perdón, hoy se acabaron.", "Tomorrow we will have more. — Mañana tendremos más.", "What flavor do you like? — ¿Qué sabor te gusta?", "This flavor is new. — Este sabor es nuevo.", "The price is fair. — El precio es justo.", "I made this with care. — Hice esto con cuidado.", "Please tell your friends. — Cuéntales a tus amigos, por favor.", "How many do you want? — ¿Cuántas quieres?", "One bag, please. — Una bolsa, por favor.", "Here you are. — Aquí tienes.", "Enjoy your gummies! — ¡Disfruta tus gomitas!", "We take orders. — Recibimos pedidos.", "You can pay today or tomorrow. — Puedes pagar hoy o mañana.", "This is a special offer. — Esta es una oferta especial.", "Thank you for supporting my business. — Gracias por apoyar mi negocio."];
 const DAY_NAMES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -281,7 +283,7 @@ function englishLesson(date){
   return {day:n+1,round,title:lesson[0],task1:lesson[1],task2:lesson[2],business:BUSINESS_ENGLISH[n%BUSINESS_ENGLISH.length]};
 }
 function diarySlot(date){
-  const entry=Math.max(0,diffDays(ENGLISH_START,date))+1;
+  const entry=Math.max(0,diffDays(DIARY_START,date))+1;
   const places=['arriba de la hoja, de un lado','abajo de esa misma cara de la hoja','arriba de la parte de atrás de la hoja','abajo de la parte de atrás de la hoja'];
   return {entry,sheet:Math.ceil(entry/4),place:places[(entry-1)%4]};
 }
@@ -296,9 +298,9 @@ function seedState(){
       {id:'r_leer',label:'Leer un rato',short:'leer',icon:'📚',color:'sun',freq:'daily',weekdays:[],intervalDays:null,anchor:START_DATE,status:'active',sort:3,inactivePeriods:[]},
       {id:'r_plantas',label:'Regar las plantas',short:'regar las plantas',icon:'🌱',color:'green',freq:'interval',weekdays:[],intervalDays:3,anchor:START_DATE,status:'active',sort:4,inactivePeriods:[]},
       {id:'r_patio',label:'Barrer el patio trasero',short:'el patio trasero',icon:'🧹',color:'pink',freq:'weekly',weekdays:[6],intervalDays:null,anchor:START_DATE,status:'active',sort:5,inactivePeriods:[]},
-      {id:'r_ingles_1',label:'Inglés real 1: aprende lo de hoy en tu libreta (sección Inglés)',short:'inglés real 1',icon:'🇬🇧',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:14,inactivePeriods:[],updatedAt:1798827600000},
-      {id:'r_ingles_2',label:'Inglés de negocio: aprende la frase de hoy y úsala hablando',short:'inglés real 2',icon:'🗣️',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:15,inactivePeriods:[],updatedAt:1798827600000},
-      {id:'r_diario_libreta',label:'Diario: media hoja con fecha, tu nombre completo y número',short:'diario en libreta',icon:'📓',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:16,inactivePeriods:[],updatedAt:1798827600000},
+      {id:'r_ingles_1',label:'Inglés real 1: aprende lo de hoy en tu libreta (sección Inglés)',short:'inglés real 1',icon:'🇬🇧',color:'sky',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:14,inactivePeriods:[],updatedAt:1798833335000},
+      {id:'r_ingles_2',label:'Inglés de negocio: aprende la frase de hoy y úsala hablando',short:'inglés real 2',icon:'🗣️',color:'mint',freq:'daily',weekdays:[],intervalDays:null,anchor:ENGLISH_START,status:'active',sort:15,inactivePeriods:[],updatedAt:1798833335000},
+      {id:'r_diario_libreta',label:'Diario: media hoja con fecha, tu nombre completo y número',short:'diario en libreta',icon:'📓',color:'lav',freq:'daily',weekdays:[],intervalDays:null,anchor:DIARY_START,status:'active',sort:16,inactivePeriods:[],updatedAt:1798827600000},
       {id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000}
     ]
   };
@@ -321,6 +323,8 @@ function normalizeState(raw){
   // Orden Alejandro 2027-01-01: Shark Tank en los dias de Veritasium (2,4,6,8 ene...); primero 6 ene.
   const shark=s.routine.find(r=>r.id==='r_shark_tank_mexico');
   if(shark&&shark.anchor==='2027-01-05'){shark.anchor='2027-01-06';shark.intervalDays=2;shark.updatedAt=Math.max(Number(shark.updatedAt)||0,1798833307000)}
+  // Orden Alejandro 2027-01-01: ingles real (1 y negocio) desde el lunes 4 ene; diario sigue desde 1 ene.
+  for(const r of s.routine){if(['r_ingles_1','r_ingles_2'].includes(r.id)&&r.anchor==='2027-01-01'){r.anchor=ENGLISH_START;r.updatedAt=Math.max(Number(r.updatedAt)||0,1798833335000)}}
   if(!s.routine.some(r=>r.id==='r_shark_tank_mexico'))s.routine.push({id:'r_shark_tank_mexico',label:'Ver un capítulo completo de Shark Tank México',short:'Shark Tank México',icon:'🦈',color:'sky',freq:'interval',weekdays:[],intervalDays:2,anchor:'2027-01-06',status:'active',sort:19,inactivePeriods:[],updatedAt:1798833307000});
   s.tasks.forEach(t=>{t.createdAt=Number(t.createdAt)||0;t.updatedAt=Number(t.updatedAt)||t.createdAt||0});
   s._ts=Number(raw._ts)||0;
@@ -810,14 +814,16 @@ function checkinCard(){
 
 
 function notebookCard(){
-  const today=todayStr();if(today<ENGLISH_START)return '';
-  const lesson=englishLesson(today);const diary=diarySlot(today);
+  const today=todayStr();if(today<DIARY_START)return '';
+  const lesson=englishLesson(today);const diary=diarySlot(today);const englishOn=today>=ENGLISH_START;
   const harder=lesson.round>1?'<p class="small muted" style="margin:6px 0 0">Vuelta '+lesson.round+': ahora hazlo con frases tuyas y trata de no ver la respuesta.</p>':'';
-  return '<section class="card"><div class="row"><div class="iconbox c-sky" style="width:56px;height:56px;font-size:1.8rem">📓</div><div class="grow">'+
-    '<h2 style="margin:0">Inglés real de hoy · día '+lesson.day+'</h2><p class="muted" style="margin:3px 0">Duolingo ayuda, pero esto es inglés para usarlo de verdad. Todo va en tu libreta.</p></div></div>'+
-    '<h3 style="margin:14px 0 6px">'+esc(lesson.title)+'</h3>'+
-    '<p style="margin:6px 0"><strong>1.</strong> '+esc(lesson.task1)+'</p>'+
-     '<p style="margin:6px 0"><strong>2.</strong> '+esc(lesson.task2)+'</p>'+'<p style="margin:6px 0"><strong>Inglés de negocio:</strong> '+esc(lesson.business)+' Escríbela en Negocios y dila como si atendieras a un cliente.</p>'+harder+
+  const englishHtml=englishOn
+    ? '<h2 style="margin:0">Inglés real de hoy · día '+lesson.day+'</h2><p class="muted" style="margin:3px 0">Duolingo ayuda, pero esto es inglés para usarlo de verdad. Todo va en tu libreta.</p></div></div>'+
+      '<h3 style="margin:14px 0 6px">'+esc(lesson.title)+'</h3>'+
+      '<p style="margin:6px 0"><strong>1.</strong> '+esc(lesson.task1)+'</p>'+
+      '<p style="margin:6px 0"><strong>2.</strong> '+esc(lesson.task2)+'</p>'+'<p style="margin:6px 0"><strong>Inglés de negocio:</strong> '+esc(lesson.business)+' Escríbela en Negocios y dila como si atendieras a un cliente.</p>'+harder
+    : '<h2 style="margin:0">Tu libreta y tu diario</h2><p class="muted" style="margin:3px 0">El inglés real empieza el lunes 4 de enero. Hoy toca preparar tu libreta y escribir tu diario.</p></div></div>';
+  return '<section class="card"><div class="row"><div class="iconbox c-sky" style="width:56px;height:56px;font-size:1.8rem">📓</div><div class="grow">'+englishHtml+
     '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 6px">Tu libreta, numerada</h3>'+
     '<p style="margin:6px 0">Una sola libreta para todo. Primero cuenta las hojas y numera cada una en una esquina: <strong>1, 2, 3…</strong> Después agrúpalas en tres bloques seguidos, sin mezclarlos: primer bloque <strong>1 · Negocios</strong>, segundo <strong>2 · Inglés</strong> y último <strong>3 · Diario</strong>. Pon un separador al empezar cada bloque y en la primera hoja haz el índice con el rango exacto: si tu libreta es de <strong>96 hojas</strong>, Negocios 1–32, Inglés 33–64 y Diario 65–96; si es de <strong>100 hojas</strong>, Negocios 1–30, Inglés 31–60 y Diario 61–100.</p>'+
     '<p style="margin:6px 0"><strong>Diario de hoy:</strong> entrada <strong>N.º '+diary.entry+'</strong>, hoja <strong>'+diary.sheet+'</strong> de la sección Diario, <strong>'+esc(diary.place)+'</strong>. Escribe media hoja con la fecha y tu nombre completo. Mañana sigue la siguiente mitad, así se ve tu evolución.</p></div></section>';
